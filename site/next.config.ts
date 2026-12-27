@@ -17,6 +17,8 @@ const nextConfig: NextConfig = {
     return [
       // Endereços do site anterior.
       { source: "/Proclamai", destination: "/", permanent: true },
+      { source: "/localizacao", destination: "/visita#onde", permanent: true },
+      { source: "/portal", destination: "/360", permanent: false },
       { source: "/agenda", destination: "/eventos", permanent: false },
     ];
   },

@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Contribuições", description: intro
 export default function Contribuicoes() {
   return (
     <>
-      <Abertura titulo="Contribuições"><p>{intro}</p></Abertura>
+      <Abertura titulo="Contribuições" foto="/fotos/servir.webp" foco="50% 50%"><p>{intro}</p></Abertura>
       <section className="secao">
         <div className="largura contribuir">
           <div>

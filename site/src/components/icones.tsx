@@ -14,6 +14,7 @@ const P: Record<string, React.ReactNode> = {
   certo: <path d="m5 12.5 4.5 4.500L19 7.5" />,
   local: <><path d="M12 21s7-6.2 7-11.500A7 7 0 0 0 5 9.500C5 14.8 12 21 12 21Z" /><circle cx="12" cy="9.5" r="2.5" /></>,
   virar: <path d="M4 12a8 8 0 0 1 14-5.300L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.300L4 15M4 20v-5h5" />,
+  calendario: <><rect x="3.5" y="5" width="17" height="15.5" rx="3" /><path d="M3.5 10h17M8 2.5V7M16 2.5V7" /></>,
   busca: <><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.3-4.3" /></>,
 };
 export function Icone({ nome, tam = 20 }: { nome: string; tam?: number }) {

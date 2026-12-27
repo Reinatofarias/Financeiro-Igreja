@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Fale Conosco", description: intro };
 export default function FaleConosco() {
   return (
     <>
-      <Abertura titulo="Fale Conosco"><p>{intro}</p></Abertura>
+      <Abertura titulo="Fale Conosco" foto="/fotos/erika.webp" foco="78% 40%"><p>{intro}</p></Abertura>
       <section className="secao">
         <div className="largura contato">
           <Formulario />

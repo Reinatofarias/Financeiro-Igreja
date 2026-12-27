@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Nossos Pastores", description: intro
 export default function Pastores() {
   return (
     <>
-      <Abertura titulo="Nossos Pastores"><p>{intro}</p></Abertura>
+      <Abertura titulo="Nossos Pastores" foto="/fotos/erika.webp" foco="78% 40%"><p>{intro}</p></Abertura>
       <section className="secao">
         <div className="largura pastores">
           {PASTORES.map((p) => (

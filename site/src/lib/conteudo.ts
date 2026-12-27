@@ -20,8 +20,8 @@ export const linkMapa = (endereco: string) => `https://www.google.com/maps/searc
 export const linkWhatsapp = (texto?: string) => `https://wa.me/${IGREJA.whatsapp}${texto ? `?text=${encodeURIComponent(texto)}` : ""}`;
 
 export const CULTOS = [
-  { dia: "Sexta", hora: "18h", nome: "Culto de Oração" },
-  { dia: "Domingo", hora: "17h", nome: "Culto de Celebração" },
+  { dia: "Sexta", hora: "18h", nome: "Culto de Oração", semana: 5, inicio: 18 },
+  { dia: "Domingo", hora: "17h", nome: "Culto de Celebração", semana: 0, inicio: 17 },
 ];
 
 export const REDES = [
@@ -34,13 +34,16 @@ export const REDES = [
 export const MENU_IGREJA = [
   { href: "/sobre", nome: "Sobre a Comunidade" },
   { href: "/pastores", nome: "Pastores" },
-  { href: "/localizacao", nome: "Localização" },
   { href: "/contribuicoes", nome: "Contribuições" },
 ];
-export const MENU = [
+export const MENU_PARTICIPE = [
   { href: "/setores", nome: "Setores" },
-  { href: "/projetos", nome: "Projetos" },
   { href: "/arcas", nome: "Arcas" },
+  { href: "/projetos", nome: "Projetos" },
+];
+export const VISITA = { href: "/visita", nome: "Planeje sua visita" };
+export const GESTAO = { href: "/360", nome: "Proclamai360" };
+export const MENU = [
   { href: "/eventos", nome: "Agenda" },
   { href: "/leitura", nome: "Leitura Bíblica" },
   { href: "/fale_conosco", nome: "Fale Conosco" },

@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: `Plano de Leitura ${PLANO_ANO}`, desc
 export default function Leitura() {
   return (
     <>
-      <Abertura titulo={`Plano de Leitura ${PLANO_ANO}`}><p>“Lâmpada para os meus pés é tua palavra.”</p><LeituraDeHoje /></Abertura>
+      <Abertura titulo={`Plano de Leitura ${PLANO_ANO}`} foto="/fotos/adriano.webp" foco="58% 40%"><p>“Lâmpada para os meus pés é tua palavra.”</p><LeituraDeHoje /></Abertura>
       <section className="secao"><div className="largura"><PlanoDeLeitura /></div></section>
     </>
   );

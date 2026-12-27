@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Nossas Arcas", description: "Conheç
 export default function Arcas() {
   return (
     <>
-      <Abertura titulo="Nossas Arcas"><p>Conheça os grupos de relacionamento da nossa comunidade.</p></Abertura>
+      <Abertura titulo="Nossas Arcas" foto="/fotos/servir.webp" foco="50% 50%"><p>Conheça os grupos de relacionamento da nossa comunidade.</p></Abertura>
       <section className="secao">
         <div className="largura cartas tres">
           {ARCAS.map((a) => (

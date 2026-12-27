@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { Abertura } from "@/components/abertura";
-import { HISTORIA, HISTORIA_PDF, PRINCIPIOS, QUEM_SOMOS } from "@/lib/conteudo";
+import { HISTORIA, HISTORIA_PDF, IGREJA, PRINCIPIOS, QUEM_SOMOS } from "@/lib/conteudo";
 
 export const metadata: Metadata = { title: "Sobre a Comunidade", description: QUEM_SOMOS };
 
 export default function Sobre() {
   return (
     <>
-      <Abertura titulo="Sobre a Comunidade"><p>Uma igreja para viver a fé, crescer em comunhão e proclamar o Evangelho de Jesus Cristo.</p></Abertura>
+      <Abertura titulo="Sobre a Comunidade" foto="/fotos/culto-circulo.webp" foco="50% 50%"><p>{IGREJA.descricao}</p></Abertura>
       <section className="secao sobre-quem">
         <div className="largura">
           <div><h2>Quem somos</h2><p className="grande">{QUEM_SOMOS}</p></div>

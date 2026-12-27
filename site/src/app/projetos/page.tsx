@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { Abertura } from "@/components/abertura";
-import { BotaoRadio } from "@/components/radio";
 import { ViraCarta } from "@/components/vira-carta";
 import { PROJETOS } from "@/lib/conteudo";
 
@@ -10,7 +9,7 @@ export const metadata: Metadata = { title: "Nossos Projetos", description: "Rád
 export default function Projetos() {
   return (
     <>
-      <Abertura titulo="Nossos Projetos"><p>A rádio, o centro de treinamento e o braço social da nossa comunidade.</p><BotaoRadio className="botao claro" /></Abertura>
+      <Abertura titulo="Nossos Projetos" foto="/fotos/servir.webp" foco="50% 50%"><p>A rádio, o centro de treinamento e o braço social da nossa comunidade.</p></Abertura>
       <section className="secao">
         <div className="largura cartas tres">
           {PROJETOS.map((p) => (

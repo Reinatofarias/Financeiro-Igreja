@@ -11,7 +11,7 @@ O desenho completo (arquitetura, matriz de integrações, modelo de dados e fase
 | Pasta | O que é | Projeto na Vercel |
 | --- | --- | --- |
 | raiz | Proclamai Finance, sempre em `/financeiro` | `profinance` |
-| [`site/`](site/README.md) | Site institucional da Comunidade Proclamai, com o portal | `comunidadeproclamai` (Root Directory: `site`) |
+| [`site/`](site/README.md) | Site institucional da Comunidade Proclamai, com a entrada do Proclamai360 em `/360` | `comunidadeproclamai` (Root Directory: `site`) |
 
 O site encaminha `/financeiro` para o projeto do Finance, então banco, senhas e a tarefa diária ficam só nele. Os endereços antigos (`/login`, `/lancamentos`...) redirecionam para `/financeiro/...`.
 
