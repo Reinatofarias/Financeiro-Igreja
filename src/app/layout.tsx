@@ -5,10 +5,12 @@ import "./globals.css";
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 
 export const metadata: Metadata = {
-  title: { default: "Financeiro Proclamai", template: "%s · Financeiro Proclamai" },
-  description: "Tesouraria, conciliação e prestação de contas da igreja.",
+  title: { default: "Proclamai360", template: "%s · Proclamai360" },
+  description: "A gestão da Comunidade Proclamai em um só lugar.",
   robots: { index: false, follow: false },
-  appleWebApp: { capable: true, title: "Financeiro", statusBarStyle: "black-translucent" },
+  appleWebApp: { capable: true, title: "Proclamai360", statusBarStyle: "black-translucent" },
+  manifest: "/360/manifest.webmanifest",
+  icons: { icon: "/360/brand/icone-192.png", apple: "/360/brand/icone-apple.png" },
 };
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#6e0d1d" };

@@ -20,9 +20,21 @@ export type NavIcon =
   | "lock"
   | "grid"
   | "close"
-  | "logout";
+  | "logout"
+  | "people"
+  | "ark"
+  | "key"
+  | "turn";
 
-export type NavItem = { href: string; label: string; icon: NavIcon };
+export type NavItem = {
+  href: string;
+  label: string;
+  icon: NavIcon;
+  /** Marca como atual só no endereço exato (telas iniciais). */
+  exact?: boolean;
+  /** Fica na barra de baixo no celular, com este nome curto. */
+  tab?: string;
+};
 export type NavGroup = { label: string; items: NavItem[] };
 
 // Ícones de traço simples (24x24), desenhados aqui para não carregar biblioteca de ícones.
@@ -42,6 +54,10 @@ const PATHS: Record<NavIcon, string> = {
   lock: "M6 11h12v10H6zM8 11V7a4 4 0 1 1 8 0v4",
   grid: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z",
   close: "M6 6l12 12M18 6 6 18",
+  people: "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM2 21c.5-4 3-6 7-6s6.5 2 7 6M16 3.500a4 4 0 0 1 0 7M18 15.500c2.5.7 3.7 2.5 4 5.5",
+  ark: "M3 13h18l-2.5 7h-13L3 13ZM6 13V8h12v5M12 8V3M9.5 5h5",
+  key: "M15 9a4 4 0 1 0-4 4l1-1h2v-2h2l-.5-1ZM11 13l-7 7v1h3v-2h2v-2l2-2",
+  turn: "M20 12a8 8 0 1 1-2.5-5.800M20 3v4h-4",
   logout: "M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9",
 };
 
@@ -58,8 +74,8 @@ function Pending() {
   return pending ? <span className="nav-progress" aria-hidden /> : null;
 }
 
-function isActive(pathname: string, href: string) {
-  return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
+function isActive(pathname: string, item: NavItem) {
+  return pathname === item.href || (!item.exact && pathname.startsWith(`${item.href}/`));
 }
 
 /** Menu lateral no computador. */
@@ -72,7 +88,7 @@ export function NavLinks({ groups }: { groups: NavGroup[] }) {
           <p className="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-white/45">{g.label}</p>
           <ul className="space-y-0.5">
             {g.items.map((item) => {
-              const active = isActive(pathname, item.href);
+              const active = isActive(pathname, item);
               return (
                 <li key={item.href}>
                   <Link
@@ -94,18 +110,14 @@ export function NavLinks({ groups }: { groups: NavGroup[] }) {
   );
 }
 
-// No celular, os 4 do dia a dia ficam na barra de baixo; o resto abre no botão "Mais".
-const BOTTOM = ["/", "/lancamentos", "/contas", "/caixa"];
-const SHORT: Record<string, string> = { "/": "Início", "/contas": "Contas", "/caixa": "Caixa" };
-
 /** Barra de baixo no celular (como app), com o painel "Mais" para as outras telas. */
 export function MobileNav({ groups, signOut }: { groups: NavGroup[]; signOut: () => Promise<void> }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const all = groups.flatMap((g) => g.items);
-  const bottom = all.filter((i) => BOTTOM.includes(i.href));
-  const more = all.filter((i) => !BOTTOM.includes(i.href));
-  const moreActive = more.some((i) => isActive(pathname, i.href));
+  const bottom = all.filter((i) => i.tab);
+  const more = all.filter((i) => !i.tab);
+  const moreActive = more.some((i) => isActive(pathname, i));
   const tab = "relative flex min-w-0 flex-col items-center gap-0.5 pb-1.5 pt-2 text-[11px] font-medium text-muted transition aria-[current=page]:text-brand";
 
   return (
@@ -122,7 +134,7 @@ export function MobileNav({ groups, signOut }: { groups: NavGroup[]; signOut: ()
                   key={item.href}
                   href={item.href}
                   onClick={() => setOpen(false)}
-                  aria-current={isActive(pathname, item.href) ? "page" : undefined}
+                  aria-current={isActive(pathname, item) ? "page" : undefined}
                   className="flex flex-col items-center gap-1.5 rounded-xl px-1 py-3 text-center text-xs font-medium text-ink transition hover:bg-bg aria-[current=page]:bg-brand-soft aria-[current=page]:text-brand"
                 >
                   <Icon name={item.icon} className="h-5 w-5" />
@@ -141,15 +153,16 @@ export function MobileNav({ groups, signOut }: { groups: NavGroup[]; signOut: ()
       )}
       <nav
         aria-label="Principal"
-        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-line/70 bg-surface/85 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl"
+        style={{ gridTemplateColumns: `repeat(${bottom.length + 1}, minmax(0, 1fr))` }}
+        className="fixed inset-x-0 bottom-0 z-40 grid border-t border-line/70 bg-surface/85 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl"
       >
         {bottom.map((item) => {
-          const active = isActive(pathname, item.href) && !open;
+          const active = isActive(pathname, item) && !open;
           return (
             <Link key={item.href} href={item.href} onClick={() => setOpen(false)} aria-current={active ? "page" : undefined} className={tab}>
               <span className={`absolute top-0 h-0.5 w-8 rounded-full bg-gold transition ${active ? "opacity-100" : "opacity-0"}`} />
               <Icon name={item.icon} className="h-[22px] w-[22px]" />
-              {SHORT[item.href] ?? item.label}
+              {item.tab}
               <Pending />
             </Link>
           );

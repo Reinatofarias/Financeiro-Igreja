@@ -1,0 +1,82 @@
+-- Proclamai360: cada líder vê só a sua parte, e ninguém da liderança enxerga o financeiro.
+begin;
+do $$
+declare v_org uuid; s_louvor uuid; s_midia uuid; a_pao uuid; a_sinai uuid; p_ana uuid; p_beto uuid; g uuid;
+begin
+  perform tests.new_user(e) from unnest(array['pastor@p.test','tes@p.test','louvor@p.test','pao@p.test','sup@p.test','fora@p.test']) e;
+  perform tests.login('pastor@p.test');
+  v_org := public.create_organization('Proclamai Teste');
+  perform tests.eq((select count(*) from public.sectors where organization_id = v_org), 12::bigint, '12 setores criados');
+  perform tests.eq((select count(*) from public.arks where organization_id = v_org), 6::bigint, '6 arcas criadas');
+  select id into s_louvor from public.sectors where slug = 'adorai' and organization_id = v_org;
+  select id into s_midia from public.sectors where slug = 'midia' and organization_id = v_org;
+  select id into a_pao from public.arks where slug = 'pao' and organization_id = v_org;
+  select id into a_sinai from public.arks where slug = 'sinai' and organization_id = v_org;
+  perform public.create_financial_account(v_org, 'Banco', 'banco', 'manual', '2020-01-01');
+
+  perform public.invite_member(v_org, 'tes@p.test', 'tesoureiro');
+  perform public.grant_access(v_org, tests.user_id('louvor@p.test'), 'Lia Louvor', '81 99999-0001', 'lider_setor', s_louvor, null);
+  perform public.grant_access(v_org, tests.user_id('pao@p.test'), 'Pedro Pão', null, 'lider_arca', null, a_pao);
+  perform public.grant_access(v_org, tests.user_id('sup@p.test'), 'Sara Sup', null, 'supervisor_arcas');
+  perform tests.throws(format('select public.grant_access(%L,%L,%L,null,%L,%L,null)', v_org, tests.user_id('louvor@p.test'), 'x', 'lider_arca', s_louvor), null, 'nível e escopo precisam combinar');
+  p_ana := public.save_person(v_org, null, 'Ana Souza', '(81) 98888-1234', 'ANA@x.test', '1990-05-01', 'membro', null, null, true, true, s_louvor, null);
+  p_beto := public.save_person(v_org, null, 'Beto Lima', null, null, null, 'membro', null, null, true, true, null, a_sinai);
+  perform tests.eq((select phone from public.people where id = p_ana), '81988881234', 'telefone só com números');
+  perform tests.throws(format('select public.save_person(%L,null,%L,null,null,(now() - interval %L)::date,%L,null,null,true)', v_org, 'Criança', '5 years', 'membro'), 'responsável', 'criança exige responsável');
+  perform tests.throws(format('select public.save_person(%L,null,%L,null,null,null,%L,null,null,false)', v_org, 'Sem Ok', 'membro'), 'autorizou', 'cadastro exige autorização');
+
+  -- administrador sem MFA
+  perform tests.login('pastor@p.test', 'aal1');
+  perform tests.eq((select count(*) from public.people), 0::bigint, 'administrador sem MFA não vê pessoas');
+  perform tests.throws(format('select public.user_for_access(%L, %L)', v_org, 'a@a.test'), 'MFA', 'criar acesso exige MFA');
+
+  -- líder do louvor
+  perform tests.login('louvor@p.test', 'aal1');
+  perform tests.eq((select string_agg(full_name, ',' order by full_name) from public.people), 'Ana Souza,Lia Louvor', 'líder de setor vê só o seu setor');
+  perform tests.eq((select count(*) from public.financial_accounts), 0::bigint, 'líder não vê contas do financeiro');
+  perform tests.eq((select count(*) from public.categories), 0::bigint, 'líder não vê categorias');
+  perform tests.eq((select count(*) from public.memberships), 0::bigint, 'líder não vê os acessos do financeiro');
+  perform tests.eq((select count(*) from public.audit_log), 0::bigint, 'líder não vê auditoria');
+  perform tests.eq((select count(*) from public.access_grants), 1::bigint, 'líder vê só o próprio acesso');
+  perform tests.eq((select count(*) from public.ark_people), 0::bigint, 'líder de setor não vê membros das arcas');
+  perform tests.eq((select count(*) from public.sectors), 12::bigint, 'nomes dos setores são visíveis');
+  perform tests.eq((select phone_end from public.find_people(v_org, 'beto')), null, 'busca acha pessoa sem expor o telefone');
+  perform public.add_to_group(p_beto, s_louvor, null);
+  perform tests.eq((select count(*) from public.people), 3::bigint, 'pessoa adicionada passa a aparecer');
+  perform tests.throws(format('select public.add_to_group(%L,%L,null)', p_beto, s_midia), 'não cuida', 'não mexe em outro setor');
+  perform tests.throws(format('select public.save_person(%L,null,%L,null,null,null,%L,null,null,true,true,null,%L)', v_org, 'Intruso', 'membro', a_pao), 'não cuida', 'não cadastra em arca alheia');
+  perform tests.throws(format('select public.grant_access(%L,%L,%L,null,%L)', v_org, auth.uid(), 'x', 'supervisor_arcas'), 'permissão', 'líder não aumenta o próprio acesso');
+  perform tests.throws('insert into public.access_grants (organization_id) values (gen_random_uuid())', 'denied', 'ninguém grava acesso direto');
+  perform tests.throws('update public.people set full_name = ''x''', 'denied', 'ninguém altera pessoa direto');
+
+  -- líder de arca e supervisor
+  perform tests.login('pao@p.test', 'aal1');
+  perform tests.eq((select count(*) from public.people), 1::bigint, 'líder de arca vê só a sua arca');
+  perform tests.throws(format('select public.save_person(%L,%L,%L,null,null,null,%L,null,null,true)', v_org, p_ana, 'Trocado', 'membro'), 'permissão', 'não altera pessoa de fora');
+  perform public.update_ark(a_pao, 'Rua Nova, 1', null, 3::smallint, '19:30');
+  perform tests.throws(format('select public.update_ark(%L,null,null,null,null)', a_sinai), 'não cuida', 'não altera outra arca');
+  perform tests.login('sup@p.test', 'aal1');
+  perform tests.eq((select count(*) from public.people), 3::bigint, 'supervisor vê as pessoas de todas as arcas');
+
+  -- tesoureiro: financeiro sim, pessoas não
+  perform tests.login('tes@p.test'); perform public.accept_my_invitations();
+  perform tests.eq((select count(*) from public.people), 0::bigint, 'tesoureiro não vê pessoas');
+  perform tests.eq((select count(*) from public.audit_log where table_name in ('people', 'access_grants')), 0::bigint, 'tesoureiro não vê auditoria da gestão');
+  perform tests.eq((select count(*) > 0 from public.audit_log), true, 'tesoureiro continua vendo a do financeiro');
+  perform tests.throws(format('select * from public.find_people(%L, %L)', v_org, 'ana'), 'permissão', 'tesoureiro não busca pessoas');
+
+  -- sem acesso
+  perform tests.login('fora@p.test');
+  perform tests.eq((select count(*) from public.sectors) + (select count(*) from public.organizations), 0::bigint, 'sem acesso não vê nada');
+  perform tests.eq((select count(*) from public.church_leaders(v_org)), 0::bigint, 'sem acesso não vê líderes');
+
+  -- revogar
+  perform tests.login('pastor@p.test');
+  perform tests.eq((select new_data ? 'phone' or new_data ? 'full_name' from public.audit_log where table_name = 'people' limit 1), false, 'auditoria sem dados pessoais');
+  select id into g from public.access_grants where user_id = tests.user_id('louvor@p.test');
+  perform public.revoke_access(g);
+  perform tests.login('louvor@p.test');
+  perform tests.eq((select count(*) from public.people), 1::bigint, 'acesso retirado: vê só a si mesmo');
+  perform tests.eq((select count(*) from public.sectors), 0::bigint, 'acesso retirado: sai do sistema');
+end $$;
+rollback;

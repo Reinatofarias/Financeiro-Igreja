@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 
 // /api/cron confere o CRON_SECRET na própria rota.
 // O manifesto precisa abrir sem login para o iPhone/Android instalar o app com o ícone.
-const PUBLIC_PATHS = ["/login", "/auth", "/esqueci-senha", "/api/cron/", "/manifest.webmanifest"];
+const PUBLIC_PATHS = ["/360/login", "/360/auth", "/360/esqueci-senha", "/360/manifest.webmanifest", "/financeiro/api/cron/"];
 
 // Renova a sessão do Supabase a cada requisição e manda para o login quem não está autenticado.
 // A autorização de verdade acontece no banco (RLS) e nas páginas; isto é só a porta de entrada.
@@ -30,7 +30,7 @@ export async function proxy(request: NextRequest) {
   const isPublic = PUBLIC_PATHS.some((p) => request.nextUrl.pathname.startsWith(p));
   if (!data?.claims && !isPublic) {
     const url = request.nextUrl.clone();
-    url.pathname = "/login";
+    url.pathname = "/360/login";
     url.search = "";
     return NextResponse.redirect(url);
   }
@@ -39,5 +39,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)"],
+  matcher: ["/((?!360-static|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)"],
 };
