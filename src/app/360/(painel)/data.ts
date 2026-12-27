@@ -1,0 +1,71 @@
+import "server-only";
+import { cache } from "react";
+import type { ChurchContext, GrantLevel } from "@/lib/auth/church";
+import { createClient } from "@/lib/supabase/server";
+
+export type Sector = { id: string; slug: string; name: string; description: string | null };
+export type Ark = {
+  id: string;
+  slug: string;
+  name: string;
+  color: string;
+  address: string | null;
+  complement: string | null;
+  weekday: number | null;
+  starts_at: string | null;
+  for_leaders: boolean;
+};
+export type Leader = { level: GrantLevel; sector_id: string | null; ark_id: string | null; person_id: string; full_name: string };
+export type Person = {
+  id: string;
+  full_name: string;
+  phone: string | null;
+  email: string | null;
+  birth_date: string | null;
+  kind: "membro" | "congregado" | "visitante";
+  guardian_name: string | null;
+  guardian_phone: string | null;
+  consent_on: string | null;
+  is_active: boolean;
+  user_id: string | null;
+};
+
+export const KIND_LABEL: Record<Person["kind"], string> = { membro: "Membro", congregado: "Congregado", visitante: "Visitante" };
+export const WEEKDAYS = ["Domingo", "Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado"];
+export const PERSON_COLUMNS = "id, full_name, phone, email, birth_date, kind, guardian_name, guardian_phone, consent_on, is_active, user_id";
+
+export const listSectors = cache(async (org: string): Promise<Sector[]> => {
+  const { data } = await (await createClient()).from("sectors").select("id, slug, name, description").eq("organization_id", org).eq("is_active", true).order("sort");
+  return data ?? [];
+});
+
+export const listArks = cache(async (org: string): Promise<Ark[]> => {
+  const { data } = await (await createClient())
+    .from("arks")
+    .select("id, slug, name, color, address, complement, weekday, starts_at, for_leaders")
+    .eq("organization_id", org)
+    .eq("is_active", true)
+    .order("sort");
+  return data ?? [];
+});
+
+export const listLeaders = cache(async (org: string): Promise<Leader[]> => {
+  const { data } = await (await createClient()).rpc("church_leaders", { p_org: org });
+  return (data ?? []) as Leader[];
+});
+
+export const mySectors = async (me: ChurchContext) => (await listSectors(me.org.id)).filter((s) => me.leadsSector(s.id));
+export const myArks = async (me: ChurchContext) => (await listArks(me.org.id)).filter((a) => me.leadsArk(a.id));
+
+/** Quantas pessoas há em cada setor ou arca que quem está logado cuida. */
+export async function countPeople(table: "sector_people" | "ark_people", ids: string[]): Promise<Map<string, number>> {
+  const column = table === "sector_people" ? "sector_id" : "ark_id";
+  const supabase = await createClient();
+  const counts = await Promise.all(ids.map((id) => supabase.from(table).select("id", { count: "exact", head: true }).eq(column, id)));
+  return new Map(ids.map((id, i) => [id, counts[i].count ?? 0]));
+}
+
+export function meetingLabel(ark: Ark): string {
+  const when = [ark.weekday === null ? "" : WEEKDAYS[ark.weekday], ark.starts_at ? `às ${ark.starts_at.slice(0, 5)}` : ""].filter(Boolean).join(" ");
+  return when || "Dia e horário a definir";
+}

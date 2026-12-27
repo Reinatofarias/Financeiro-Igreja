@@ -10,7 +10,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const church = await getChurch();
   const manages = church?.isAdmin || church?.isLeader;
   const groups: NavGroup[] = [
-    ...(manages ? [{ label: "Proclamai360", items: [{ href: "/360/painel", label: "Voltar à gestão", icon: "turn" as const }] }] : []),
+    ...(manages ? [{ label: "Proclamai360", items: [{ href: "/360/painel", label: "Voltar à gestão", icon: "back" as const }] }] : []),
     {
       label: "Dia a dia",
       items: [

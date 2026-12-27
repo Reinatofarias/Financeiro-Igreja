@@ -24,7 +24,8 @@ export type NavIcon =
   | "people"
   | "ark"
   | "key"
-  | "turn";
+  | "back"
+  | "more";
 
 export type NavItem = {
   href: string;
@@ -57,7 +58,8 @@ const PATHS: Record<NavIcon, string> = {
   people: "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM2 21c.5-4 3-6 7-6s6.5 2 7 6M16 3.500a4 4 0 0 1 0 7M18 15.500c2.5.7 3.7 2.5 4 5.5",
   ark: "M3 13h18l-2.5 7h-13L3 13ZM6 13V8h12v5M12 8V3M9.5 5h5",
   key: "M15 9a4 4 0 1 0-4 4l1-1h2v-2h2l-.5-1ZM11 13l-7 7v1h3v-2h2v-2l2-2",
-  turn: "M20 12a8 8 0 1 1-2.5-5.800M20 3v4h-4",
+  back: "M19 12H5M11 6l-6 6 6 6",
+  more: "M4 6h16M4 12h16M4 18h16",
   logout: "M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9",
 };
 
@@ -169,7 +171,7 @@ export function MobileNav({ groups, signOut }: { groups: NavGroup[]; signOut: ()
         })}
         <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-current={moreActive || open ? "page" : undefined} className={tab}>
           <span className={`absolute top-0 h-0.5 w-8 rounded-full bg-gold transition ${moreActive || open ? "opacity-100" : "opacity-0"}`} />
-          <Icon name={open ? "close" : "grid"} className="h-[22px] w-[22px]" />
+          <Icon name={open ? "close" : "more"} className="h-[22px] w-[22px]" />
           Mais
         </button>
       </nav>

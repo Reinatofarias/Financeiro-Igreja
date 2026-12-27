@@ -11,7 +11,7 @@ export default function Gestao() {
           <h1>Proclamai<span>360</span></h1>
           <p className="grande">A gestão da Comunidade Proclamai em um só lugar. Acesso para a equipe da igreja, com e-mail e senha.</p>
           {/* Sistema separado: precisa de carregamento completo, por isso <a> e não <Link>. */}
-          <a className="botao claro" href="/financeiro">Entrar</a>
+          <a className="botao claro" href="/360/painel">Entrar</a>
         </div>
         <Image src="/marca/simbolo-branco.webp" alt="" width={640} height={640} preload sizes="(max-width: 900px) 60vw, 34rem" />
       </div>
