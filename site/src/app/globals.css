@@ -61,7 +61,7 @@ address { font-style: normal; }
 .cabecalho nav a[aria-current] { background: rgb(255 255 255 / .16); }
 .cabecalho nav a.botao-visita { background: #fff; color: var(--vinho); margin-left: .6rem; padding-inline: 1.2rem; font-weight: 700; }
 .cabecalho nav a.botao-visita:hover { background: var(--rosa); }
-.cabecalho nav a.botao-entrar { display: inline-flex; align-items: center; gap: .45rem; margin-left: .25rem; padding-inline: 1.1rem; font-weight: 700; box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / .55); }
+.cabecalho nav a.botao-entrar { gap: .45rem; margin-left: .25rem; padding-inline: 1.1rem; font-weight: 700; box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / .55); }
 .cabecalho nav a.botao-entrar:hover { box-shadow: inset 0 0 0 1.5px #fff; }
 .tem-sub { position: relative; }
 .tem-sub > button svg { transition: rotate .2s; }
