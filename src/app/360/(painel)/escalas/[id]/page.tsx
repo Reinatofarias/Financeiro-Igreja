@@ -75,7 +75,7 @@ export default async function EscalaPage({ params }: { params: Promise<{ id: str
                   <div className="min-w-0 space-y-3">
                     {here.map((a) => {
                       const mine = assigned.filter((x) => x.person_id === a.person_id);
-                      const url = `${env.siteUrl()}/escala/${a.token}`;
+                      const url = `${env.churchUrl()}/escala/${a.token}`;
                       return (
                         <div key={a.id} className="flex flex-wrap items-center gap-x-3 gap-y-1">
                           <div className="min-w-0 flex-1 basis-40">

@@ -46,7 +46,7 @@ export default async function SettingsPage() {
           <div className="mt-4 space-y-3">
             <h3 className="text-sm font-semibold">Cadastrar pessoa</h3>
             <p className="text-sm text-muted">O sistema cria o login com uma senha provisória e libera o acesso no perfil escolhido. Não precisa mexer no Supabase.</p>
-            <NewMemberForm siteUrl={env.siteUrl()} />
+            <NewMemberForm siteUrl={env.churchUrl()} />
             {(invites ?? []).length > 0 && (
               <Table>
                 <thead><tr><th>Aguardando 1º acesso</th><th>Perfil</th><th>Expira</th><th /></tr></thead>
