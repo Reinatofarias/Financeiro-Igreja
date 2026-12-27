@@ -31,7 +31,7 @@ export default async function UsuariosPage() {
   return (
     <>
       <PageHeader title="Usuários" description="Quem entra no sistema e o que cada um pode ver. A mesma pessoa pode ter mais de um acesso: crie de novo com o mesmo e-mail." />
-      <Card title="Novo usuário"><NewAccessForm sectors={sectors} arks={arks} entryUrl={env.siteUrl()} /></Card>
+      <Card title="Novo usuário"><NewAccessForm sectors={sectors} arks={arks} entryUrl={env.churchUrl()} /></Card>
       <Card title="Líderes">
         {leaders.length ? (
           <ul className="divide-y divide-line">

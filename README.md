@@ -119,7 +119,7 @@ Se a pessoa já tiver login (por exemplo, criada antes no Supabase), o cadastro 
 
 ### Atualizar um banco já instalado
 
-Cada fase nova traz um arquivo em `supabase/migrations/`. Rode no **SQL Editor** só os arquivos novos, na ordem (a Fase 2 é `20261026000700_conciliacao.sql` e `20261026000800_desfazer_importacao.sql`; a integração com o Mercado Pago é `20261026000900_integracao_mercado_pago.sql`; o Proclamai360 é `20261227001200_proclamai360_base.sql`). Para instalar do zero, `supabase/instalar.sql` já tem tudo.
+Cada fase nova traz um arquivo em `supabase/migrations/`. Rode no **SQL Editor** só os arquivos novos, na ordem (a Fase 2 é `20261026000700_conciliacao.sql` e `20261026000800_desfazer_importacao.sql`; a integração com o Mercado Pago é `20261026000900_integracao_mercado_pago.sql`; o Proclamai360 é `20261227001200_proclamai360_base.sql` e, para as escalas, `20261228001300_proclamai360_escalas.sql`). Para instalar do zero, `supabase/instalar.sql` já tem tudo.
 
 ### 3. Primeiro acesso
 

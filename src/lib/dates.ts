@@ -56,3 +56,14 @@ export function periodLabel(start: string, end: string): string {
   if (start === monthStart(start) && end === monthEnd(start)) return monthLabel(start, true);
   return `${formatDateBR(start)} a ${formatDateBR(end)}`;
 }
+
+/** "domingo, 3 de janeiro", para escalas e encontros. */
+export function longDate(iso: string): string {
+  return new Intl.DateTimeFormat("pt-BR", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${iso}T00:00:00Z`));
+}
+
+export function addDays(iso: string, n: number): string {
+  const d = new Date(`${iso}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
