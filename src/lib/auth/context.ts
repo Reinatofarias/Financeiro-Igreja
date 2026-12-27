@@ -105,9 +105,9 @@ export const getContext = cache(async (): Promise<AppContext | null> => {
 /** Exige login e vínculo; sem vínculo, vai para a criação da igreja / aceite de convite. */
 export async function requireContext(): Promise<AppContext> {
   const claims = await getClaims();
-  if (!claims) redirect("/login");
-  if (claims.user_metadata?.must_change_password) redirect("/redefinir-senha");
+  if (!claims) redirect("/360/login");
+  if (claims.user_metadata?.must_change_password) redirect("/360/redefinir-senha");
   const ctx = await getContext();
-  if (!ctx) redirect("/inicio");
+  if (!ctx) redirect("/360/inicio");
   return ctx;
 }

@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { CULTOS, IGREJA, MENU, MENU_IGREJA, REDES } from "@/lib/conteudo";
+import { CULTOS, GESTAO, IGREJA, MENU, MENU_IGREJA, MENU_PARTICIPE, REDES, VISITA } from "@/lib/conteudo";
 import { Icone } from "./icones";
 
 export function Rodape() {
@@ -25,7 +25,7 @@ export function Rodape() {
         </div>
         <nav aria-label="Rodapé">
           <h2>Páginas</h2>
-          <ul>{[...MENU_IGREJA, ...MENU, { href: "/portal", nome: "Portal" }].map((m) => <li key={m.href}><Link href={m.href}>{m.nome}</Link></li>)}</ul>
+          <ul>{[VISITA, ...MENU_IGREJA, ...MENU_PARTICIPE, ...MENU, GESTAO].map((m) => <li key={m.href}><Link href={m.href}>{m.nome}</Link></li>)}</ul>
         </nav>
       </div>
       <p className="largura rodape-fim">© {new Date().getFullYear()} {IGREJA.nomeCompleto}. Todos os direitos reservados.</p>

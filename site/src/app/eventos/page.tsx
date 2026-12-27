@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { Abertura } from "@/components/abertura";
+import { ListaDeCultos } from "@/components/lista-de-cultos";
 import { buscarAgenda, type Evento } from "@/lib/agenda";
-import { CULTOS, linkMapa, REDES } from "@/lib/conteudo";
+import { linkMapa, REDES } from "@/lib/conteudo";
 
 export const metadata: Metadata = { title: "Agenda", description: "Cultos e próximos eventos da Comunidade Proclamai em Igarassu, PE." };
 export const revalidate = 900;
@@ -20,7 +21,7 @@ export default async function Eventos() {
   }
   return (
     <>
-      <Abertura titulo="Agenda">
+      <Abertura titulo="Agenda" foto="/fotos/adriano.webp" foco="58% 40%">
         {proximo ? (
           <div className="proximo"><h2>Próximo evento</h2><strong>{proximo.titulo}</strong><p>{fmt({ weekday: "long", day: "numeric", month: "long" }).format(proximo.inicio)}, {hora(proximo).toLowerCase()}</p></div>
         ) : <p>Toda semana tem culto na Proclamai. Venha como você está.</p>}
@@ -28,7 +29,7 @@ export default async function Eventos() {
       <section className="secao">
         <div className="largura agenda">
           <h2>Toda semana</h2>
-          <ul className="semana">{CULTOS.map((c) => <li key={c.dia}><span>{c.dia}</span><strong>{c.hora}</strong><span>{c.nome}</span></li>)}</ul>
+          <ListaDeCultos />
           {[...meses].map(([mes, lista]) => (
             <div key={mes} className="mes">
               <h2>{mes}</h2>

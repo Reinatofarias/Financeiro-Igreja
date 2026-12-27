@@ -1,10 +1,14 @@
 import Image from "next/image";
 import Link from "next/link";
+import { Anel } from "@/components/anel";
+import { ExploradorDeSetores } from "@/components/explorador";
 import { FotosNoSimbolo } from "@/components/hero";
 import { LeituraDeHoje } from "@/components/leitura";
-import { BotaoRadio } from "@/components/radio";
-import { SetorLogo } from "@/components/setor-logo";
-import { ARCAS, CULTOS, IGREJA, PASTORES, PRINCIPIOS, PROJETOS, QUEM_SOMOS, ROTA_IGREJA, SETORES } from "@/lib/conteudo";
+import { ListaDeCultos } from "@/components/lista-de-cultos";
+import { RadioDestaque } from "@/components/radio";
+import { ARCAS, IGREJA, PASTORES, PROJETOS, QUEM_SOMOS, ROTA_IGREJA, VISITA } from "@/lib/conteudo";
+
+const [RADIO_PROJETO, ...OUTROS_PROJETOS] = PROJETOS;
 
 export default function Inicio() {
   return (
@@ -14,10 +18,9 @@ export default function Inicio() {
           <div className="hero-texto">
             <h1>Comunidade Proclamai</h1>
             <p className="hero-sub">{IGREJA.subtitulo}</p>
-            <p className="hero-desc">{IGREJA.descricao}</p>
             <div className="acoes">
-              <Link className="botao claro" href="/sobre">Conheça a Comunidade</Link>
-              <Link className="botao contorno" href="/eventos">Veja nossa programação</Link>
+              <Link className="botao claro" href={VISITA.href}>{VISITA.nome}</Link>
+              <Link className="botao contorno" href="/sobre">Conheça a Comunidade</Link>
             </div>
           </div>
           <FotosNoSimbolo />
@@ -27,34 +30,35 @@ export default function Inicio() {
       <section className="cultos" aria-labelledby="t-cultos">
         <div className="largura">
           <h2 id="t-cultos">Venha estar com a gente</h2>
-          <ul>
-            {CULTOS.map((c) => <li key={c.dia}><span>{c.dia}</span><strong>{c.hora}</strong><span>{c.nome}</span></li>)}
-          </ul>
+          <ListaDeCultos />
           <div className="cultos-onde">
             <p>{IGREJA.endereco}<br />{IGREJA.bairro}</p>
             <a className="botao" href={ROTA_IGREJA} target="_blank" rel="noopener noreferrer">Como chegar</a>
+            <Link className="elo" href="/eventos">Veja nossa programação</Link>
           </div>
         </div>
       </section>
 
-      <section className="quem">
-        <div className="largura">
-          <div>
-            <h2>Quem somos</h2>
-            <p className="grande">{QUEM_SOMOS}</p>
-            <Link className="elo" href="/sobre">Conheça nossa história</Link>
+      {/* A foto começa dentro do símbolo da igreja e se abre até ocupar a tela conforme a página rola. */}
+      <section className="manifesto">
+        <div className="manifesto-cena">
+          <div className="manifesto-foto">
+            <Image className="larga" src="/fotos/culto.webp" alt="Igreja reunida em pé durante um culto, com o nome Proclamai ao fundo" fill sizes="100vw" />
+            <Image className="alta" src="/fotos/culto-circulo.webp" alt="Igreja reunida em pé durante um culto, com o nome Proclamai ao fundo" fill sizes="100vh" />
           </div>
-          <Image src="/fotos/missao.webp" alt="Equipe da igreja distribui alimentos numa praça à noite" width={1600} height={963} sizes="(max-width: 900px) 100vw, 55vw" />
-          <dl className="principios">
-            {PRINCIPIOS.map((p) => <div key={p.nome}><dt>{p.nome}</dt><dd>{p.texto}</dd></div>)}
-          </dl>
+          <Anel />
+          <div className="largura manifesto-texto">
+            <h2>Quem somos</h2>
+            <p>{QUEM_SOMOS}</p>
+            <Link className="botao claro" href="/sobre">Conheça nossa história</Link>
+          </div>
         </div>
       </section>
 
       <section className="mural">
         <div className="largura">
-          <div className="titulo-linha"><h2>Doze setores, um só corpo</h2><Link className="elo" href="/setores">O que cada setor faz</Link></div>
-          <ul>{SETORES.map((s) => <li key={s.id}><Link href="/setores"><SetorLogo id={s.id} /><span>{s.nome}</span></Link></li>)}</ul>
+          <h2>Doze setores, um só corpo</h2>
+          <ExploradorDeSetores />
         </div>
       </section>
 
@@ -63,7 +67,7 @@ export default function Inicio() {
           <div className="titulo-linha"><h2>Nossos pastores</h2><Link className="elo" href="/pastores">Conheça cada um</Link></div>
           <ul>
             {PASTORES.map((p) => (
-              <li key={p.nome}><Link href="/pastores"><Image src={p.foto} alt="" width={1080} height={1080} sizes="(max-width: 760px) 80vw, 33vw" style={{ objectPosition: p.foco }} /><strong>{p.nome}</strong></Link></li>
+              <li key={p.nome}><Link href="/pastores"><Image src={p.foto} alt="" fill sizes="(max-width: 760px) 80vw, 45vw" style={{ objectPosition: p.foco }} /><span><strong>{p.nome}</strong>{p.consagracao}</span></Link></li>
             ))}
           </ul>
         </div>
@@ -76,7 +80,7 @@ export default function Inicio() {
             <p>Conheça os grupos de relacionamento da nossa comunidade.</p>
             <Link className="botao" href="/arcas">Encontre uma arca</Link>
           </div>
-          <ul>{ARCAS.map((a) => <li key={a.id}><Image src={`/arcas/${a.id}.webp`} alt={a.nome} width={560} height={560} sizes="(max-width: 760px) 30vw, 220px" /></li>)}</ul>
+          <ul>{ARCAS.map((a) => <li key={a.id}><Link href="/arcas" aria-label={`Arca ${a.nome}`}><Image src={`/arcas/${a.id}.webp`} alt="" width={560} height={560} sizes="(max-width: 760px) 30vw, 220px" /></Link></li>)}</ul>
         </div>
       </section>
 
@@ -90,20 +94,22 @@ export default function Inicio() {
       <section className="projetos-inicio">
         <div className="largura">
           <div className="titulo-linha"><h2>Nossos projetos</h2><Link className="elo" href="/projetos">Ver os projetos</Link></div>
-          <ul>
-            {PROJETOS.map((p) => (
-              <li key={p.id}>
+          <div className="projetos-grade">
+            <RadioDestaque texto={RADIO_PROJETO.texto} />
+            {OUTROS_PROJETOS.map((p) => (
+              <article key={p.id}>
                 <div className="projeto-logo"><Image src={`/projetos/${p.id}.webp`} alt="" width={640} height={400} sizes="200px" /></div>
                 <h3>{p.nome}</h3>
                 <p>{p.texto}</p>
-                {p.id === "radio" ? <BotaoRadio className="elo" /> : <a className="elo" href={p.url} target="_blank" rel="noopener noreferrer">{p.acao}</a>}
-              </li>
+                <a className="elo" href={p.url} target="_blank" rel="noopener noreferrer">{p.acao}</a>
+              </article>
             ))}
-          </ul>
+          </div>
         </div>
       </section>
 
       <section className="convite">
+        <Image src="/fotos/missao.webp" alt="" fill sizes="100vw" />
         <div className="largura">
           <h2>Queremos ouvir você</h2>
           <p>Envie sua mensagem, pedido de oração ou dúvida. Nossa equipe terá alegria em responder.</p>

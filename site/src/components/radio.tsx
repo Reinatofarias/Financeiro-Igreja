@@ -1,6 +1,7 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { RADIO } from "@/lib/conteudo";
+import { Anel } from "./anel";
 import { Icone } from "./icones";
 
 type Info = { musica: string; ouvintes: string | null; capa: string | null };
@@ -13,7 +14,7 @@ export function RadioProvider({ children }: { children: React.ReactNode }) {
   const audio = useRef<HTMLAudioElement>(null);
   const [estado, setEstado] = useState<"parado" | "carregando" | "tocando" | "erro">("parado");
   const [visivel, setVisivel] = useState(true);
-  const [min, setMin] = useState<boolean | null>(null); // null: aberto no computador, pequeno no celular
+  const [min, setMin] = useState<boolean | null>(null); // null: pequeno no computador, escondido no celular até alguém tocar
   const [info, setInfo] = useState<Info>({ musica: "Programação Proclamai", ouvintes: null, capa: null });
 
   useEffect(() => {
@@ -44,6 +45,7 @@ export function RadioProvider({ children }: { children: React.ReactNode }) {
       return;
     }
     setEstado("carregando");
+    setMin((m) => m ?? false);
     a.load(); // Transmissão ao vivo: volta sempre no momento atual.
     a.play().catch((e: Error) => { if (e.name !== "AbortError") setEstado("erro"); });
   }, []);
@@ -53,7 +55,7 @@ export function RadioProvider({ children }: { children: React.ReactNode }) {
       {children}
       <audio ref={audio} src={RADIO.stream} preload="none" onPlaying={() => setEstado("tocando")} onError={() => setEstado((e) => (e === "parado" ? e : "erro"))} />
       {visivel && (
-        <Janela min={min} mudarMin={setMin} fechar={() => { audio.current?.pause(); setEstado("parado"); setVisivel(false); }}>
+        <Janela min={min} mudarMin={setMin} tocando={tocando} alternar={alternar} fechar={() => { audio.current?.pause(); setEstado("parado"); setVisivel(false); }}>
           {/* eslint-disable-next-line @next/next/no-img-element -- a capa vem do servidor da rádio */}
           <img src={info.capa ?? "/projetos/radio-capa.webp"} alt="" width={56} height={56} />
           <div className="radio-info">
@@ -71,7 +73,7 @@ export function RadioProvider({ children }: { children: React.ReactNode }) {
   );
 }
 
-function Janela({ min, mudarMin, fechar, children }: { min: boolean | null; mudarMin: (v: boolean) => void; fechar: () => void; children: React.ReactNode }) {
+function Janela({ min, mudarMin, tocando, alternar, fechar, children }: { min: boolean | null; mudarMin: (v: boolean) => void; tocando: boolean; alternar: () => void; fechar: () => void; children: React.ReactNode }) {
   const caixa = useRef<HTMLDivElement>(null);
   const pos = useRef({ x: 0, y: 0 });
 
@@ -106,16 +108,14 @@ function Janela({ min, mudarMin, fechar, children }: { min: boolean | null; muda
     return () => window.removeEventListener("resize", volta);
   }, []);
 
-  function alternarMin() {
-    const agoraMin = min ?? window.matchMedia("(max-width: 760px)").matches;
-    mudarMin(!agoraMin);
-  }
+  const pequeno = min ?? true;
 
   return (
     <div ref={caixa} className="radio" data-min={min === null ? "auto" : min} role="region" aria-label="Rádio Proclamai">
       <div className="radio-topo" onPointerDown={arrastar}>
+        {pequeno && <button type="button" onClick={alternar} aria-label={tocando ? "Pausar a rádio" : "Ouvir a rádio"}><Icone nome={tocando ? "pausar" : "tocar"} tam={16} /></button>}
         <span>Rádio Proclamai</span>
-        <button type="button" onClick={alternarMin} aria-label="Minimizar ou abrir a rádio"><Icone nome="minimizar" tam={18} /></button>
+        <button type="button" onClick={() => mudarMin(!pequeno)} aria-label={pequeno ? "Abrir a rádio" : "Minimizar a rádio"}><Icone nome={pequeno ? "expandir" : "minimizar"} tam={18} /></button>
         <button type="button" onClick={fechar} aria-label="Fechar a rádio"><Icone nome="fechar" tam={16} /></button>
       </div>
       <div className="radio-corpo">{children}</div>
@@ -123,12 +123,21 @@ function Janela({ min, mudarMin, fechar, children }: { min: boolean | null; muda
   );
 }
 
-export function BotaoRadio({ className = "" }: { className?: string }) {
-  const { tocando, alternar } = useRadio();
+/** Rádio em destaque na página inicial: o anel do símbolo gira enquanto a transmissão toca. */
+export function RadioDestaque({ texto }: { texto: string }) {
+  const { tocando, alternar, info } = useRadio();
   return (
-    <button type="button" className={className} onClick={alternar}>
-      <Icone nome={tocando ? "pausar" : "tocar"} tam={16} />
-      {tocando ? "Pausar a rádio" : "Ouvir a rádio"}
-    </button>
+    <div className="radio-destaque" data-tocando={tocando}>
+      <button type="button" onClick={alternar} aria-label={tocando ? "Pausar a rádio" : "Ouvir a rádio"}>
+        <Anel />
+        <span><Icone nome={tocando ? "pausar" : "tocar"} tam={44} /></span>
+      </button>
+      <div>
+        <h3>Rádio Proclamai</h3>
+        <p>{texto}</p>
+        <p className="radio-agora"><strong>{info.musica}</strong>{info.ouvintes && info.ouvintes !== "0" && <span>{info.ouvintes} ouvindo agora</span>}</p>
+        <a className="elo" href={RADIO.site} target="_blank" rel="noopener noreferrer">Abrir o site da rádio</a>
+      </div>
+    </div>
   );
 }

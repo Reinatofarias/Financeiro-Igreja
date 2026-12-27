@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Red_Hat_Display, Red_Hat_Text } from "next/font/google";
+import { BarraCelular } from "@/components/barra-celular";
 import { Cabecalho } from "@/components/cabecalho";
+import { ProximoPasso } from "@/components/proximo-passo";
 import { RadioProvider } from "@/components/radio";
 import { Rodape } from "@/components/rodape";
 import { CULTOS, IGREJA, REDES } from "@/lib/conteudo";
@@ -40,7 +42,9 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <RadioProvider>
           <Cabecalho />
           <main id="conteudo">{children}</main>
+          <ProximoPasso />
           <Rodape />
+          <BarraCelular />
         </RadioProvider>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(dados).replace(/</g, "\\u003c") }} />
       </body>

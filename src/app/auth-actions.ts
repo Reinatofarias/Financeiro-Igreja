@@ -22,13 +22,13 @@ export async function signIn(_: ActionState, form: FormData): Promise<ActionStat
     console.error("login falhou", error.status, error.code, error.message);
     return { ok: false, message: `Não foi possível entrar agora (${error.code ?? error.status ?? "erro desconhecido"}). Tente de novo em instantes.` };
   }
-  redirect("/mfa");
+  redirect("/360/mfa");
 }
 
 export async function signOut() {
   const supabase = await createClient();
   await supabase.auth.signOut();
-  redirect("/login");
+  redirect("/360/login");
 }
 
 export async function requestPasswordReset(_: ActionState, form: FormData): Promise<ActionState> {
@@ -52,7 +52,7 @@ export async function updatePassword(_: ActionState, form: FormData): Promise<Ac
   const { error } = await supabase.auth.updateUser({ password: parsed.data.password, data: { must_change_password: null } });
   if (!error) await supabase.auth.refreshSession();
   if (error) return { ok: false, message: error.message.includes("different") ? "A nova senha precisa ser diferente da anterior." : "Não foi possível alterar a senha. Peça um novo link." };
-  redirect("/mfa");
+  redirect("/360/mfa");
 }
 
 // ---------------------------------------------------------------- MFA (TOTP)
@@ -77,7 +77,7 @@ export async function verifyMfa(_: ActionState, form: FormData): Promise<ActionS
   const supabase = await createClient();
   const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId, code });
   if (error) return { ok: false, message: "Código inválido ou expirado. Tente o código atual do aplicativo." };
-  redirect("/");
+  redirect("/360/painel");
 }
 
 // ---------------------------------------------------------------- primeira organização
@@ -97,5 +97,5 @@ export async function createOrganization(_: ActionState, form: FormData): Promis
     p_document: parsed.data.document ?? null,
   });
   if (error) return { ok: false, message: friendlyError(error) };
-  redirect("/mfa");
+  redirect("/360/mfa");
 }

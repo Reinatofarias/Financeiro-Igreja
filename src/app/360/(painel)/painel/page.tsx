@@ -1,0 +1,64 @@
+import Link from "next/link";
+import { countPeople, listLeaders, meetingLabel, myArks, mySectors } from "../data";
+import { InstallTip } from "@/components/install-tip";
+import { ButtonLink, Card, PageHeader, Stat } from "@/components/ui";
+import { requireChurch } from "@/lib/auth/church";
+import { createClient } from "@/lib/supabase/server";
+
+export const metadata = { title: "Início" };
+
+export default async function PainelPage() {
+  const me = await requireChurch();
+  if (!me.ready) return null;
+  const supabase = await createClient();
+  const [sectors, arks, leaders, people] = await Promise.all([
+    mySectors(me),
+    myArks(me),
+    listLeaders(me.org.id),
+    supabase.from("people").select("id", { count: "exact", head: true }).eq("organization_id", me.org.id).eq("is_active", true),
+  ]);
+  const [bySector, byArk] = await Promise.all([countPeople("sector_people", sectors.map((s) => s.id)), countPeople("ark_people", arks.map((a) => a.id))]);
+  const missing = me.isAdmin
+    ? [...sectors.filter((s) => !leaders.some((l) => l.sector_id === s.id)), ...arks.filter((a) => !leaders.some((l) => l.ark_id === a.id))]
+    : [];
+  return (
+    <>
+      <PageHeader title={`Olá, ${me.name.split(/[\s@]/)[0]}`} description={me.isAdmin ? "A igreja inteira em um só lugar." : "O que você cuida na igreja."} />
+      <InstallTip />
+      {me.isAdmin && (
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <Stat label="Pessoas" value={people.count ?? 0} href="/360/pessoas" featured />
+          <Stat label="Setores" value={sectors.length} href="/360/setores" />
+          <Stat label="Arcas" value={arks.length} href="/360/arcas" />
+          <Stat label="Líderes" value={new Set(leaders.map((l) => l.person_id)).size} href="/360/usuarios" />
+        </div>
+      )}
+      {missing.length > 0 && (
+        <Card title={`${missing.length} ${missing.length === 1 ? "grupo ainda sem líder" : "grupos ainda sem líder"}`} actions={<ButtonLink href="/360/usuarios">Criar usuário</ButtonLink>}>
+          <p className="text-sm text-muted">{missing.map((m) => m.name).join(", ")}.</p>
+        </Card>
+      )}
+      {!me.isAdmin && (
+        <div className="grid gap-3 sm:grid-cols-2">
+          {sectors.map((s) => <GroupLink key={s.id} href={`/360/setores/${s.slug}`} kind="Setor" name={s.name} detail={peopleLabel(bySector.get(s.id))} />)}
+          {arks.map((a) => <GroupLink key={a.id} href={`/360/arcas/${a.slug}`} kind="Arca" name={a.name} detail={`${peopleLabel(byArk.get(a.id))} · ${meetingLabel(a)}`} color={a.color} />)}
+        </div>
+      )}
+    </>
+  );
+}
+
+const peopleLabel = (n = 0) => (n === 1 ? "1 pessoa" : `${n} pessoas`);
+
+function GroupLink({ href, kind, name, detail, color }: { href: string; kind: string; name: string; detail: string; color?: string }) {
+  return (
+    <Link href={href} className="block rounded-xl border border-line bg-surface p-5 transition hover:border-brand/40 hover:shadow-sm">
+      <p className="flex items-center gap-2 text-xs font-medium text-muted">
+        {color && <span aria-hidden className="h-2.5 w-2.5 rounded-full" style={{ background: color }} />}
+        {kind}
+      </p>
+      <p className="mt-1 text-lg font-semibold tracking-tight">{name}</p>
+      <p className="mt-1 text-sm text-muted">{detail}</p>
+    </Link>
+  );
+}

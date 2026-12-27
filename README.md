@@ -10,12 +10,18 @@ O desenho completo (arquitetura, matriz de integrações, modelo de dados e fase
 
 | Pasta | O que é | Projeto na Vercel |
 | --- | --- | --- |
-| raiz | Proclamai Finance, sempre em `/financeiro` | `profinance` |
-| [`site/`](site/README.md) | Site institucional da Comunidade Proclamai, com o portal | `comunidadeproclamai` (Root Directory: `site`) |
+| raiz | Proclamai360: a gestão da igreja em `/360` e o financeiro em `/financeiro`, com o mesmo login | `profinance` |
+| [`site/`](site/README.md) | Site institucional da Comunidade Proclamai, com a apresentação do Proclamai360 em `/360` | `comunidadeproclamai` (Root Directory: `site`) |
 
-O site encaminha `/financeiro` para o projeto do Finance, então banco, senhas e a tarefa diária ficam só nele. Os endereços antigos (`/login`, `/lancamentos`...) redirecionam para `/financeiro/...`.
+O site encaminha `/360/...`, `/financeiro` e `/360-static` (JS e CSS do sistema, ver `assetPrefix`) para o projeto do sistema, então banco, senhas e a tarefa diária ficam só nele. Os endereços antigos (`/login`, `/lancamentos`...) redirecionam em `next.config.ts`. Imagens do sistema ficam em `public/360/`, que também passa pelo site.
 
-No código do Finance, `Link` e `redirect()` já põem o `/financeiro`; em `<a>`, `<img>`, `<form action>` e `next/image`, use `withBase()` de `src/lib/base-path.ts`.
+## Proclamai360 (etapa 1)
+
+- **Níveis**: o administrador é o mesmo do financeiro (`memberships`). Líder de setor, líder de arca e supervisor de arcas ficam em `access_grants` e **não** entram em `memberships`, por isso não enxergam nada do financeiro. A mesma pessoa pode ter vários acessos.
+- **Usuários** (`/360/usuarios`): o administrador cria qualquer nível; a senha provisória aparece uma vez, com a mensagem pronta para o WhatsApp.
+- **Pessoas, setores e arcas**: cada líder vê e organiza só quem é do grupo dele. Quem garante é o RLS (`supabase/tests/70_proclamai360.sql`).
+- Quem é só do financeiro entra direto em `/financeiro`.
+- Precisa da migração `20261227001200_proclamai360_base.sql`. Sem ela, o financeiro funciona e a gestão mostra um aviso.
 
 ## O que já funciona (Fases 1 a 4)
 
@@ -68,7 +74,7 @@ O token dá acesso total à conta do Mercado Pago: fica só na Vercel, nunca no 
 
 ## No celular (como app)
 
-No iPhone, abra o sistema no Safari, toque em **Compartilhar → Adicionar à Tela de Início**. O ícone FP aparece na tela inicial e o sistema abre em tela cheia, com a barra de telas embaixo. No Android, o Chrome oferece **Instalar app**.
+No iPhone, abra o sistema no Safari, toque em **Compartilhar → Adicionar à Tela de Início**. O ícone do Proclamai360 aparece na tela inicial e o sistema abre em tela cheia, com a barra de telas embaixo. No Android, o Chrome oferece **Instalar app**.
 
 ## Cadastrar pessoas
 
@@ -113,7 +119,7 @@ Se a pessoa já tiver login (por exemplo, criada antes no Supabase), o cadastro 
 
 ### Atualizar um banco já instalado
 
-Cada fase nova traz um arquivo em `supabase/migrations/`. Rode no **SQL Editor** só os arquivos novos, na ordem (a Fase 2 é `20261026000700_conciliacao.sql` e `20261026000800_desfazer_importacao.sql`; a integração com o Mercado Pago é `20261026000900_integracao_mercado_pago.sql`). Para instalar do zero, `supabase/instalar.sql` já tem tudo.
+Cada fase nova traz um arquivo em `supabase/migrations/`. Rode no **SQL Editor** só os arquivos novos, na ordem (a Fase 2 é `20261026000700_conciliacao.sql` e `20261026000800_desfazer_importacao.sql`; a integração com o Mercado Pago é `20261026000900_integracao_mercado_pago.sql`; o Proclamai360 é `20261227001200_proclamai360_base.sql`). Para instalar do zero, `supabase/instalar.sql` já tem tudo.
 
 ### 3. Primeiro acesso
 

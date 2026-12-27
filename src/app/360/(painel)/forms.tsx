@@ -1,0 +1,251 @@
+"use client";
+
+import Link from "next/link";
+import { useActionState, useEffect, useRef, useState, useTransition } from "react";
+import { addToGroup, createAccess, deletePerson, findPeople, removeFromGroup, revokeAccess, savePerson, updateArk, type FoundPerson } from "./actions";
+import type { Ark, Person } from "./data";
+import { FormMessage, SubmitButton } from "@/components/form";
+import { buttonStyles, Field, Input, Select } from "@/components/ui";
+import { formatPhone, whatsappUrl } from "@/lib/phone";
+
+type Option = { id: string; name: string };
+
+export function PersonForm({ person, isAdmin, sector, ark, back }: { person?: Person; isAdmin: boolean; sector?: string; ark?: string; back?: string }) {
+  const [state, action] = useActionState(savePerson, null);
+  return (
+    <FormKeep action={action} className="space-y-4">
+      {person && <input type="hidden" name="id" value={person.id} />}
+      {sector && <input type="hidden" name="sector" value={sector} />}
+      {ark && <input type="hidden" name="ark" value={ark} />}
+      {back && <input type="hidden" name="back" value={back} />}
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label="Nome completo" htmlFor="p-name"><Input id="p-name" name="name" defaultValue={person?.full_name} required minLength={2} maxLength={120} autoComplete="off" /></Field>
+        <Field label="WhatsApp" htmlFor="p-phone" hint="Com DDD. É por aqui que as escalas vão chegar."><Input id="p-phone" name="phone" type="tel" inputMode="tel" defaultValue={formatPhone(person?.phone)} maxLength={20} autoComplete="off" /></Field>
+        <Field label="E-mail (opcional)" htmlFor="p-email"><Input id="p-email" name="email" type="email" defaultValue={person?.email ?? ""} autoComplete="off" /></Field>
+        <Field label="Data de nascimento (opcional)" htmlFor="p-birth"><Input id="p-birth" name="birth" type="date" defaultValue={person?.birth_date ?? ""} /></Field>
+        <Field label="Situação na igreja" htmlFor="p-kind">
+          <Select id="p-kind" name="kind" defaultValue={person?.kind ?? "membro"}>
+            <option value="membro">Membro</option>
+            <option value="congregado">Congregado</option>
+            <option value="visitante">Visitante</option>
+          </Select>
+        </Field>
+      </div>
+      <details className="rounded-lg border border-line p-3" open={!!person?.guardian_name}>
+        <summary className="cursor-pointer text-sm font-medium">Responsável (obrigatório para crianças)</summary>
+        <div className="mt-3 grid gap-4 sm:grid-cols-2">
+          <Field label="Nome do responsável" htmlFor="p-gname"><Input id="p-gname" name="guardian_name" defaultValue={person?.guardian_name ?? ""} maxLength={120} autoComplete="off" /></Field>
+          <Field label="WhatsApp do responsável" htmlFor="p-gphone"><Input id="p-gphone" name="guardian_phone" type="tel" defaultValue={formatPhone(person?.guardian_phone)} maxLength={20} autoComplete="off" /></Field>
+        </div>
+      </details>
+      {!person && (
+        <label className="flex items-start gap-2 text-sm">
+          <input type="checkbox" name="consent" required className="mt-0.5 h-4 w-4" />
+          A pessoa (ou o responsável) autorizou guardar estes dados para o contato da igreja.
+        </label>
+      )}
+      {person && isAdmin && (
+        <label className="flex items-center gap-2 text-sm">
+          <input type="checkbox" name="inactive" defaultChecked={!person.is_active} className="h-4 w-4" />
+          Cadastro inativo (não aparece nas buscas)
+        </label>
+      )}
+      <FormMessage state={state} />
+      <SubmitButton>{person ? "Salvar" : "Cadastrar"}</SubmitButton>
+    </FormKeep>
+  );
+}
+
+/** Formulário que mantém os campos depois do envio (o React limpa por padrão quando usa action). */
+function FormKeep({ action, children, className }: { action: (form: FormData) => void; children: React.ReactNode; className?: string }) {
+  const [, start] = useTransition();
+  return (
+    <form
+      className={className}
+      action={action}
+      onSubmit={(e) => {
+        e.preventDefault();
+        const data = new FormData(e.currentTarget);
+        start(() => action(data));
+      }}
+    >
+      {children}
+    </form>
+  );
+}
+
+export function DeletePersonForm({ id }: { id: string }) {
+  const [state, action] = useActionState(deletePerson, null);
+  return (
+    <form action={action} className="space-y-2">
+      <input type="hidden" name="id" value={id} />
+      <SubmitButton variant="ghost" confirm="Excluir este cadastro de vez? Não dá para desfazer.">Excluir cadastro</SubmitButton>
+      <FormMessage state={state} />
+    </form>
+  );
+}
+
+export function RemoveButton({ person, name, sector, ark }: { person: string; name: string; sector?: string; ark?: string }) {
+  const [state, action] = useActionState(removeFromGroup, null);
+  return (
+    <form action={action}>
+      <input type="hidden" name="person" value={person} />
+      {sector && <input type="hidden" name="sector" value={sector} />}
+      {ark && <input type="hidden" name="ark" value={ark} />}
+      <SubmitButton variant="ghost" confirm={`Retirar ${name}? O cadastro da pessoa continua guardado.`}>Retirar</SubmitButton>
+      {!state?.ok && <FormMessage state={state} />}
+    </form>
+  );
+}
+
+/** Procura quem já está cadastrado; se não achar, leva para o cadastro novo já ligado ao grupo. */
+export function AddPerson({ sector, ark, newHref }: { sector?: string; ark?: string; newHref: string }) {
+  const [query, setQuery] = useState("");
+  const [found, setFound] = useState<{ query: string; people: FoundPerson[] } | null>(null);
+  const [state, action, pending] = useActionState(addToGroup, null);
+  const term = query.trim();
+  useEffect(() => {
+    if (term.length < 3) return;
+    let current = true;
+    const timer = setTimeout(async () => {
+      const people = await findPeople(term);
+      if (current) setFound({ query: term, people });
+    }, 300);
+    return () => {
+      current = false;
+      clearTimeout(timer);
+    };
+  }, [term]);
+  const ready = term.length >= 3 && found?.query === term;
+  return (
+    <div className="space-y-3">
+      <Field label="Procurar pelo nome" htmlFor="ap-q" hint="Digite pelo menos 3 letras."><Input id="ap-q" type="search" value={query} onChange={(e) => setQuery(e.target.value)} autoComplete="off" /></Field>
+      <div aria-live="polite">
+        {ready && found.people.length === 0 && <p className="text-sm text-muted">Ninguém encontrado com esse nome.</p>}
+        {ready && found.people.length > 0 && (
+          <ul className="divide-y divide-line rounded-lg border border-line">
+            {found.people.map((p) => (
+              <li key={p.id} className="flex items-center justify-between gap-3 px-3 py-2 text-sm">
+                <span className="min-w-0 truncate">
+                  {p.full_name}
+                  {p.phone_end && <span className="text-muted"> · final {p.phone_end}</span>}
+                </span>
+                <form action={action}>
+                  <input type="hidden" name="person" value={p.id} />
+                  {sector && <input type="hidden" name="sector" value={sector} />}
+                  {ark && <input type="hidden" name="ark" value={ark} />}
+                  <button className={buttonStyles.secondary} disabled={pending}>Adicionar</button>
+                </form>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+      <FormMessage state={state} />
+      <Link href={newHref} className={buttonStyles.secondary}>Cadastrar pessoa nova</Link>
+    </div>
+  );
+}
+
+export function ArkForm({ ark, weekdays }: { ark: Ark; weekdays: string[] }) {
+  const [state, action] = useActionState(updateArk, null);
+  return (
+    <FormKeep action={action} className="space-y-4">
+      <input type="hidden" name="id" value={ark.id} />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label="Dia da semana" htmlFor="a-day">
+          <Select id="a-day" name="weekday" defaultValue={ark.weekday ?? ""}>
+            <option value="">A definir</option>
+            {weekdays.map((d, i) => <option key={d} value={i}>{d}</option>)}
+          </Select>
+        </Field>
+        <Field label="Horário" htmlFor="a-time"><Input id="a-time" name="starts_at" type="time" defaultValue={ark.starts_at?.slice(0, 5) ?? ""} /></Field>
+      </div>
+      <Field label="Endereço" htmlFor="a-address"><Input id="a-address" name="address" defaultValue={ark.address ?? ""} maxLength={200} /></Field>
+      <Field label="Complemento" htmlFor="a-comp"><Input id="a-comp" name="complement" defaultValue={ark.complement ?? ""} maxLength={120} /></Field>
+      <FormMessage state={state} />
+      <SubmitButton>Salvar</SubmitButton>
+    </FormKeep>
+  );
+}
+
+const LEVELS = [
+  { value: "lider_setor", label: "Líder de setor", help: "Vê e organiza só as pessoas do setor dele. Não vê o financeiro." },
+  { value: "lider_arca", label: "Líder de arca", help: "Vê e organiza só as pessoas da arca dele. Não vê o financeiro." },
+  { value: "supervisor_arcas", label: "Supervisor de arcas", help: "Acompanha todas as arcas. Não vê o financeiro." },
+  { value: "tesoureiro", label: "Tesoureiro", help: "Cuida de todo o financeiro. Precisa da verificação em duas etapas." },
+  { value: "operador", label: "Operador financeiro", help: "Registra lançamentos no financeiro." },
+  { value: "aprovador", label: "Aprovador", help: "Aprova pagamentos no financeiro." },
+  { value: "auditor", label: "Conselho fiscal", help: "Consulta o financeiro sem alterar nada." },
+  { value: "lideranca", label: "Liderança (resumo financeiro)", help: "Vê só os totais do financeiro." },
+  { value: "admin", label: "Administrador", help: "Acesso a tudo, inclusive criar usuários. Precisa da verificação em duas etapas." },
+];
+
+export function NewAccessForm({ sectors, arks, entryUrl }: { sectors: Option[]; arks: Option[]; entryUrl: string }) {
+  const [state, action] = useActionState(createAccess, null);
+  const [level, setLevel] = useState("lider_setor");
+  const [copied, setCopied] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const login = state?.login;
+  useEffect(() => {
+    if (login) box.current?.focus();
+  }, [login]);
+  const message = login && `Olá, ${login.name.split(" ")[0]}! Seu acesso ao Proclamai360 está pronto.\n\nEndereço: ${entryUrl}\nE-mail: ${login.email}\nSenha provisória: ${login.password}\n\nNo primeiro acesso o sistema pede para você criar a sua senha.`;
+  return (
+    <div className="space-y-4">
+      <FormKeep action={(f) => { setCopied(false); action(f); }} className="space-y-4">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="Nome completo" htmlFor="u-name"><Input id="u-name" name="name" required minLength={2} maxLength={120} autoComplete="off" /></Field>
+          <Field label="E-mail" htmlFor="u-email" hint="É com ele que a pessoa vai entrar."><Input id="u-email" name="email" type="email" required autoComplete="off" /></Field>
+          <Field label="WhatsApp (opcional)" htmlFor="u-phone"><Input id="u-phone" name="phone" type="tel" maxLength={20} autoComplete="off" /></Field>
+          <Field label="Nível de acesso" htmlFor="u-level" hint={LEVELS.find((l) => l.value === level)?.help}>
+            <Select id="u-level" name="level" value={level} onChange={(e) => setLevel(e.target.value)}>
+              {LEVELS.map((l) => <option key={l.value} value={l.value}>{l.label}</option>)}
+            </Select>
+          </Field>
+          {level === "lider_setor" && <GroupSelect name="sector" label="Qual setor" options={sectors} />}
+          {level === "lider_arca" && <GroupSelect name="ark" label="Qual arca" options={arks} />}
+        </div>
+        {!login && <FormMessage state={state} />}
+        <SubmitButton>Criar usuário</SubmitButton>
+      </FormKeep>
+      {login && message && (
+        <div ref={box} tabIndex={-1} role="status" className="rounded-xl border border-income/30 bg-income/5 p-4 text-sm outline-none">
+          <p className="font-medium text-income">Usuário criado. Envie estes dados para {login.name}:</p>
+          <dl className="mt-2 grid gap-1 sm:grid-cols-[auto_1fr] sm:gap-x-3">
+            <dt className="text-muted">Endereço</dt><dd className="break-all font-medium">{entryUrl}</dd>
+            <dt className="text-muted">E-mail</dt><dd className="break-all font-medium">{login.email}</dd>
+            <dt className="text-muted">Senha provisória</dt><dd className="font-mono text-base font-semibold tracking-wide">{login.password}</dd>
+          </dl>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {login.phone && <a href={whatsappUrl(login.phone, message)} target="_blank" rel="noreferrer" className={buttonStyles.primary}>Enviar pelo WhatsApp</a>}
+            <button type="button" className={buttonStyles.secondary} onClick={() => navigator.clipboard.writeText(message).then(() => setCopied(true), () => setCopied(false))}>{copied ? "Copiado" : "Copiar mensagem"}</button>
+          </div>
+          <p className="mt-2 text-xs text-muted">A senha aparece só agora.</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function GroupSelect({ name, label, options }: { name: string; label: string; options: Option[] }) {
+  return (
+    <Field label={label} htmlFor={`u-${name}`}>
+      <Select id={`u-${name}`} name={name} required defaultValue="">
+        <option value="" disabled>Escolha</option>
+        {options.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
+      </Select>
+    </Field>
+  );
+}
+
+export function RevokeAccessForm({ id, name }: { id: string; name: string }) {
+  const [state, action] = useActionState(revokeAccess, null);
+  return (
+    <form action={action}>
+      <input type="hidden" name="id" value={id} />
+      <SubmitButton variant="ghost" confirm={`Retirar este acesso de ${name}?`}>Retirar acesso</SubmitButton>
+      {!state?.ok && <FormMessage state={state} />}
+    </form>
+  );
+}

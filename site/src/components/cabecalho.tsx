@@ -3,16 +3,20 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { MENU, MENU_IGREJA, PROJETOS } from "@/lib/conteudo";
+import { GESTAO, MENU, MENU_IGREJA, MENU_PARTICIPE, VISITA } from "@/lib/conteudo";
 import { Icone } from "./icones";
-import { BotaoRadio } from "./radio";
+
+const GRUPOS = [
+  { nome: "A Igreja", itens: MENU_IGREJA },
+  { nome: "Participe", itens: MENU_PARTICIPE },
+];
 
 export function Cabecalho() {
   const caminho = usePathname();
   const [rolou, setRolou] = useState(false);
   const [aberto, setAberto] = useState(false);
-  const [igreja, setIgreja] = useState(false);
-  const sub = useRef<HTMLLIElement>(null);
+  const [grupo, setGrupo] = useState<string | null>(null);
+  const menu = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const f = () => setRolou(window.scrollY > 80);
@@ -23,27 +27,17 @@ export function Cabecalho() {
 
   useEffect(() => {
     document.body.style.overflow = aberto ? "hidden" : "";
-    const tecla = (e: KeyboardEvent) => { if (e.key === "Escape") { setAberto(false); setIgreja(false); } };
-    const fora = (e: PointerEvent) => { if (!sub.current?.contains(e.target as Node)) setIgreja(false); };
+    const tecla = (e: KeyboardEvent) => { if (e.key === "Escape") { setAberto(false); setGrupo(null); } };
+    const fora = (e: PointerEvent) => { if (!menu.current?.contains(e.target as Node)) setGrupo(null); };
     window.addEventListener("keydown", tecla);
     window.addEventListener("pointerdown", fora);
     return () => { document.body.style.overflow = ""; window.removeEventListener("keydown", tecla); window.removeEventListener("pointerdown", fora); };
   }, [aberto]);
 
-  const fechar = () => { setAberto(false); setIgreja(false); };
+  const fechar = () => { setAberto(false); setGrupo(null); };
   const atual = (href: string) => (caminho === href ? "page" : undefined);
 
   return (
-    <>
-      <div className="faixa">
-        <div className="largura">
-          <BotaoRadio className="faixa-radio" />
-          <div className="faixa-projetos">
-            <span>Nossos projetos</span>
-            {PROJETOS.map((p) => <a key={p.id} href={p.url} target="_blank" rel="noopener noreferrer">{p.nome}</a>)}
-          </div>
-        </div>
-      </div>
       <header className="cabecalho" data-rolou={rolou} data-aberto={aberto}>
         <div className="largura">
           <Link href="/" className="marca" onClick={fechar} aria-label="Comunidade Proclamai, página inicial">
@@ -53,20 +47,22 @@ export function Cabecalho() {
             <Icone nome={aberto ? "fechar" : "menu"} tam={26} />
             <span className="so-leitor">{aberto ? "Fechar menu" : "Abrir menu"}</span>
           </button>
-          <nav id="menu" aria-label="Principal">
+          <nav id="menu" ref={menu} aria-label="Principal">
             <ul>
-              <li ref={sub} className="tem-sub" data-aberto={igreja}>
-                <button type="button" aria-expanded={igreja} onClick={() => setIgreja(!igreja)}>A Igreja <Icone nome="seta" tam={14} /></button>
+              {GRUPOS.map((g) => (
+              <li key={g.nome} className="tem-sub" data-aberto={grupo === g.nome}>
+                <button type="button" aria-expanded={grupo === g.nome} onClick={() => setGrupo(grupo === g.nome ? null : g.nome)}>{g.nome} <Icone nome="seta" tam={14} /></button>
                 <ul>
-                  {MENU_IGREJA.map((m) => <li key={m.href}><Link href={m.href} aria-current={atual(m.href)} onClick={fechar}>{m.nome}</Link></li>)}
+                  {g.itens.map((m) => <li key={m.href}><Link href={m.href} aria-current={atual(m.href)} onClick={fechar}>{m.nome}</Link></li>)}
                 </ul>
               </li>
+              ))}
               {MENU.map((m) => <li key={m.href}><Link href={m.href} aria-current={atual(m.href)} onClick={fechar}>{m.nome}</Link></li>)}
-              <li><Link href="/portal" className="botao-portal" aria-current={atual("/portal")} onClick={fechar}>Portal</Link></li>
+              <li><Link href={VISITA.href} className="botao-visita" aria-current={atual(VISITA.href)} onClick={fechar}>{VISITA.nome}</Link></li>
+              <li><Link href={GESTAO.href} className="botao-entrar" aria-current={atual(GESTAO.href)} onClick={fechar}><Icone nome="entrar" tam={17} /> Entrar</Link></li>
             </ul>
           </nav>
         </div>
       </header>
-    </>
   );
 }
