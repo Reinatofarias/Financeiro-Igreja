@@ -3,6 +3,7 @@ import { requireContext } from "@/lib/auth/context";
 import { createClient } from "@/lib/supabase/server";
 import { formatDateTimeBR } from "@/lib/dates";
 import { EmptyState, PageHeader, Table, buttonStyles } from "@/components/ui";
+import { withBase } from "@/lib/base-path";
 
 export const metadata: Metadata = { title: "Auditoria" };
 
@@ -55,8 +56,8 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
       </Table>
       {pages > 1 && (
         <div className="flex gap-2">
-          {page > 1 && <a className={buttonStyles.secondary} href={`/auditoria?pagina=${page - 1}`}>Anterior</a>}
-          {page < pages && <a className={buttonStyles.secondary} href={`/auditoria?pagina=${page + 1}`}>Próxima</a>}
+          {page > 1 && <a className={buttonStyles.secondary} href={withBase(`/auditoria?pagina=${page - 1}`)}>Anterior</a>}
+          {page < pages && <a className={buttonStyles.secondary} href={withBase(`/auditoria?pagina=${page + 1}`)}>Próxima</a>}
         </div>
       )}
     </>

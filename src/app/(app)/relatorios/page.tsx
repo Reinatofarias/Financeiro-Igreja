@@ -3,6 +3,7 @@ import Link from "next/link";
 import { requireContext } from "@/lib/auth/context";
 import { addMonths, monthEnd, monthStart, todayIn } from "@/lib/dates";
 import { Card, PageHeader } from "@/components/ui";
+import { withBase } from "@/lib/base-path";
 
 export const metadata: Metadata = { title: "Relatórios" };
 
@@ -42,8 +43,8 @@ export default async function ReportsPage() {
         </Card>
         <Card title="Exportações">
           <ul className="space-y-1 text-sm">
-            <li><a className="text-brand underline" href={`/api/exportar/lancamentos?inicio=${prev}&fim=${monthEnd(prev)}`}>Lançamentos do mês anterior (CSV)</a></li>
-            <li><a className="text-brand underline" href={`/api/exportar/resumo?inicio=${addMonths(cur, -11)}&fim=${monthEnd(cur)}`}>Resumo mensal dos últimos 12 meses (CSV)</a></li>
+            <li><a className="text-brand underline" href={withBase(`/api/exportar/lancamentos?inicio=${prev}&fim=${monthEnd(prev)}`)}>Lançamentos do mês anterior (CSV)</a></li>
+            <li><a className="text-brand underline" href={withBase(`/api/exportar/resumo?inicio=${addMonths(cur, -11)}&fim=${monthEnd(cur)}`)}>Resumo mensal dos últimos 12 meses (CSV)</a></li>
           </ul>
           <p className="mt-2 text-xs text-muted">CSV com ponto e vírgula, abre direto no Excel e no Google Planilhas. XLSX e pacote para o contador ficam para uma próxima etapa.</p>
         </Card>

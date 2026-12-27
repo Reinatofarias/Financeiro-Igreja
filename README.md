@@ -6,6 +6,17 @@ Stack: Next.js 16 (App Router) + TypeScript, Supabase (Postgres, Auth, Storage) 
 
 O desenho completo (arquitetura, matriz de integrações, modelo de dados e fases) está em [docs/ARQUITETURA.md](docs/ARQUITETURA.md). A definição de cada número do painel está em [docs/INDICADORES.md](docs/INDICADORES.md).
 
+## Dois apps neste repositório
+
+| Pasta | O que é | Projeto na Vercel |
+| --- | --- | --- |
+| raiz | Proclamai Finance, sempre em `/financeiro` | `profinance` |
+| [`site/`](site/README.md) | Site institucional da Comunidade Proclamai, com o portal | `comunidadeproclamai` (Root Directory: `site`) |
+
+O site encaminha `/financeiro` para o projeto do Finance, então banco, senhas e a tarefa diária ficam só nele. Os endereços antigos (`/login`, `/lancamentos`...) redirecionam para `/financeiro/...`.
+
+No código do Finance, `Link` e `redirect()` já põem o `/financeiro`; em `<a>`, `<img>`, `<form action>` e `next/image`, use `withBase()` de `src/lib/base-path.ts`.
+
 ## O que já funciona (Fases 1 a 4)
 
 - Login com e-mail e senha, recuperação de senha, verificação em duas etapas (TOTP, obrigatória para administrador e tesoureiro).
