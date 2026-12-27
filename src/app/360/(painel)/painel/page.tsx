@@ -1,8 +1,11 @@
 import Link from "next/link";
 import { countPeople, listLeaders, meetingLabel, myArks, mySectors } from "../data";
+import { listRosters } from "../escalas/data";
+import { RosterList } from "../escalas/roster-list";
 import { InstallTip } from "@/components/install-tip";
 import { ButtonLink, Card, PageHeader, Stat } from "@/components/ui";
 import { requireChurch } from "@/lib/auth/church";
+import { todayIn } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata = { title: "Início" };
@@ -17,7 +20,10 @@ export default async function PainelPage() {
     listLeaders(me.org.id),
     supabase.from("people").select("id", { count: "exact", head: true }).eq("organization_id", me.org.id).eq("is_active", true),
   ]);
-  const [bySector, byArk] = await Promise.all([countPeople("sector_people", sectors.map((s) => s.id)), countPeople("ark_people", arks.map((a) => a.id))]);
+  const [bySector, byArk, rosters] = await Promise.all([
+    countPeople("sector_people", sectors.map((s) => s.id)), countPeople("ark_people", arks.map((a) => a.id)),
+    listRosters(sectors.map((s) => s.id), todayIn(me.org.timezone), false, 5),
+  ]);
   const missing = me.isAdmin
     ? [...sectors.filter((s) => !leaders.some((l) => l.sector_id === s.id)), ...arks.filter((a) => !leaders.some((l) => l.ark_id === a.id))]
     : [];
@@ -32,6 +38,15 @@ export default async function PainelPage() {
           <Stat label="Arcas" value={arks.length} href="/360/arcas" />
           <Stat label="Líderes" value={new Set(leaders.map((l) => l.person_id)).size} href="/360/usuarios" />
         </div>
+      )}
+      {rosters && rosters.length > 0 && (
+        <section className="space-y-3">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-[15px] font-semibold tracking-tight">Próximas escalas</h2>
+            <ButtonLink variant="ghost" href="/360/escalas">Ver todas</ButtonLink>
+          </div>
+          <RosterList rosters={rosters} sectorName={(id) => (sectors.length > 1 ? sectors.find((s) => s.id === id)?.name : undefined)} />
+        </section>
       )}
       {missing.length > 0 && (
         <Card title={`${missing.length} ${missing.length === 1 ? "grupo ainda sem líder" : "grupos ainda sem líder"}`} actions={<ButtonLink href="/360/usuarios">Criar usuário</ButtonLink>}>

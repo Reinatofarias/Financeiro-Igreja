@@ -7,14 +7,17 @@ import { Notice } from "@/components/ui";
 export default async function GestaoLayout({ children }: { children: React.ReactNode }) {
   const me = await requireChurch();
   const has = (...levels: string[]) => me.isAdmin || me.grants.some((g) => levels.includes(g.level));
+  const [leadsSector, leadsArk] = [has("lider_setor"), has("lider_arca", "supervisor_arcas")];
   const groups: NavGroup[] = [
     {
       label: "Igreja",
       items: [
         { href: "/360/painel", label: "Início", icon: "home", exact: true, tab: "Início" },
+        ...(leadsSector ? [{ href: "/360/escalas", label: "Escalas", icon: "calendar" as const, tab: "Escalas" }] : []),
         { href: "/360/pessoas", label: "Pessoas", icon: "people", tab: "Pessoas" },
-        ...(has("lider_setor") ? [{ href: "/360/setores", label: "Setores", icon: "grid" as const, tab: "Setores" }] : []),
-        ...(has("lider_arca", "supervisor_arcas") ? [{ href: "/360/arcas", label: "Arcas", icon: "ark" as const, tab: "Arcas" }] : []),
+        // No celular cabem cinco itens embaixo: quem cuida de setor e de arca acha Setores em "Mais".
+        ...(leadsSector ? [{ href: "/360/setores", label: "Setores", icon: "grid" as const, tab: leadsArk ? undefined : "Setores" }] : []),
+        ...(leadsArk ? [{ href: "/360/arcas", label: "Arcas", icon: "ark" as const, tab: "Arcas" }] : []),
       ],
     },
     ...(me.isAdmin || me.financeRole

@@ -2,8 +2,9 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 // /api/cron confere o CRON_SECRET na própria rota.
+// /360/escala/ é o link que a pessoa escalada recebe no WhatsApp e responde sem login.
 // O manifesto precisa abrir sem login para o iPhone/Android instalar o app com o ícone.
-const PUBLIC_PATHS = ["/360/login", "/360/auth", "/360/esqueci-senha", "/360/manifest.webmanifest", "/financeiro/api/cron/"];
+const PUBLIC_PATHS = ["/360/login", "/360/auth", "/360/esqueci-senha", "/360/manifest.webmanifest", "/360/escala/", "/financeiro/api/cron/"];
 
 // Renova a sessão do Supabase a cada requisição e manda para o login quem não está autenticado.
 // A autorização de verdade acontece no banco (RLS) e nas páginas; isto é só a porta de entrada.
