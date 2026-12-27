@@ -58,8 +58,8 @@ export function Cabecalho() {
               </li>
               ))}
               {MENU.map((m) => <li key={m.href}><Link href={m.href} aria-current={atual(m.href)} onClick={fechar}>{m.nome}</Link></li>)}
-              <li><Link href={GESTAO.href} aria-current={atual(GESTAO.href)} onClick={fechar}>{GESTAO.nome}</Link></li>
               <li><Link href={VISITA.href} className="botao-visita" aria-current={atual(VISITA.href)} onClick={fechar}>{VISITA.nome}</Link></li>
+              <li><Link href={GESTAO.href} className="botao-entrar" aria-current={atual(GESTAO.href)} onClick={fechar}><Icone nome="entrar" tam={17} /> Entrar</Link></li>
             </ul>
           </nav>
         </div>
