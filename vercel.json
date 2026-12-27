@@ -1,5 +1,5 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "regions": ["gru1"],
-  "crons": [{ "path": "/api/cron/mercado-pago", "schedule": "0 10 * * *" }]
+  "crons": [{ "path": "/financeiro/api/cron/mercado-pago", "schedule": "0 10 * * *" }]
 }

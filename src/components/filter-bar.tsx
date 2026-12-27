@@ -3,6 +3,7 @@ import { categoryOptions, type Lookups } from "@/lib/finance/lookups";
 import { buttonStyles, Input, Select } from "@/components/ui";
 import { Collapsible } from "@/components/collapsible";
 import { periodLabel } from "@/lib/dates";
+import { withBase } from "@/lib/base-path";
 
 /** Filtros por período, regime, conta, fundo, ministério, projeto e categoria. Ficam na URL (podem ser salvos e compartilhados). */
 export function FilterBar({ filters, lookups, action, showCategory = true }: { filters: Filters; lookups: Lookups; action: string; showCategory?: boolean }) {
@@ -26,7 +27,7 @@ export function FilterBar({ filters, lookups, action, showCategory = true }: { f
         </summary>
       }
     >
-    <form method="get" action={action} className="border-t border-line p-3">
+    <form method="get" action={withBase(action)} className="border-t border-line p-3">
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-8">
         <label className={label}>
           De
@@ -93,10 +94,10 @@ export function FilterBar({ filters, lookups, action, showCategory = true }: { f
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <button className={buttonStyles.primary}>Aplicar filtros</button>
-        <a className={buttonStyles.ghost} href={`${action}?periodo=mes-anterior`}>Mês anterior</a>
-        <a className={buttonStyles.ghost} href={`${action}?periodo=12-meses`}>Últimos 12 meses</a>
-        <a className={buttonStyles.ghost} href={`${action}?periodo=ano`}>Este ano</a>
-        <a className={buttonStyles.ghost} href={action}>Limpar</a>
+        <a className={buttonStyles.ghost} href={withBase(`${action}?periodo=mes-anterior`)}>Mês anterior</a>
+        <a className={buttonStyles.ghost} href={withBase(`${action}?periodo=12-meses`)}>Últimos 12 meses</a>
+        <a className={buttonStyles.ghost} href={withBase(`${action}?periodo=ano`)}>Este ano</a>
+        <a className={buttonStyles.ghost} href={withBase(action)}>Limpar</a>
       </div>
     </form>
     </Collapsible>

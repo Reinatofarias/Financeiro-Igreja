@@ -4,6 +4,7 @@ import { requireContext, ROLE_LABEL } from "@/lib/auth/context";
 import { signOut } from "@/app/auth-actions";
 import { Notice } from "@/components/ui";
 import { MobileNav, NavLinks, type NavGroup } from "@/components/nav-links";
+import { withBase } from "@/lib/base-path";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const ctx = await requireContext();
@@ -48,7 +49,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     <div className="min-h-screen lg:flex">
       {/* Celular: barra de cima só com a marca; telas na barra de baixo */}
       <header className="no-print sticky top-0 z-30 flex items-center gap-3 bg-gradient-to-r from-brand to-brand-deep px-4 pb-3 pt-[calc(0.75rem+env(safe-area-inset-top))] text-white lg:hidden">
-        <Image src="/brand/simbolo-claro.png" alt="" width={32} height={32} priority className="h-8 w-8 shrink-0" />
+        <Image src={withBase("/brand/simbolo-claro.png")} alt="" width={32} height={32} priority className="h-8 w-8 shrink-0" />
         <div className="min-w-0">
           <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-gold">Financeiro Proclamai</p>
           <p className="truncate text-sm font-semibold leading-tight">{ctx.org.name}</p>
@@ -57,7 +58,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
       <aside className="no-print hidden bg-gradient-to-b from-brand to-brand-deep text-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-64 lg:shrink-0 lg:flex-col lg:overflow-y-auto">
         <div className="flex items-center gap-3 px-5 py-6">
-          <Image src="/brand/simbolo-claro.png" alt="" width={40} height={40} priority className="h-10 w-10 shrink-0" />
+          <Image src={withBase("/brand/simbolo-claro.png")} alt="" width={40} height={40} priority className="h-10 w-10 shrink-0" />
           <div className="min-w-0">
             <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-gold">Financeiro Proclamai</p>
             <p className="line-clamp-2 font-semibold leading-tight">{ctx.org.name}</p>

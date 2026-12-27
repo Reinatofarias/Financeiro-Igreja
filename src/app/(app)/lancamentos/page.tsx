@@ -8,6 +8,7 @@ import { ENTRY_KIND_LABEL, kindTone } from "@/lib/finance/labels";
 import { formatDateBR, periodLabel } from "@/lib/dates";
 import { Badge, ButtonLink, EmptyState, Input, Money, PageHeader, Select, Table, buttonStyles } from "@/components/ui";
 import { FilterBar } from "@/components/filter-bar";
+import { withBase } from "@/lib/base-path";
 
 export const metadata: Metadata = { title: "Lançamentos" };
 const PAGE_SIZE = 50;
@@ -85,7 +86,7 @@ export default async function EntriesPage({ searchParams }: { searchParams: Prom
           <Input type="search" name="busca" defaultValue={search} placeholder="Ex.: energia, culto, oferta missionária" />
         </label>
         <button className={buttonStyles.secondary}>Buscar</button>
-        <a className={buttonStyles.ghost} href={`/api/exportar/lancamentos?${baseQ}`}>Exportar CSV</a>
+        <a className={buttonStyles.ghost} href={withBase(`/api/exportar/lancamentos?${baseQ}`)}>Exportar CSV</a>
       </form>
 
       {error ? (
@@ -160,8 +161,8 @@ export default async function EntriesPage({ searchParams }: { searchParams: Prom
         <nav className="no-print flex items-center justify-between text-sm" aria-label="Paginação">
           <span className="text-muted">Página {page} de {pages}</span>
           <div className="flex gap-2">
-            {page > 1 && <a className={buttonStyles.secondary} href={`/lancamentos?${baseQ}&pagina=${page - 1}`}>Anterior</a>}
-            {page < pages && <a className={buttonStyles.secondary} href={`/lancamentos?${baseQ}&pagina=${page + 1}`}>Próxima</a>}
+            {page > 1 && <a className={buttonStyles.secondary} href={withBase(`/lancamentos?${baseQ}&pagina=${page - 1}`)}>Anterior</a>}
+            {page < pages && <a className={buttonStyles.secondary} href={withBase(`/lancamentos?${baseQ}&pagina=${page + 1}`)}>Próxima</a>}
           </div>
         </nav>
       )}

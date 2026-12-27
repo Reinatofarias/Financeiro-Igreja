@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@source not "../../site";
 
 :root {
   --bg: #f6f4f2;
