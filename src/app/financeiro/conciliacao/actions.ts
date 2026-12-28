@@ -37,6 +37,16 @@ export async function importStatement(_: ActionState, form: FormData): Promise<A
     return { ok: false, message: "Este é um arquivo do Mercado Pago, mas a conta escolhida não é do Mercado Pago." };
   }
 
+  // O mesmo movimento tem outro número no CSV e no OFX: misturar os dois no mesmo período lançaria tudo em dobro.
+  const dates = parsed.lines.map((l) => l.posted_date).sort();
+  const other = supabase.from("statement_lines").select("id, statement_imports!inner(source)")
+    .eq("financial_account_id", account.data).gte("posted_date", dates[0]).lte("posted_date", dates[dates.length - 1]).limit(1);
+  const { data: clash, error: clashError } = await (parsed.source === "csv" ? other.neq("statement_imports.source", "csv") : other.eq("statement_imports.source", "csv"));
+  if (clashError) return { ok: false, message: friendlyError(clashError) };
+  if (clash.length) {
+    return { ok: false, message: "Esta conta já tem movimentos deste período importados em outro formato de arquivo. Para não lançar em dobro, use o mesmo formato de antes ou exporte só os dias que faltam." };
+  }
+
   const sha = Buffer.from(await crypto.subtle.digest("SHA-256", bytes)).toString("hex");
   const { data, error } = await supabase.rpc("import_statement", {
     p_org: ctx.org.id,

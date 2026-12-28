@@ -64,6 +64,15 @@ begin
   perform tests.login('conc-op@igreja.test');
   v_n := public.post_statement_lines(v_org, array[l1, l2], c_diz, 'Dízimos e ofertas via Pix');
   perform tests.eq(v_n, 2, 'duas receitas criadas');
+  perform tests.eq((select string_agg(description || '=' || uses, ', ' order by description) from public.statement_category_history(v_org) where category_id = c_diz),
+    'Pix QR=1, Pix recebido=1', 'histórico guarda a categoria escolhida');
+  perform tests.eq((select count(*) from public.statement_category_history(v_org)), 2::bigint, 'a tarifa separada não conta como escolha');
+  perform tests.login('conc-lider@igreja.test');
+  perform tests.eq((select count(*) from public.statement_category_history(v_org)), 0::bigint, 'liderança não lê o histórico do extrato');
+  perform tests.login('conc-op@igreja.test');
+  r := public.import_statement(v_org, a2, 'csv', 'banco.csv', repeat('c', 64), '[{"external_id":"csv:2020-03-05:100:x:1","posted_date":"2020-03-05","net_cents":100}]');
+  perform tests.eq((r ->> 'new')::int, 1, 'extrato em CSV de outro banco');
+  perform public.undo_statement_import((r ->> 'import_id')::uuid);
   perform tests.eq((select status from public.statement_lines where id = l1), 'conciliado', 'linha conciliada');
   select entry_id into v_entry from public.statement_lines where id = l1;
   perform tests.eq((select origin::text from public.journal_entries where id = v_entry), 'importacao', 'origem = importação');
@@ -126,7 +135,7 @@ begin
   perform tests.eq((select count(*) from public.statement_lines where financial_account_id = a2), 0::bigint, 'movimentos removidos');
   perform tests.eq((select count(*) from public.statement_imports where id = (r ->> 'import_id')::uuid), 0::bigint, 'importação removida');
   perform tests.login('conc@igreja.test');
-  perform tests.eq((select count(*) from public.audit_log where table_name = 'statement_imports' and action = 'delete' and reason like 'Importação desfeita%'), 1::bigint, 'fica na auditoria');
+  perform tests.eq((select count(*) from public.audit_log where table_name = 'statement_imports' and action = 'delete' and reason like 'Importação desfeita%' and reason not like '%banco.csv%'), 1::bigint, 'fica na auditoria');
   perform tests.login('conc-op@igreja.test');
   r := public.import_statement(v_org, a2, 'ofx', 'errado.ofx', repeat('c', 64),
     '[{"external_id": "ofx:z1:1", "posted_date": "2020-03-05", "net_cents": 100}]'::jsonb);

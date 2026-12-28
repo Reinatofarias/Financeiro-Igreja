@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { categoryOptions, loadLookups, PROVIDER_LABEL } from "@/lib/finance/lookups";
 import { formatDateBR, formatDateTimeBR } from "@/lib/dates";
 import { Badge, Card, EmptyState, Money, Notice, PageHeader, Table, cx } from "@/components/ui";
+import { categorySuggester, type PastChoice } from "@/lib/finance/suggest";
 import { ImportForm, PendingWorkbench, ReopenButton, SyncButton, UndoImportButton, type Candidate, type PendingLine } from "./forms";
 
 export const metadata: Metadata = { title: "Conciliação" };
@@ -42,7 +43,7 @@ export default async function ReconciliationPage({ searchParams }: { searchParam
     );
   }
 
-  const [linesRes, candRes, importRes, integRes] = await Promise.all([
+  const [linesRes, candRes, importRes, integRes, historyRes] = await Promise.all([
     supabase
       .from("statement_lines")
       .select("id, posted_date, description, gross_cents, fee_cents, net_cents, status, entry_id, created_entry, ignore_reason, resolved_at, journal_entries(number)")
@@ -59,7 +60,9 @@ export default async function ReconciliationPage({ searchParams }: { searchParam
       .order("created_at", { ascending: false })
       .limit(5),
     supabase.from("integrations").select("id, enabled, last_run_at, last_status, last_message").eq("financial_account_id", account.id).maybeSingle(),
+    status === "pendente" ? supabase.rpc("statement_category_history", { p_org: ctx.org.id }) : Promise.resolve({ data: [] }),
   ]);
+  const suggest = categorySuggester(lookups.categories, ((historyRes.data ?? []) as PastChoice[]).map((h) => ({ ...h, uses: Number(h.uses) })));
   const integ = integRes.data;
   type Row = PendingLine & { status: Status; entry_id: string | null; created_entry: boolean; ignore_reason: string | null; resolved_at: string | null; journal_entries: { number: number } | { number: number }[] | null };
   const lines = ((linesRes.data ?? []) as unknown as Row[]).map((l) => ({
@@ -110,7 +113,7 @@ export default async function ReconciliationPage({ searchParams }: { searchParam
             </div>
           )}
           <p className="mt-3 text-xs text-muted">
-            Mercado Pago: Seu negócio › Relatórios › Extrato da conta (CSV). Cora e PagBank: exporte o extrato em OFX.
+            Mercado Pago: Seu negócio › Relatórios › Extrato da conta (CSV). Nos outros bancos, exporte o extrato em OFX ou em CSV e use sempre o mesmo formato.
             Pode importar o mesmo período de novo: movimentos já importados são ignorados.
             Importou na conta errada? Use Desfazer em Últimas importações.
           </p>
@@ -155,7 +158,7 @@ export default async function ReconciliationPage({ searchParams }: { searchParam
         </EmptyState>
       ) : status === "pendente" ? (
         <PendingWorkbench
-          lines={lines.map(({ id, posted_date, description, gross_cents, fee_cents, net_cents }) => ({ id, posted_date, description, gross_cents, fee_cents: Number(fee_cents), net_cents: Number(net_cents) }))}
+          lines={lines.map(({ id, posted_date, description, gross_cents, fee_cents, net_cents }) => ({ id, posted_date, description, gross_cents, fee_cents: Number(fee_cents), net_cents: Number(net_cents), category_id: suggest(description, Number(net_cents))?.category_id ?? null }))}
           candidates={(candRes.data ?? []) as Candidate[]}
           income={categoryOptions(lookups.categories, "receita")}
           expense={categoryOptions(lookups.categories, "despesa")}

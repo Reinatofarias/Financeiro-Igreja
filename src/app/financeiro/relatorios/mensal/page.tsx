@@ -48,7 +48,7 @@ export default async function MonthlyReportPage({ searchParams }: { searchParams
           <Link key={f} href={`/financeiro/relatorios/mensal?${q}&formato=${f}`} aria-current={f === format ? "page" : undefined}
             className={cx("rounded-md border px-3 py-2 text-sm", f === format ? "border-brand bg-brand text-brand-ink" : "border-line bg-surface")}>{FORMATS[f]}</Link>
         ))}
-        <Link className="text-sm text-brand underline" href={`/?${q}`}>Voltar ao painel</Link>
+        <Link className="text-sm text-brand underline" href={`/financeiro?${q}`}>Voltar ao painel</Link>
       </div>
 
       <article className={cx("print-sheet mx-auto space-y-6 rounded-lg border border-line bg-white p-6 text-black sm:p-10", format === "a4" ? "max-w-[210mm]" : "max-w-none")}>
