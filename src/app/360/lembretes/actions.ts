@@ -38,6 +38,13 @@ export async function saveDevice(input: unknown): Promise<Result> {
   return { ok: true };
 }
 
+/** Diz se este aparelho avisa a conta que entrou. */
+export async function deviceOn(endpoint: string): Promise<boolean> {
+  await requireChurch();
+  const { data } = await (await createClient()).rpc("has_push_device", { p_endpoint: String(endpoint).slice(0, 1000) });
+  return data === true;
+}
+
 export async function removeDevice(endpoint: string): Promise<Result> {
   await requireChurch();
   const { error } = await (await createClient()).rpc("remove_push_device", { p_endpoint: String(endpoint).slice(0, 1000) });

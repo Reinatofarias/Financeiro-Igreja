@@ -5,10 +5,16 @@ import { buscarAgenda, type Evento } from "@/lib/agenda";
 import { linkMapa, REDES } from "@/lib/conteudo";
 
 export const metadata: Metadata = { title: "Agenda", description: "Cultos e próximos eventos da Comunidade Proclamai em Igarassu, PE." };
-export const revalidate = 900;
+export const revalidate = 300;
 
 const fmt = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Recife", ...o });
-const hora = (e: Evento) => (e.diaInteiro ? "O dia todo" : fmt({ hour: "2-digit", minute: "2-digit" }).format(e.inicio));
+const relogio = fmt({ hour: "2-digit", minute: "2-digit" });
+function hora(e: Evento) {
+  if (e.diaInteiro) return "O dia todo";
+  if (!e.fim) return relogio.format(e.inicio);
+  if (e.fim.getTime() - e.inicio.getTime() < 12 * 3_600_000) return `${relogio.format(e.inicio)} às ${relogio.format(e.fim)}`;
+  return `${relogio.format(e.inicio)}, até ${fmt({ day: "numeric", month: "long" }).format(e.fim)}`;
+}
 
 export default async function Eventos() {
   const agenda = await buscarAgenda();
@@ -23,7 +29,7 @@ export default async function Eventos() {
     <>
       <Abertura titulo="Agenda" foto="/fotos/adriano.webp" foco="58% 40%">
         {proximo ? (
-          <div className="proximo"><h2>Próximo evento</h2><strong>{proximo.titulo}</strong><p>{fmt({ weekday: "long", day: "numeric", month: "long" }).format(proximo.inicio)}, {hora(proximo).toLowerCase()}</p></div>
+          <div className="proximo"><h2>Próximo evento</h2><strong>{proximo.titulo}</strong><p>{fmt({ weekday: "long", day: "numeric", month: "long" }).format(proximo.inicio)}, {hora(proximo).toLowerCase()}</p>{proximo.inscricao && <a className="botao claro" href={proximo.inscricao.href}>{proximo.inscricao.texto}</a>}</div>
         ) : <p>Toda semana tem culto na Proclamai. Venha como você está.</p>}
       </Abertura>
       <section className="secao">
@@ -41,6 +47,8 @@ export default async function Eventos() {
                       <h3>{e.titulo}</h3>
                       <p>{hora(e)}{e.local && <>, <a href={linkMapa(e.local)} target="_blank" rel="noopener noreferrer">{e.local}</a></>}</p>
                       {e.descricao && <p className="descricao">{e.descricao}</p>}
+                      {/* A inscrição é do Proclamai360, outro projeto: precisa de carregamento completo. */}
+                      {e.inscricao && <a className="botao" href={e.inscricao.href} aria-label={`${e.inscricao.texto}: ${e.titulo}`}>{e.inscricao.texto}</a>}
                     </div>
                   </li>
                 ))}

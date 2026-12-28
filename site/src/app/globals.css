@@ -308,6 +308,7 @@ input[type="checkbox"] { width: 1.5rem !important; height: 1.5rem; accent-color:
 .mes li { display: grid; grid-template-columns: 7rem 1fr; gap: 1.5rem; padding-block: 1.5rem; border-top: 1px solid var(--linha); }
 .mes time { display: grid; align-content: start; font-weight: 600; }
 .mes time strong { font: 900 3.2rem/1 var(--titulo); letter-spacing: -.04em; color: var(--vinho); }
+.mes .botao, .proximo .botao { margin-top: 1rem; }
 .mes h3 { font-size: 1.5rem; margin-bottom: .4rem; }
 .descricao { white-space: pre-line; color: var(--cinza); max-width: 65ch; margin-top: .4rem; }
 .proximo { margin-top: 2.5rem; }

@@ -1,0 +1,44 @@
+import { notFound } from "next/navigation";
+import { z } from "zod";
+import { getKid, kidHistory } from "../data";
+import { DeleteKid, KidForm } from "../forms";
+import { ButtonLink, Card, PageHeader } from "@/components/ui";
+import { requireChurch } from "@/lib/auth/church";
+import { formatDateBR, todayIn } from "@/lib/dates";
+import { ageLabel } from "@/lib/kids";
+
+export const metadata = { title: "Criança" };
+
+export default async function CriancaPage({ params }: { params: Promise<{ id: string }> }) {
+  const me = await requireChurch();
+  if (!me.ready) return null;
+  const { id } = await params;
+  const kid = z.uuid().safeParse(id).success ? await getKid(id) : null; // o RLS só devolve para quem cuida do Kids
+  if (!kid) notFound();
+  const history = await kidHistory(id);
+  const today = todayIn(me.org.timezone);
+  const hour = (iso: string) => new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: me.org.timezone }).format(new Date(iso));
+  return (
+    <>
+      <PageHeader title={kid.full_name} description={ageLabel(kid.birth_date, today)} actions={<ButtonLink href="/360/kids" variant="secondary">Voltar ao Kids</ButtonLink>} />
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <Card title="Cadastro"><KidForm kid={kid} today={today} /></Card>
+        <div className="space-y-5">
+          <Card title="Últimas vindas">
+            {history.length ? (
+              <ul className="-my-2 divide-y divide-line text-sm">
+                {history.map((c) => (
+                  <li key={c.id} className="py-2">
+                    <p><strong className="font-medium">{formatDateBR(c.on_date)}</strong>, {hour(c.in_at)}{c.out_at ? (c.on_date === todayIn(me.org.timezone, new Date(c.out_at)) ? ` às ${hour(c.out_at)}` : "") : ", ainda na sala"}</p>
+                    {c.out_note && <p className="text-muted">{c.out_note}</p>}
+                  </li>
+                ))}
+              </ul>
+            ) : <p className="text-sm text-muted">Ainda não veio.</p>}
+          </Card>
+          <Card title="Apagar"><p className="mb-3 text-sm text-muted">Use quando a família pedir para tirar os dados do sistema.</p><DeleteKid id={kid.id} name={kid.full_name} /></Card>
+        </div>
+      </div>
+    </>
+  );
+}

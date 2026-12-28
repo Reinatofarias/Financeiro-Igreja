@@ -1,8 +1,8 @@
 import type { NextConfig } from "next";
+import { SISTEMA as financeUrl } from "./src/lib/sistema";
 
 // O sistema (Proclamai360 e financeiro) fica em outro projeto na Vercel, com banco, senhas e tarefa diária.
 // O site mostra a apresentação em /360 e encaminha o resto para lá; o endereço no navegador continua sendo o do site.
-const financeUrl = (process.env.FINANCE_URL || "https://proclamaifinance.vercel.app").replace(/\/+$/, "");
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,

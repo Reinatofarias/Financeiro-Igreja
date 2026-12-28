@@ -41,3 +41,48 @@ export function groupMessage(r: Header, roles: { name: string; people: string[] 
     .filter(Boolean)
     .join("\n\n");
 }
+
+export type RosterReminder = { kind: "responder" | "vespera"; token: string; sector: string; roles: string; starts_at: string; pending: boolean };
+type Notice = { title: string; body: string; url: string };
+
+export function rosterReminderText(r: RosterReminder): Notice {
+  const url = `/360/escala/${r.token}`;
+  const when = `${r.kind === "vespera" ? "Amanhã" : "Daqui a 3 dias"}, às ${r.starts_at.slice(0, 5)}`;
+  return {
+    title: r.pending ? `Você pode servir em ${r.sector}?` : `Sua escala em ${r.sector} é amanhã`,
+    body: `${when}: ${r.roles}.${r.pending ? " Toque para responder." : ""}`,
+    url,
+  };
+}
+
+/** Para quem cuida do setor, na hora em que alguém responde que não pode. */
+export function refusalText(r: { roster_id: string; sector: string; role: string; on_date: string }): Notice {
+  return { title: `Escala de ${r.sector}: alguém não pode`, body: `${longDate(r.on_date)}: ${r.role}. Toque para escolher outra pessoa.`, url: `/360/escalas/${r.roster_id}` };
+}
+
+const escapeIcs = (s: string) => s.replace(/[\\;,]/g, "\\$&").replace(/\r?\n/g, "\\n");
+
+/** Linhas de até 75 bytes, como pede o formato, sem cortar letra com acento. */
+function fold(line: string): string {
+  const out: string[] = [];
+  let part = "";
+  for (const c of line) {
+    if (new TextEncoder().encode(part + c).length > 73) { out.push(part); part = ""; }
+    part += c;
+  }
+  return [...out, part].join("\r\n ");
+}
+
+/** A escala para a agenda do celular, no horário local, com lembrete na véspera e duas horas antes. */
+export function rosterCalendar(r: { sector: string; title: string; date: string; time: string; role: string }, id: string, url: string, now: Date): string {
+  const start = `${r.date}T${r.time}:00`;
+  const stamp = (iso: string) => iso.slice(0, 19).replace(/[-:]/g, "");
+  const end = new Date(new Date(`${start}Z`).getTime() + 2 * 3600_000).toISOString();
+  const alarm = (before: string) => ["BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${escapeIcs(`Escala de ${r.sector}`)}`, `TRIGGER:-${before}`, "END:VALARM"];
+  return [
+    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Comunidade Proclamai//Proclamai360//PT", "BEGIN:VEVENT",
+    `UID:escala-${id}@comunidadeproclamai.com.br`, `DTSTAMP:${stamp(now.toISOString())}Z`, `DTSTART:${stamp(start)}`, `DTEND:${stamp(end)}`,
+    `SUMMARY:${escapeIcs(`${r.role} em ${r.sector}`)}`, `DESCRIPTION:${escapeIcs(`${r.title}\n${url}`)}`,
+    ...alarm("P1D"), ...alarm("PT2H"), "END:VEVENT", "END:VCALENDAR",
+  ].map(fold).join("\r\n") + "\r\n";
+}
