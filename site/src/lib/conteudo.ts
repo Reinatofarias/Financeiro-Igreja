@@ -140,14 +140,7 @@ export const ARCAS: { id: string; nome: string; cor: string; endereco?: string; 
   { id: "videira", nome: "Videira Viva", cor: "#8a00b8", texto: "Arca para os líderes de arca." },
 ];
 
-export const RADIO = {
-  site: "https://www.radioproclamai.com.br/",
-  stream: "https://stm6.xcast.com.br:7676/stream",
-  api: "https://xcast.com.br/api-json/TnpZM05nPT0rRA==/TnpZM05nPT0rRA==",
-};
-
 export const PROJETOS = [
-  { id: "radio", nome: "Rádio Proclamai", texto: "Nossa voz alcançando as nações com louvor e a palavra de Deus 24 horas por dia.", url: RADIO.site, acao: "Abrir o site da rádio" },
   { id: "ctep", nome: "CTEP", texto: "Centro de Treinamento e Ensino Proclamai: capacitando líderes para o Reino.", url: "https://drive.google.com/file/d/1UYPxvf7TH2-XeRDXkPbotro-XZaqeJzt/view?usp=drive_link", acao: "Ver a apresentação" },
   { id: "ic", nome: "Instituto Compaixão", texto: "Braço social da nossa comunidade, servindo ao próximo e transformando realidades.", url: "https://www.instagram.com/institutocompaixao1/", acao: "Ver no Instagram" },
 ];
