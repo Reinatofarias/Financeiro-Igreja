@@ -13,7 +13,7 @@ Site institucional em Next.js. Refaz o [site-modelo do pastor](https://comunidad
 
 Veja [`.env.example`](.env.example). Sem `GOOGLE_CALENDAR_ID` e `GOOGLE_API_KEY` a página Agenda mostra só os cultos fixos.
 
-`FINANCE_URL` diz onde o Proclamai Finance está publicado. Se o site ganhar domínio próprio, inclua o domínio em `SITE_ORIGINS` no projeto do Finance; sem isso o login pelo site é recusado.
+`FINANCE_URL` diz onde o Proclamai Finance está publicado. Os domínios `comunidadeproclamai.com.br` e `comunidadeproclamai.vercel.app` já são aceitos lá. Se entrar outro, inclua em `SITE_ORIGINS` no projeto do Finance; sem isso o login pelo site é recusado.
 
 ## Desenvolvimento
 

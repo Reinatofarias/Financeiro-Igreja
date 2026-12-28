@@ -4,13 +4,13 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireContext } from "@/lib/auth/context";
 import { createClient } from "@/lib/supabase/server";
-import { createLogin } from "@/lib/auth/new-login";
+import { createLogin, emailAccess } from "@/lib/auth/new-login";
 import { friendlyError, type ActionState } from "@/lib/errors";
 import { parseBRLToCents } from "@/lib/money";
 
 const roles = ["admin", "tesoureiro", "operador", "aprovador", "auditor", "lideranca"] as const;
 
-export type NewMemberState = (NonNullable<ActionState> & { email?: string; password?: string }) | null;
+export type NewMemberState = (NonNullable<ActionState> & { email?: string; password?: string; emailed?: boolean }) | null;
 
 export async function createMember(_: NewMemberState, form: FormData): Promise<NewMemberState> {
   const ctx = await requireContext();
@@ -35,7 +35,7 @@ export async function createMember(_: NewMemberState, form: FormData): Promise<N
   const login = await createLogin(name, email);
   if ("exists" in login) return { ok: true, message: "Esta pessoa já tem login. O acesso foi liberado: peça para ela entrar com o mesmo e-mail e a senha que já usa." };
   if ("error" in login) return { ok: false, message: `O acesso foi registrado, mas o login não. ${login.error}` };
-  return { ok: true, message: "Pessoa cadastrada.", email, password: login.password };
+  return { ok: true, message: "Pessoa cadastrada.", email, password: login.password, emailed: await emailAccess(email) };
 }
 
 export async function revokeInvite(_: ActionState, form: FormData): Promise<ActionState> {

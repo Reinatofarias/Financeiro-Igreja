@@ -12,8 +12,8 @@ const securityHeaders = [
 
 // O site da igreja (pasta site/) publica este sistema em /360 e /financeiro por rewrite. O navegador manda
 // o endereço do site como origem, então ele precisa estar liberado para as Server Actions.
-// SITE_ORIGINS aceita outros domínios separados por vírgula (ex.: comunidadeproclamai.com.br).
-const siteOrigins = ["comunidadeproclamai.vercel.app", ...(process.env.SITE_ORIGINS ?? "").split(",")].map((h) => h.trim()).filter(Boolean);
+// SITE_ORIGINS aceita outros domínios separados por vírgula.
+const siteOrigins = ["comunidadeproclamai.com.br", "comunidadeproclamai.vercel.app", ...(process.env.SITE_ORIGINS ?? "").split(",")].map((h) => h.trim()).filter(Boolean);
 
 const nextConfig: NextConfig = {
   // Arquivos próprios fora de /_next, que atrás do site da igreja é do site. O rewrite fica em site/next.config.ts.
@@ -38,7 +38,8 @@ const nextConfig: NextConfig = {
   async redirects() {
     const acesso = "login|mfa|auth/confirm|inicio|esqueci-senha|redefinir-senha";
     return [
-      { source: "/", destination: "/financeiro", permanent: false },
+      // Quem abre a raiz deste endereço quer o site da igreja (o site nunca encaminha "/" para cá).
+      { source: "/", destination: process.env.VERCEL_ENV === "production" ? "https://comunidadeproclamai.com.br/" : "/financeiro", permanent: false },
       { source: "/360", destination: "/360/painel", permanent: false },
       { source: `/:path(${acesso})`, destination: "/360/:path", permanent: false },
       { source: `/financeiro/:path(${acesso})`, destination: "/360/:path", permanent: false },

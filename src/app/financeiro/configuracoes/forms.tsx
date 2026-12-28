@@ -33,7 +33,7 @@ export function NewMemberForm({ siteUrl }: { siteUrl: string }) {
       </form>
       {state?.password ? (
         <div role="status" className="rounded-xl border border-income/30 bg-income/5 p-4 text-sm">
-          <p className="font-medium text-income">Pessoa cadastrada. Passe estes dados para ela (pessoalmente ou por mensagem):</p>
+          <p className="font-medium text-income">{state.emailed ? `Pessoa cadastrada. Enviamos um e-mail para ${state.email} com o link para criar a senha, que vale por 24 horas. Se não chegar, passe estes dados:` : "Pessoa cadastrada. Passe estes dados para ela (pessoalmente ou por mensagem):"}</p>
           <dl className="mt-2 grid gap-1 sm:grid-cols-[auto_1fr] sm:gap-x-3">
             <dt className="text-muted">Endereço</dt><dd className="break-all font-medium">{siteUrl}</dd>
             <dt className="text-muted">E-mail</dt><dd className="break-all font-medium">{state.email}</dd>

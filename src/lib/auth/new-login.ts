@@ -1,4 +1,5 @@
 import "server-only";
+import { env } from "@/lib/env";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 /** Senha provisória legível (sem 0/O, 1/l), mostrada uma única vez para o administrador repassar. */
@@ -65,4 +66,19 @@ export async function resetLogin(userId: string): Promise<{ email: string; passw
     return failed;
   }
   return { email: data.user.email ?? "", password };
+}
+
+/**
+ * Manda por e-mail o link para a pessoa criar a senha. O modelo "Reset password" do Supabase muda o texto
+ * para boas-vindas enquanto must_change_password estiver ligado. A senha provisória nunca vai por e-mail.
+ * Se falhar, o administrador ainda tem os dados na tela para repassar.
+ */
+export async function emailAccess(email: string): Promise<boolean> {
+  try {
+    const { error } = await createAdminClient().auth.resetPasswordForEmail(email, { redirectTo: `${env.churchUrl()}/auth/confirm?next=/redefinir-senha` });
+    if (error) console.error("e-mail de acesso não saiu", error.status, error.code);
+    return !error;
+  } catch {
+    return false;
+  }
 }
