@@ -92,7 +92,7 @@ export function MeetingForm({ ark, people, meeting, date, today }: { ark: { id: 
         </div>
       </Card>
       <Card>
-        <Field label="Anotações (opcional)" htmlFor="m-notes" hint="Pedidos de oração e o que precisa de cuidado. Só quem cuida da arca e os administradores leem.">
+        <Field label="Anotações (opcional)" htmlFor="m-notes" hint="O que precisa de cuidado. Os pedidos de oração têm lugar próprio na página da arca. Só quem cuida da arca e os administradores leem.">
           <Textarea id="m-notes" name="notes" rows={3} defaultValue={meeting?.notes ?? ""} maxLength={1000} />
         </Field>
       </Card>

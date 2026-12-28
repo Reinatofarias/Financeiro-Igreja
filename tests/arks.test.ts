@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { absenceStreaks, lastMeetingDate, readVisitors, visitorMessage } from "../src/lib/arks.ts";
+import { absenceStreaks, inviteDay, lastMeetingDate, readVisitors, reminderText, visitorMessage } from "../src/lib/arks.ts";
 
 test("sugere o último dia de encontro", () => {
   // 28/12/2026 é segunda-feira
@@ -31,4 +31,20 @@ test("ignora linhas de visitante em branco e mantém as incompletas", () => {
 test("mensagem para o visitante usa o primeiro nome", () => {
   assert.equal(visitorMessage("Vera Lima", "Judá", "quinta-feira às 19:30"), "Olá, Vera! Foi muito bom ter você com a gente na arca Judá. Nosso encontro é quinta-feira às 19:30. Esperamos você de novo!");
   assert.doesNotMatch(visitorMessage("Vera", "Judá", ""), /Nosso encontro/);
+});
+
+test("convida no dia do encontro, ou na véspera quando é de manhã", () => {
+  // 28/12/2026 é segunda-feira
+  assert.equal(inviteDay("2026-12-28", 1, "19:30:00"), "hoje");
+  assert.equal(inviteDay("2026-12-28", 1, null), "hoje");
+  assert.equal(inviteDay("2026-12-28", 1, "09:00:00"), null);
+  assert.equal(inviteDay("2026-12-27", 1, "09:00:00"), "amanhã");
+  assert.equal(inviteDay("2026-12-28", null, null), null);
+});
+
+test("o lembrete leva só quantidades e abre a tela certa", () => {
+  const base = { ark_name: "Monte Sinai", ark_slug: "sinai", starts_at: "19:30:00", tomorrow: false, visitors: 0, prayers: 0, registered: true };
+  assert.deepEqual(reminderText({ ...base, kind: "antes", visitors: 1, prayers: 2 }), { title: "Hoje tem arca Monte Sinai, às 19:30", body: "Chame 1 visitante pelo WhatsApp. Há 2 pedidos de oração em aberto.", url: "/360/arcas/sinai" });
+  assert.equal(reminderText({ ...base, kind: "depois", registered: false }).url, "/360/arcas/sinai/encontros/novo");
+  assert.match(reminderText({ ...base, kind: "depois", visitors: 3 }).body, /^3 visitantes vieram à arca Monte Sinai ontem/);
 });

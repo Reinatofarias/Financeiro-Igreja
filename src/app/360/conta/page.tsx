@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AuthCard } from "@/components/auth-card";
+import { Reminders } from "@/components/reminders";
 import { buttonStyles } from "@/components/ui";
 import { getChurch } from "@/lib/auth/church";
 import { getClaims } from "@/lib/auth/context";
@@ -27,6 +28,12 @@ export default async function AccountPage() {
           <h2 className="font-medium">Senha</h2>
           <Link href="/360/redefinir-senha" className={buttonStyles.secondary}>Trocar senha</Link>
         </section>
+        {church.grants.some((g) => g.ark_id) && (
+          <section className="space-y-3 border-t border-line pt-5">
+            <h2 className="font-medium">Lembretes da arca no celular</h2>
+            <Reminders />
+          </section>
+        )}
         <section className="space-y-3 border-t border-line pt-5">
           <h2 className="font-medium">Verificação em duas etapas</h2>
           {/* A chave recomeça o bloco quando a situação muda, para não reabrir a ativação depois de desativar. */}

@@ -3,9 +3,11 @@ import { notFound } from "next/navigation";
 import { listLeaders, meetingLabel, myArks, WEEKDAYS } from "../../data";
 import { AddPerson, ArkForm } from "../../forms";
 import { PeopleList } from "../../people-list";
-import { listArkPeople, listMeetings, type MeetingSummary } from "../data";
+import { listArkPeople, listMeetings, listPrayers, type MeetingSummary } from "../data";
+import { Prayers } from "../prayers";
+import { Reminders } from "@/components/reminders";
 import { buttonStyles, ButtonLink, Card, EmptyState, Notice, PageHeader } from "@/components/ui";
-import { absenceStreaks, missedMessage, visitorMessage, type AttendanceRow } from "@/lib/arks";
+import { absenceStreaks, inviteDay, inviteMessage, missedMessage, visitorMessage, type AttendanceRow } from "@/lib/arks";
 import { requireChurch } from "@/lib/auth/church";
 import { addDays, longDate, todayIn } from "@/lib/dates";
 import { whatsappUrl } from "@/lib/phone";
@@ -19,10 +21,12 @@ export default async function ArcaPage({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const ark = (await myArks(me)).find((a) => a.slug === slug);
   if (!ark) notFound();
-  const [people, leaders, meetings] = await Promise.all([
+  const today = todayIn(me.org.timezone);
+  const [people, leaders, meetings, prayers] = await Promise.all([
     listArkPeople(ark.id),
     listLeaders(me.org.id),
-    listMeetings(me.org.id, addDays(todayIn(me.org.timezone), -180), ark.id),
+    listMeetings(me.org.id, addDays(today, -180), ark.id),
+    listPrayers(ark.id),
   ]);
   const recent = (meetings ?? []).slice(0, 8);
   const { data: rows } = recent.length
@@ -32,8 +36,12 @@ export default async function ArcaPage({ params }: { params: Promise<{ slug: str
   const streaks = absenceStreaks(recent.map((m) => m.id), attendance);
   const cameLast = new Set(attendance.filter((r) => r.present && r.meeting_id === recent[0]?.id).map((r) => r.person_id));
   const when = ark.weekday === null ? "" : meetingLabel(ark).toLowerCase();
+  // No dia da arca, os visitantes recebem o convite; nos outros dias, o agradecimento de quem veio.
+  const inviting = inviteDay(today, ark.weekday, ark.starts_at);
+  const inviteWhen = `${inviting === "hoje" ? "Hoje" : "Amanhã"}${ark.starts_at ? `, às ${ark.starts_at.slice(0, 5)},` : ""}`;
   const care = people.filter((p) => p.is_active).flatMap((p) => {
     const missed = streaks.get(p.id) ?? 0;
+    if (inviting && p.kind === "visitante") return [{ ...p, why: `Visitante: chame para o encontro de ${inviting}`, text: inviteMessage(p.full_name, ark.name, inviteWhen, ark.address) }];
     if (p.kind === "visitante" && cameLast.has(p.id)) return [{ ...p, why: "Visitou no último encontro", text: visitorMessage(p.full_name, ark.name, when) }];
     if (missed >= 2) return [{ ...p, why: `Faltou aos últimos ${missed} encontros`, text: missedMessage(p.full_name, ark.name) }];
     return [];
@@ -48,8 +56,9 @@ export default async function ArcaPage({ params }: { params: Promise<{ slug: str
       />
       <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="space-y-5">
+          {me.grants.some((g) => g.ark_id === ark.id) && <Reminders quiet />}
           {care.length > 0 && (
-            <Card title="Para cuidar nesta semana">
+            <Card title={inviting ? `Antes do encontro de ${inviting}` : "Para cuidar nesta semana"}>
               <ul className="-my-2 divide-y divide-line">
                 {care.map((p) => (
                   <li key={p.id} className="flex items-center gap-3 py-2.5">
@@ -62,6 +71,11 @@ export default async function ArcaPage({ params }: { params: Promise<{ slug: str
                 ))}
               </ul>
             </Card>
+          )}
+          {prayers === null ? (
+            <Notice>Não foi possível carregar os pedidos de oração agora. Tente de novo em instantes.</Notice>
+          ) : (
+            <Prayers ark={ark.id} people={people.filter((p) => p.is_active).map((p) => ({ id: p.id, name: p.full_name }))} prayers={prayers} timezone={me.org.timezone} />
           )}
           <section className="space-y-3">
             <h2 className="text-[15px] font-semibold tracking-tight">Encontros</h2>
