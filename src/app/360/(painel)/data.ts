@@ -30,7 +30,7 @@ export type Person = {
   user_id: string | null;
 };
 
-export const KIND_LABEL: Record<Person["kind"], string> = { membro: "Membro", congregado: "Congregado", visitante: "Visitante" };
+export { KIND_LABEL } from "./labels";
 export const WEEKDAYS = ["Domingo", "Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado"];
 export const PERSON_COLUMNS = "id, full_name, phone, email, birth_date, kind, guardian_name, guardian_phone, consent_on, is_active, user_id";
 

@@ -28,7 +28,8 @@ export type NavIcon =
   | "ark"
   | "key" | "user"
   | "back"
-  | "more";
+  | "more"
+  | "search";
 
 export type NavItem = {
   href: string;
@@ -66,6 +67,7 @@ const PATHS: Record<NavIcon, string> = {
   user: "M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21c.6-4 3.6-6 8-6s7.4 2 8 6",
   key: "M15 9a4 4 0 1 0-4 4l1-1h2v-2h2l-.5-1ZM11 13l-7 7v1h3v-2h2v-2l2-2",
   back: "M19 12H5M11 6l-6 6 6 6",
+  search: "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14ZM16 16l5 5",
   more: "M4 6h16M4 12h16M4 18h16",
   logout: "M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9",
 };

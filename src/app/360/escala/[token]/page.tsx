@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import { z } from "zod";
-import { AnswerForm, UnavailableForm } from "./answer-form";
+import { AnswerForm, SwapForm, UnavailableForm, type Swap } from "./answer-form";
 import { AuthCard } from "@/components/auth-card";
 import { LinkReminders } from "@/components/reminders";
 import { buttonStyles } from "@/components/ui";
 import { longDate } from "@/lib/dates";
 import { safeUrl, type RosterStatus, type Song } from "@/lib/roster";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
 // Aberta pelo link do WhatsApp, sem login. Nada pessoal no título, que aparece na prévia da conversa.
@@ -44,6 +45,7 @@ export default async function ConfirmarEscalaPage({ params }: { params: Promise<
       </AuthCard>
     );
   }
+  const { data: swap } = r.open && r.status === "recusado" ? await createAdminClient().rpc("roster_swap", { p_token: token }) : { data: null };
   return (
     <AuthCard title={`Olá, ${r.first_name}!`} subtitle={`Você está na escala de ${r.sector}.`}>
       <div className="space-y-6">
@@ -58,6 +60,7 @@ export default async function ConfirmarEscalaPage({ params }: { params: Promise<
           </div>
         </dl>
         {r.open ? <AnswerForm token={token} status={r.status} /> : <p className="rounded-xl bg-bg p-4 text-sm text-muted">Esta escala já passou.</p>}
+        {swap && <SwapForm token={token} swap={swap as Swap} />}
         {r.open && r.status !== "recusado" && (
           <section className="space-y-2" aria-label="Lembretes">
             <LinkReminders token={token} kind="escala" />

@@ -61,6 +61,11 @@ export function refusalText(r: { roster_id: string; sector: string; role: string
   return { title: `Escala de ${r.sector}: alguém não pode`, body: `${longDate(r.on_date)}: ${r.role}. Toque para escolher outra pessoa.`, url: `/360/escalas/${r.roster_id}` };
 }
 
+/** Para quem cuida do setor, quando a pessoa já indicou quem pode ir no lugar. */
+export function swapText(r: { roster_id: string; sector: string; role: string; on_date: string }): Notice {
+  return { title: `Escala de ${r.sector}: troca para aprovar`, body: `${longDate(r.on_date)}: ${r.role}. Já indicaram quem pode ir no lugar.`, url: `/360/escalas/${r.roster_id}` };
+}
+
 const escapeIcs = (s: string) => s.replace(/[\\;,]/g, "\\$&").replace(/\r?\n/g, "\\n");
 
 /** Linhas de até 75 bytes, como pede o formato, sem cortar letra com acento. */

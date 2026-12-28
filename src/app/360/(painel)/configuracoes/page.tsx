@@ -12,6 +12,7 @@ const AREAS = [
   { href: "/360/usuarios", name: "Usuários", detail: "Criar um acesso, recriar a entrada de alguém ou retirar." },
   { href: "/360/configuracoes/arcas-e-setores", name: "Arcas e setores", detail: "Criar, renomear, desativar ou reativar." },
   { href: "/360/configuracoes/avisos", name: "Avisos do sistema", detail: "Escolher quais avisos a igreja manda, e a quem." },
+  { href: "/360/configuracoes/saude", name: "Erros do sistema", detail: "O que falhou, onde e quantas vezes." },
   { href: "/360/configuracoes/mensagens", name: "Mensagens prontas", detail: "O texto do WhatsApp para visitantes, arcas, escalas, eventos e Kids." },
   { href: "/financeiro/configuracoes", name: "Financeiro", detail: "Perfis do financeiro, aprovação de despesas e fechamento." },
 ];

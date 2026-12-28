@@ -84,6 +84,17 @@ export async function unassignPerson(_: ActionState, form: FormData): Promise<Ac
   return null;
 }
 
+/** A pessoa indicada entra na mesma função. O líder manda o link dela em seguida. */
+export async function approveSwap(_: ActionState, form: FormData): Promise<ActionState> {
+  await requireChurch();
+  const id = z.uuid().safeParse(form.get("id"));
+  if (!id.success) return DENIED;
+  const { error } = await (await createClient()).rpc("approve_substitute", { p_id: id.data });
+  if (error) return { ok: false, message: friendlyError(error) };
+  refresh();
+  return null;
+}
+
 /** Chamada quando o líder abre o WhatsApp com a mensagem pronta. */
 export async function markSent(ids: string[]): Promise<void> {
   await requireChurch();
