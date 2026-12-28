@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "git": { "deploymentEnabled": { "claude/**": false } },
   "regions": ["gru1"],
   "crons": [
     { "path": "/financeiro/api/cron/mercado-pago", "schedule": "0 10 * * *" },
