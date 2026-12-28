@@ -4433,4 +4433,10 @@ grant execute on function
 revoke execute on function app.visitor_managers(), app.start_journey(), app.end_journey(), app.journey_ark(), app.step_due(uuid, text) from public, anon, authenticated;
 grant execute on function app.manages_visitors(uuid), app.follows_journey(uuid, uuid, uuid, boolean) to authenticated;
 
+-- ====================================================================
+-- migrations/20261228001900_setor_libertai.sql
+-- ====================================================================
+-- O setor se chama Libertai (pedido da igreja em 28/12/2026).
+update public.sectors set name = 'Libertai' where slug = 'libertai' and name = 'Cura e Libertai';
+
 commit;

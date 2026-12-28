@@ -124,7 +124,7 @@ Se a pessoa já tiver login (por exemplo, criada antes no Supabase), o cadastro 
 
 ### Atualizar um banco já instalado
 
-Cada fase nova traz um arquivo em `supabase/migrations/`. Rode no **SQL Editor** só os arquivos novos, na ordem (a Fase 2 é `20261026000700_conciliacao.sql` e `20261026000800_desfazer_importacao.sql`; a integração com o Mercado Pago é `20261026000900_integracao_mercado_pago.sql`; o Proclamai360 é `20261227001200_proclamai360_base.sql`, as escalas são `20261228001300_proclamai360_escalas.sql` as arcas, `20261228001600_proclamai360_arcas.sql`, os lembretes e pedidos de oração, `20261228001700_proclamai360_lembretes_e_oracao.sql`, e a jornada do visitante, `20261228001800_proclamai360_visitantes.sql`). Para instalar do zero, `supabase/instalar.sql` já tem tudo.
+Cada fase nova traz um arquivo em `supabase/migrations/`. Rode no **SQL Editor** só os arquivos novos, na ordem (a Fase 2 é `20261026000700_conciliacao.sql` e `20261026000800_desfazer_importacao.sql`; a integração com o Mercado Pago é `20261026000900_integracao_mercado_pago.sql`; o Proclamai360 é `20261227001200_proclamai360_base.sql`, as escalas são `20261228001300_proclamai360_escalas.sql` as arcas, `20261228001600_proclamai360_arcas.sql`, os lembretes e pedidos de oração, `20261228001700_proclamai360_lembretes_e_oracao.sql`, e a jornada do visitante, `20261228001800_proclamai360_visitantes.sql`, seguida de `20261228001900_setor_libertai.sql`). Para instalar do zero, `supabase/instalar.sql` já tem tudo.
 
 ### 3. Primeiro acesso
 
