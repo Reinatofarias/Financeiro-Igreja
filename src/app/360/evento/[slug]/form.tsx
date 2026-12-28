@@ -1,10 +1,10 @@
 "use client";
 
+import { useVoice } from "@/components/church";
 import { startTransition, useActionState, useRef, useState } from "react";
 import { registerForEvent } from "./actions";
 import { FormMessage } from "@/components/form";
 import { buttonStyles, Field, Input, Select } from "@/components/ui";
-import { CHURCH_NAME } from "@/lib/church";
 import { peopleLabel } from "@/lib/events";
 
 const check = "flex min-h-11 items-start gap-3 text-sm";
@@ -34,6 +34,7 @@ function Person({ id, number, alone, copy, onRemove }: { id: number; number: num
 
 /** Uma inscrição para cada pessoa. Quem traz a família preenche todos de uma vez. */
 export function RegistrationForm({ slug, left }: { slug: string; left: number | null }) {
+  const voice = useVoice();
   const [state, action, pending] = useActionState(registerForEvent, null);
   const [people, setPeople] = useState<{ id: number; copy?: Copy }[]>([{ id: 1 }]);
   const form = useRef<HTMLFormElement>(null);
@@ -55,7 +56,7 @@ export function RegistrationForm({ slug, left }: { slug: string; left: number | 
       {people.map((p, i) => <Person key={p.id} id={p.id} number={i + 1} alone={people.length === 1} copy={p.copy} onRemove={i ? () => setPeople(people.filter((x) => x.id !== p.id)) : undefined} />)}
       {people.length < max && <button type="button" onClick={add} className={`${buttonStyles.secondary} min-h-11 w-full`}>Inscrever mais uma pessoa</button>}
       <Field label="E-mail" htmlFor="i-email" hint={people.length > 1 ? "Um só para todos. É para onde vão os ingressos." : "É para onde vai o ingresso."}><Input id="i-email" name="email" type="email" inputMode="email" required maxLength={254} autoComplete="email" /></Field>
-      <label className={check}><input type="checkbox" name="consent" required className={box} /><span>Autorizo a {CHURCH_NAME} a guardar estes dados para organizar o evento e falar comigo{people.length > 1 && ", e confirmo que as outras pessoas também autorizam"}. Posso pedir para apagar quando quiser.</span></label>
+      <label className={check}><input type="checkbox" name="consent" required className={box} /><span>Autorizo a {voice.name} a guardar estes dados para organizar o evento e falar comigo{people.length > 1 && ", e confirmo que as outras pessoas também autorizam"}. Posso pedir para apagar quando quiser.</span></label>
       <div className="hidden" aria-hidden><label>Não preencha<input name="site" tabIndex={-1} autoComplete="off" /></label></div>
       <button className={`${buttonStyles.primary} min-h-12 w-full text-base`} disabled={pending}>{pending ? "Enviando…" : people.length > 1 ? `Inscrever ${peopleLabel(people.length)}` : "Quero participar"}</button>
       <FormMessage state={state} />

@@ -1,3 +1,4 @@
+import { getChurchInfo } from "@/lib/church-server";
 import Link from "next/link";
 import { listJourneys, listOwners, managesVisitors, visitorSummary, type Journey } from "./data";
 import { Reminders } from "@/components/reminders";
@@ -11,6 +12,7 @@ export const metadata = { title: "Visitantes" };
 
 export default async function VisitantesPage({ searchParams }: { searchParams: Promise<{ passo?: string }> }) {
   const me = await requireChurch();
+  const voice = await getChurchInfo();
   if (!me.ready) return null;
   const { passo } = await searchParams;
   const today = todayIn(me.org.timezone);
@@ -81,7 +83,7 @@ export default async function VisitantesPage({ searchParams }: { searchParams: P
                   )}
                 </div>
                 {isOpen(j.step) && j.person?.phone && (
-                  <a href={whatsappUrl(j.person.phone, stepMessage(j.step, j.person.full_name, me.name))} target="_blank" rel="noreferrer" className={buttonStyles.secondary} aria-label={`Mandar mensagem para ${j.person.full_name}`}>Mandar mensagem</a>
+                  <a href={whatsappUrl(j.person.phone, stepMessage(voice, j.step, j.person.full_name, me.name))} target="_blank" rel="noreferrer" className={buttonStyles.secondary} aria-label={`Mandar mensagem para ${j.person.full_name}`}>Mandar mensagem</a>
                 )}
               </li>
             ))}

@@ -1,4 +1,4 @@
-import { CHURCH_NAME } from "./church.ts";
+import { firstName, say, type Voice } from "./messages.ts";
 
 /** "2 anos", "8 meses", a partir de datas ISO. */
 export function ageLabel(birth: string, today: string): string {
@@ -10,19 +10,17 @@ export function ageLabel(birth: string, today: string): string {
   return `${Math.floor(months / 12)} anos`;
 }
 
-const first = (name: string) => name.trim().split(/\s+/)[0];
-
 /** Vai para o responsável logo depois da entrada. */
-export function codeMessage(guardian: string, kid: string, code: string, number: number, link: string): string {
-  return `Olá, ${first(guardian)}! ${first(kid)} já está no Kids da ${CHURCH_NAME}, com o número *${number}*. O código para buscar hoje é *${code}*. Mostre só para a equipe, na hora da saída.\n\nAcompanhe por aqui e ative os avisos no celular: ${link}`;
+export function codeMessage(voice: Voice, guardian: string, kid: string, code: string, number: number, link: string): string {
+  return say(voice, "kids_entrada", { nome: firstName(guardian), crianca: firstName(kid), codigo: code, numero: String(number), link });
 }
 
-export function callMessage(guardian: string, kid: string): string {
-  return `Olá, ${first(guardian)}! Aqui é do Kids da ${CHURCH_NAME}. Você pode vir até a sala? É sobre ${first(kid)}.`;
+export function callMessage(voice: Voice, guardian: string, kid: string): string {
+  return say(voice, "kids_chamar", { nome: firstName(guardian), crianca: firstName(kid) });
 }
 
-export function familyLinkMessage(guardian: string, link: string): string {
-  return `Olá, ${first(guardian)}! Por este link você acompanha as crianças no Kids da ${CHURCH_NAME} e recebe os avisos no celular. Ele é da sua família, então mande só para quem cuida delas: ${link}`;
+export function familyLinkMessage(voice: Voice, guardian: string, link: string): string {
+  return say(voice, "kids_link", { nome: firstName(guardian), link });
 }
 
 export type FamilyMoment = "entrada" | "saida" | "chamada";

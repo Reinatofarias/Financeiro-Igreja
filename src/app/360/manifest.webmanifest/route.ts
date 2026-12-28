@@ -9,7 +9,7 @@ export function GET() {
     id: "/360",
     name: "Proclamai360",
     short_name: "Proclamai360",
-    description: "A gestão da Comunidade Proclamai em um só lugar.",
+    description: "A gestão da igreja em um só lugar.",
     start_url: "/360/painel",
     scope: "/",
     display: "standalone",

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { arkAlerts, absenceStreaks, inviteDay, lastMeetingDate, readVisitors, reminderText, visitorMessage } from "../src/lib/arks.ts";
 
+const voice = { name: "Igreja Teste", messages: {} };
 test("sugere o último dia de encontro", () => {
   // 28/12/2026 é segunda-feira
   assert.equal(lastMeetingDate("2026-12-28", 1), "2026-12-28");
@@ -29,8 +30,8 @@ test("ignora linhas de visitante em branco e mantém as incompletas", () => {
 });
 
 test("mensagem para o visitante usa o primeiro nome", () => {
-  assert.equal(visitorMessage("Vera Lima", "Judá", "quinta-feira às 19:30"), "Olá, Vera! Foi muito bom ter você com a gente na arca Judá. Nosso encontro é quinta-feira às 19:30. Esperamos você de novo!");
-  assert.doesNotMatch(visitorMessage("Vera", "Judá", ""), /Nosso encontro/);
+  assert.equal(visitorMessage(voice, "Vera Lima", "Judá", "quinta-feira às 19:30"), "Olá, Vera! Foi muito bom ter você com a gente na arca Judá. Nosso encontro é quinta-feira às 19:30. Esperamos você de novo!");
+  assert.doesNotMatch(visitorMessage(voice, "Vera", "Judá", ""), /Nosso encontro/);
 });
 
 test("convida no dia do encontro, ou na véspera quando é de manhã", () => {

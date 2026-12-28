@@ -1,5 +1,6 @@
 "use client";
 
+import { useVoice } from "@/components/church";
 import { startTransition, useActionState, useState } from "react";
 import { checkIn, deleteEvent, removeRegistration, resendTickets, saveEvent, setEventStatus } from "./actions";
 import type { ChurchEvent, Registration } from "./data";
@@ -8,7 +9,7 @@ import { Badge, buttonStyles, cx, Field, Input, Select, Textarea } from "@/compo
 import { attendeeText, formatDocument, localParts, peopleLabel, toCsv } from "@/lib/events";
 import { formatPhone, whatsappUrl } from "@/lib/phone";
 
-export function EventForm({ event, sectors, date, timeZone }: { event?: ChurchEvent; sectors: { id: string; name: string }[]; date: string; timeZone: string }) {
+export function EventForm({ event, sectors, date, timeZone, location }: { location?: string; event?: ChurchEvent; sectors: { id: string; name: string }[]; date: string; timeZone: string }) {
   const [state, action, pending] = useActionState(saveEvent, null);
   const [registration, setRegistration] = useState(event?.registration ?? true);
   const start = event && localParts(event.starts_at, timeZone);
@@ -23,7 +24,7 @@ export function EventForm({ event, sectors, date, timeZone }: { event?: ChurchEv
         <Field label="Termina às (opcional)" htmlFor="e-end-time"><Input id="e-end-time" name="endTime" type="time" defaultValue={end?.time} /></Field>
         <Field label="Último dia (opcional)" htmlFor="e-end-date" hint="Só para eventos de mais de um dia."><Input id="e-end-date" name="endDate" type="date" defaultValue={end && end.date !== start?.date ? end.date : undefined} /></Field>
       </div>
-      <Field label="Local" htmlFor="e-location"><Input id="e-location" name="location" maxLength={160} defaultValue={event?.location ?? "Comunidade Proclamai, Igarassu, PE"} /></Field>
+      <Field label="Local" htmlFor="e-location"><Input id="e-location" name="location" maxLength={160} defaultValue={event ? event.location ?? "" : location} /></Field>
       <Field label="Descrição (opcional)" htmlFor="e-description" hint="Aparece no site e na página de inscrição."><Textarea id="e-description" name="description" rows={4} maxLength={3000} defaultValue={event?.description ?? ""} /></Field>
       <Field label="Setor que recebe na porta (opcional)" htmlFor="e-sector" hint="O líder e os auxiliares do setor veem os inscritos e registram a chegada.">
         <Select id="e-sector" name="sector" defaultValue={event?.sector_id ?? ""}>
@@ -113,6 +114,7 @@ const plain = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCa
 
 /** Lista da porta: procura pelo nome ou telefone e marca quem chegou. */
 export function DoorList({ registrations, title, from, status, manages }: { registrations: Registration[]; title: string; from: string; status: ChurchEvent["status"]; manages: boolean }) {
+  const voice = useVoice();
   const [search, setSearch] = useState("");
   const [waiting, setWaiting] = useState(false);
   const words = plain(search).split(/\s+/).filter(Boolean);
@@ -134,7 +136,7 @@ export function DoorList({ registrations, title, from, status, manages }: { regi
               <div className="flex flex-wrap items-center gap-2">
                 {manages && <RemoveRegistration id={r.id} name={r.full_name} />}
                 {manages && r.email && status === "publicado" && !r.checked_in_at && <ResendTickets group={r.group_id} name={r.full_name} sent={!!r.emailed_at} />}
-                <a href={whatsappUrl(r.phone, attendeeText(r.full_name, from, title, status === "cancelado"))} target="_blank" rel="noreferrer" className={buttonStyles.secondary} aria-label={`WhatsApp de ${r.full_name}`}>WhatsApp</a>
+                <a href={whatsappUrl(r.phone, attendeeText(voice, r.full_name, from, title, status === "cancelado"))} target="_blank" rel="noreferrer" className={buttonStyles.secondary} aria-label={`WhatsApp de ${r.full_name}`}>WhatsApp</a>
                 {status === "publicado" && <CheckIn id={r.id} name={r.full_name} arrived={!!r.checked_in_at} />}
               </div>
             </li>

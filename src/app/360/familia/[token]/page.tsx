@@ -4,16 +4,16 @@ import { AutoRefresh } from "@/components/auto-refresh";
 import { ChurchPage } from "@/components/church-page";
 import { LinkReminders } from "@/components/reminders";
 import { Badge } from "@/components/ui";
-import { CHURCH_NAME } from "@/lib/church";
+import { churchTitle } from "@/lib/church-server";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 // Nada pessoal no título, que aparece na prévia da conversa.
-export const metadata: Metadata = {
-  title: { absolute: `Kids | ${CHURCH_NAME}` },
+export const generateMetadata = async (): Promise<Metadata> => ({
+  title: await churchTitle("Kids"),
   description: "Acompanhe as crianças no Kids.",
   robots: { index: false, follow: false },
   referrer: "no-referrer",
-};
+});
 
 type Family = { guardian: string; kids: { name: string; number: number | null; in_at: string | null; out_at: string | null; code: string | null; called: boolean }[] };
 const hour = (iso: string) => new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: "America/Recife" }).format(new Date(iso));

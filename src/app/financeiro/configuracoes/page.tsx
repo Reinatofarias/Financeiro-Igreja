@@ -5,7 +5,7 @@ import { formatDateTimeBR } from "@/lib/dates";
 import { Badge, Card, EmptyState, PageHeader, Table } from "@/components/ui";
 import Link from "next/link";
 import { env } from "@/lib/env";
-import { ApprovalForm, NewMemberForm, MemberForm, OrgForm, RevokeInviteForm } from "./forms";
+import { ApprovalForm, NewMemberForm, MemberForm, MfaForm, RevokeInviteForm } from "./forms";
 
 export const metadata: Metadata = { title: "Configurações" };
 
@@ -26,7 +26,7 @@ export default async function SettingsPage() {
   return (
     <>
       <PageHeader title="Configurações" />
-      {ctx.can.admin && <Card title="Dados da igreja"><OrgForm org={ctx.org} /></Card>}
+      {ctx.can.admin && <Card title="Dados da igreja"><p className="text-sm text-muted">Nome, CNPJ, contato, logo e cor ficam em <Link href="/360/configuracoes/igreja" className="font-medium text-brand underline">Configurações da igreja</Link>.</p><div className="mt-4"><MfaForm required={ctx.org.require_mfa} /></div></Card>}
 
       <Card title="Pessoas com acesso">
         <Table>

@@ -1,3 +1,4 @@
+import { firstName, say, type Voice } from "./messages.ts";
 import type { PushMessage } from "./push.ts";
 
 export type Step = "boas_vindas" | "conversa" | "arca" | "integrado" | "encerrado";
@@ -17,12 +18,8 @@ export const HOW_LABEL = { convite: "Convite de alguém", redes: "Redes sociais"
 export const isOpen = (step: Step): step is OpenStep => step in TRAIL;
 
 /** Mensagem pronta do WhatsApp para o passo em que a pessoa está. */
-export function stepMessage(step: OpenStep, name: string, from: string): string {
-  const hi = `Olá, ${name.trim().split(/\s+/)[0]}!`;
-  const me = from.trim().split(/[\s@]/)[0];
-  if (step === "boas_vindas") return `${hi} Aqui é ${me}, da Comunidade Proclamai. Foi muito bom ter você com a gente! Como foi a sua visita?`;
-  if (step === "conversa") return `${hi} Aqui é ${me}, da Comunidade Proclamai. Durante a semana nos reunimos nas arcas, grupos pequenos nas casas. Quer que eu te conte qual fica mais perto de você?`;
-  return `${hi} Aqui é ${me}, da Comunidade Proclamai. Como você está? Conseguiu ir a uma das nossas arcas?`;
+export function stepMessage(voice: Voice, step: OpenStep, name: string, from: string): string {
+  return say(voice, `visitante_${step}`, { nome: firstName(name), quem: firstName(from) });
 }
 
 /** Texto do aviso da manhã. Só quantidades: aparece com o celular bloqueado. */

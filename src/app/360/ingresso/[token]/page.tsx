@@ -1,3 +1,4 @@
+import { churchTitle } from "@/lib/church-server";
 import type { Metadata } from "next";
 import { renderSVG } from "uqr";
 import { z } from "zod";
@@ -12,12 +13,12 @@ import { createClient } from "@/lib/supabase/server";
 import type { TicketList } from "@/lib/ticket-email";
 
 // Nada pessoal no título, que aparece na prévia da conversa.
-export const metadata: Metadata = {
-  title: { absolute: "Ingresso | Comunidade Proclamai" },
+export const generateMetadata = async (): Promise<Metadata> => ({
+  title: await churchTitle("Ingresso"),
   description: "Mostre este ingresso na entrada.",
   robots: { index: false, follow: false },
   referrer: "no-referrer",
-};
+});
 
 /** Um ingresso, ou todos os da mesma inscrição. Quem cuida do evento, já com login, abre pela câmera e registra a chegada aqui mesmo. */
 export default async function IngressoPage({ params }: { params: Promise<{ token: string }> }) {

@@ -9,7 +9,8 @@ const event = { slug: "x", title: "Retiro <b>", description: null, location: "Ru
 
 test("e-mail do ingresso traz um código por pessoa e não aceita HTML no nome", () => {
   const tickets = ["Ana <script>", "Bia Lima"].map((name, i) => ({ id: `${i}`, token: `t${i}`, name, people: 1, arrived: false }));
-  const m = ticketEmail({ event, emailed: false, tickets }, "g", "https://x.test/360");
+  const m = ticketEmail({ event, emailed: false, tickets }, "g", "https://x.test/360", { name: "Igreja & Teste", color: "#113355", logo: "/360/api/logo?v=1" });
+  assert.ok(m.html.includes("https://x.test/360/api/logo") && m.html.includes("background:#113355") && !m.html.includes("Igreja & Teste"));
   assert.ok(m.html.includes("cid:qr-0") && m.html.includes("cid:qr-1") && !m.html.includes("<script>") && !m.html.includes("Retiro <b>"));
   assert.ok(m.text.includes("https://x.test/360/ingresso/t1") && m.html.includes("/ingresso/g"));
   assert.match(m.subject, /^Seus ingressos/);

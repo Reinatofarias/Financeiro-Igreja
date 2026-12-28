@@ -1,3 +1,5 @@
+import { firstName, say, type Voice } from "./messages.ts";
+
 export type ReferralStatus = "aberto" | "atendendo" | "concluido" | "cancelado";
 export const REFERRAL_LABEL: Record<ReferralStatus, string> = { aberto: "Esperando", atendendo: "Em atendimento", concluido: "Concluído", cancelado: "Cancelado" };
 
@@ -22,6 +24,6 @@ export const whenToRefer = (slug: string) => WHEN[slug] ?? "";
 export const isConfidential = (slug: string) => slug === "libertai";
 
 /** Primeira mensagem do setor para quem foi encaminhado. Não diz o assunto, porque outra pessoa pode ler o celular. */
-export function referralMessage(name: string, from: string): string {
-  return `Olá, ${name.trim().split(/\s+/)[0]}! Aqui é ${from.trim().split(/[\s@]/)[0]}, da Comunidade Proclamai. Tudo bem? Quando fica bom para a gente conversar?`;
+export function referralMessage(voice: Voice, name: string, from: string): string {
+  return say(voice, "setor_contato", { nome: firstName(name), quem: firstName(from) });
 }

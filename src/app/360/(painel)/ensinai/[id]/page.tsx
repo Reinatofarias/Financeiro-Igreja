@@ -1,3 +1,4 @@
+import { getChurchInfo } from "@/lib/church-server";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { getCourse, listAssessments, listLessons, listStudents } from "../data";
@@ -12,6 +13,7 @@ export const metadata = { title: "Curso" };
 
 export default async function CursoPage({ params }: { params: Promise<{ id: string }> }) {
   const me = await requireChurch();
+  const voice = await getChurchInfo();
   if (!me.ready) return null;
   const { id } = await params;
   const course = z.uuid().safeParse(id).success ? await getCourse(id) : null; // o RLS só devolve para quem cuida do Ensinai
@@ -21,7 +23,7 @@ export default async function CursoPage({ params }: { params: Promise<{ id: stri
   return (
     <>
       <PageHeader title={course.title} description={course.teacher ? `Com ${course.teacher}` : undefined} actions={<>
-        {course.published && <a href={`https://wa.me/?text=${encodeURIComponent(courseShareText(course, url))}`} target="_blank" rel="noreferrer" className={buttonStyles.primary}>Divulgar no WhatsApp</a>}
+        {course.published && <a href={`https://wa.me/?text=${encodeURIComponent(courseShareText(voice.name, course, url))}`} target="_blank" rel="noreferrer" className={buttonStyles.primary}>Divulgar no WhatsApp</a>}
         <ButtonLink href={`/360/ensinai/${id}/editar`} variant="secondary">Editar</ButtonLink>
       </>} />
       <Card>

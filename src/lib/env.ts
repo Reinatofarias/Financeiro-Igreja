@@ -6,7 +6,7 @@ function required(name: string): string {
   return value;
 }
 
-export const env: Record<"supabaseUrl" | "supabaseAnonKey" | "supabaseServiceRoleKey" | "siteUrl" | "churchUrl", () => string> = {
+export const env: Record<"supabaseUrl" | "supabaseAnonKey" | "supabaseServiceRoleKey" | "siteUrl" | "churchUrl" | "mailFrom", () => string> = {
   supabaseUrl: () => required("NEXT_PUBLIC_SUPABASE_URL"),
   supabaseAnonKey: () => required("NEXT_PUBLIC_SUPABASE_ANON_KEY"),
   /** Só no servidor. Nunca exponha no navegador. */
@@ -18,6 +18,8 @@ export const env: Record<"supabaseUrl" | "supabaseAnonKey" | "supabaseServiceRol
       (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000");
     return `${url.replace(/\/+$/, "").replace(/\/(financeiro|360)$/, "")}/360`;
   },
+  /** Remetente dos e-mails. O domínio precisa estar verificado no Resend. */
+  mailFrom: () => process.env.CHURCH_EMAIL_FROM || "nao-responda@comunidadeproclamai.com.br",
   /**
    * Endereço que vai nas mensagens e nos e-mails: o do site da igreja, que encaminha /360 para cá.
    * Precisa estar nas Redirect URLs do Supabase.

@@ -1,11 +1,11 @@
 import "server-only";
-import { CHURCH_EMAIL_FROM, CHURCH_NAME } from "@/lib/church";
+import { getChurchInfo } from "@/lib/church-server";
 import { env } from "@/lib/env";
 import { qrPng } from "@/lib/qr-png";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { ticketEmail, type TicketList } from "@/lib/ticket-email";
 
-type Mail = { to: string; subject: string; html: string; text: string; attachments?: { filename: string; content: string; content_id: string }[] };
+type Mail = { from: string; to: string; subject: string; html: string; text: string; attachments?: { filename: string; content: string; content_id: string }[] };
 
 /** Sem a chave do Resend no servidor, o sistema segue funcionando e só não manda e-mail. */
 export const mailReady = () => !!process.env.RESEND_API_KEY;
@@ -17,7 +17,7 @@ async function sendMail(mail: Mail): Promise<boolean> {
     const r = await fetch(process.env.RESEND_API_URL ?? "https://api.resend.com/emails", {
       method: "POST",
       headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
-      body: JSON.stringify({ from: `${CHURCH_NAME} <${CHURCH_EMAIL_FROM}>`, ...mail, to: [mail.to] }),
+      body: JSON.stringify({ ...mail, from: `${mail.from.replace(/["<>\r\n]/g, "")} <${env.mailFrom()}>`, to: [mail.to] }),
       signal: AbortSignal.timeout(8000),
     });
     if (!r.ok) console.error(JSON.stringify({ level: "error", event: "mail_failed", status: r.status }));
@@ -35,10 +35,12 @@ export async function sendTickets(group: string): Promise<boolean> {
   const [{ data: to }, { data }] = await Promise.all([admin.rpc("tickets_email", { p_group: group }), admin.rpc("event_tickets", { p_token: group })]);
   if (!to || !data) return false;
   const base = env.churchUrl();
+  const church = await getChurchInfo();
   const list = data as TicketList;
   const sent = await sendMail({
+    from: church.name,
     to: to as string,
-    ...ticketEmail(list, group, base),
+    ...ticketEmail(list, group, base, church),
     attachments: list.tickets.map((t, i) => ({ filename: `ingresso-${i + 1}.png`, content: qrPng(`${base}/ingresso/${t.token}`).toString("base64"), content_id: `qr-${i}` })),
   });
   if (sent) await admin.rpc("mark_tickets_emailed", { p_group: group });

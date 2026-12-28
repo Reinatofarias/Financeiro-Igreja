@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState } from "react";
-import { closeMonth, createMember, reopenMonth, revokeInvite, updateApproval, updateMember, updateOrganization } from "./actions";
+import { closeMonth, createMember, reopenMonth, revokeInvite, updateApproval, updateMember, updateMfa } from "./actions";
 import { formatAmount } from "@/lib/money";
 import { FormMessage, SubmitButton } from "@/components/form";
 import { Field, Input, MoneyInput, Select } from "@/components/ui";
@@ -76,17 +76,11 @@ export function MemberForm({ id, role, active, self }: { id: string; role: strin
   );
 }
 
-export function OrgForm({ org }: { org: { name: string; legal_name: string | null; document: string | null; timezone: string; require_mfa: boolean } }) {
-  const [state, action] = useActionState(updateOrganization, null);
+export function MfaForm({ required }: { required: boolean }) {
+  const [state, action] = useActionState(updateMfa, null);
   return (
     <form action={action} className="space-y-3">
-      <div className="grid gap-3 sm:grid-cols-2">
-        <Field label="Nome" htmlFor="o-name"><Input id="o-name" name="name" defaultValue={org.name} required /></Field>
-        <Field label="Razão social" htmlFor="o-legal"><Input id="o-legal" name="legal_name" defaultValue={org.legal_name ?? ""} /></Field>
-        <Field label="CNPJ" htmlFor="o-doc"><Input id="o-doc" name="document" defaultValue={org.document ?? ""} /></Field>
-        <Field label="Fuso horário" htmlFor="o-tz" hint="Ex.: America/Recife"><Input id="o-tz" name="timezone" defaultValue={org.timezone} required /></Field>
-      </div>
-      <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="require_mfa" defaultChecked={org.require_mfa} /> Exigir verificação em duas etapas para o administrador (recomendado)</label>
+      <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="require_mfa" defaultChecked={required} /> Exigir verificação em duas etapas para o administrador (recomendado)</label>
       <FormMessage state={state} />
       <SubmitButton>Salvar</SubmitButton>
     </form>

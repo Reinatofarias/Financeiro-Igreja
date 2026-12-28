@@ -1,3 +1,4 @@
+import { getChurchInfo } from "@/lib/church-server";
 import Link from "next/link";
 import { listArkPeople, listMeetings } from "../arcas/data";
 import type { Ark, Leader } from "../data";
@@ -14,6 +15,7 @@ const SHOWN = 8;
 /** Para pastores e supervisores: quem e o que precisa de cuidado agora, em todas as arcas. */
 export async function Care({ me, arks, leaders, prayers }: { me: ChurchContext; arks: Ark[]; leaders: Leader[]; prayers: Map<string, number> }) {
   const today = todayIn(me.org.timezone);
+  const voice = await getChurchInfo();
   const [meetings, manager, journeys] = await Promise.all([listMeetings(me.org.id, addDays(today, -180)), managesVisitors(me), listJourneys(me.org.id)]);
   if (!meetings) return <Notice>Não foi possível carregar o cuidado das arcas agora. Tente de novo em instantes.</Notice>;
   const supabase = await createClient();
@@ -53,7 +55,7 @@ export async function Care({ me, arks, leaders, prayers }: { me: ChurchContext; 
                   <Link href={`/360/pessoas/${p.id}`} className="-my-2 block truncate py-2 font-medium hover:text-brand hover:underline">{p.full_name}</Link>
                   <p className="text-xs text-muted">{p.ark}: faltou aos últimos {p.times} encontros{!p.phone && ", sem WhatsApp no cadastro"}</p>
                 </div>
-                {p.phone && <a href={whatsappUrl(p.phone, missedMessage(p.full_name, p.ark))} target="_blank" rel="noreferrer" aria-label={`Mandar mensagem para ${p.full_name}`} className={buttonStyles.secondary}>Mandar mensagem</a>}
+                {p.phone && <a href={whatsappUrl(p.phone, missedMessage(voice, p.full_name, p.ark))} target="_blank" rel="noreferrer" aria-label={`Mandar mensagem para ${p.full_name}`} className={buttonStyles.secondary}>Mandar mensagem</a>}
               </li>
             ))}
           </ul>

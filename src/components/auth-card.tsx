@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 export function AuthCard({ title, subtitle, children }: { title: string; subtitle?: ReactNode; children: ReactNode }) {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[radial-gradient(ellipse_90%_80%_at_75%_20%,#a0181f,#7a0c12_45%,#45070f)] px-4 py-10">
+    <main className="flex min-h-screen items-center justify-center bg-brand-glow px-4 py-10">
       <div className="w-full max-w-md">
         {/* Volta para o site da igreja, que é outro projeto: precisa de carregamento completo. */}
         <a href="/360" className="mx-auto mb-8 block w-72 max-w-full">

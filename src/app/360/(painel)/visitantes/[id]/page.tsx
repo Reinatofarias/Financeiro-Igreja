@@ -1,3 +1,4 @@
+import { getChurchInfo } from "@/lib/church-server";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
@@ -15,6 +16,7 @@ export const metadata = { title: "Visitante" };
 
 export default async function VisitantePage({ params }: { params: Promise<{ id: string }> }) {
   const me = await requireChurch();
+  const voice = await getChurchInfo();
   if (!me.ready) return null;
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
@@ -40,7 +42,7 @@ export default async function VisitantePage({ params }: { params: Promise<{ id: 
       <PageHeader
         title={j.person.full_name}
         description={open ? `${TRAIL[step].todo}${j.due_on ? `, ${j.due_on < today ? "atrasado desde" : "até"} ${formatDateBR(j.due_on).slice(0, 5)}` : ""}.` : `${STEP_LABEL[step]}.`}
-        actions={j.person.phone && <a href={whatsappUrl(j.person.phone, open ? stepMessage(step, j.person.full_name, me.name) : undefined)} target="_blank" rel="noreferrer" className={buttonStyles.primary}>Mandar mensagem</a>}
+        actions={j.person.phone && <a href={whatsappUrl(j.person.phone, open ? stepMessage(voice, step, j.person.full_name, me.name) : undefined)} target="_blank" rel="noreferrer" className={buttonStyles.primary}>Mandar mensagem</a>}
       />
       {open && (
         <ol className="grid grid-cols-3 gap-2" aria-label="Passos da jornada">

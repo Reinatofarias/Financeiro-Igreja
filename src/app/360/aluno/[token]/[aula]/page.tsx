@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getPortal, PRIVATE } from "../data";
+import { getPortal, privateMetadata } from "../data";
 import { MarkLesson } from "../forms";
 import { ChurchPage } from "@/components/church-page";
 import { LessonContent } from "@/components/lesson";
 import { buttonStyles } from "@/components/ui";
 import { isOpen } from "@/lib/courses";
 
-export const metadata = PRIVATE;
+export const generateMetadata = privateMetadata;
 
 export default async function AulaDoAlunoPage({ params }: { params: Promise<{ token: string; aula: string }> }) {
   const { token, aula } = await params;

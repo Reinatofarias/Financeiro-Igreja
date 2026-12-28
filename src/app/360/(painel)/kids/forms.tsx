@@ -1,5 +1,6 @@
 "use client";
 
+import { useVoice } from "@/components/church";
 import Link from "next/link";
 import { startTransition, useActionState, useState, useTransition } from "react";
 import { renderSVG } from "uqr";
@@ -78,6 +79,7 @@ function CheckOut({ id, kid }: { id: string; kid: Kid }) {
 
 /** Chama no telão e no celular. O WhatsApp continua à mão para quem não ativou os avisos. */
 function Call({ id, kid, number }: { id: string; kid: Kid; number: number | null }) {
+  const voice = useVoice();
   const [busy, start] = useTransition();
   const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);
   const call = () => start(async () => {
@@ -87,7 +89,7 @@ function Call({ id, kid, number }: { id: string; kid: Kid; number: number | null
   return (
     <>
       <button type="button" className={buttonStyles.secondary} disabled={busy} onClick={call}>{busy ? "Chamando…" : "Chamar"}<span className="sr-only"> o responsável de {kid.full_name}</span></button>
-      <a href={whatsappUrl(kid.guardian_phone, callMessage(kid.guardian_name, kid.full_name))} target="_blank" rel="noreferrer" className={buttonStyles.secondary} aria-label={`WhatsApp do responsável de ${kid.full_name}`}>WhatsApp</a>
+      <a href={whatsappUrl(kid.guardian_phone, callMessage(voice, kid.guardian_name, kid.full_name))} target="_blank" rel="noreferrer" className={buttonStyles.secondary} aria-label={`WhatsApp do responsável de ${kid.full_name}`}>WhatsApp</a>
       {result && <p role={result.ok ? "status" : "alert"} className={`w-full text-sm ${result.ok ? "text-income" : "text-expense"}`}>{result.text}</p>}
     </>
   );
@@ -95,11 +97,12 @@ function Call({ id, kid, number }: { id: string; kid: Kid; number: number | null
 
 /** O link da família: por WhatsApp ou pela câmera do celular do responsável. */
 export function FamilyLink({ kid, link, notified }: { kid: Kid; link: string; notified: boolean }) {
+  const voice = useVoice();
   return (
     <div className="space-y-3">
       <p className="text-sm text-muted">{notified ? "A família já recebe os avisos no celular." : "Por aqui os pais acompanham a entrada e a saída e ativam os avisos no celular."}</p>
       <div className="w-40 rounded-lg bg-white p-2" role="img" aria-label="QR code do link da família" dangerouslySetInnerHTML={{ __html: renderSVG(link, { border: 1 }) }} />
-      <a href={whatsappUrl(kid.guardian_phone, familyLinkMessage(kid.guardian_name, link))} target="_blank" rel="noreferrer" className={buttonStyles.secondary}>Mandar pelo WhatsApp</a>
+      <a href={whatsappUrl(kid.guardian_phone, familyLinkMessage(voice, kid.guardian_name, link))} target="_blank" rel="noreferrer" className={buttonStyles.secondary}>Mandar pelo WhatsApp</a>
     </div>
   );
 }
@@ -109,6 +112,7 @@ const LIMIT = 25;
 
 /** A mesa do Kids: quem está na sala, com a saída, e a busca para registrar a entrada. */
 export function KidsDesk({ kids, checkins, today, initial, timeZone }: { kids: Kid[]; checkins: Checkin[]; today: string; initial: string; timeZone: string }) {
+  const voice = useVoice();
   const [search, setSearch] = useState(initial);
   const [entered, setEntered] = useState<(Entry & { kid: Kid }) | null>(null);
   const [error, setError] = useState("");
@@ -140,7 +144,7 @@ export function KidsDesk({ kids, checkins, today, initial, timeZone }: { kids: K
           </div>
           <p className="mb-4 text-sm text-muted">Mostre ou envie agora: por segurança, o código não aparece de novo aqui.</p>
           <div className="flex flex-wrap gap-2">
-            <a href={whatsappUrl(entered.kid.guardian_phone, codeMessage(entered.kid.guardian_name, entered.kid.full_name, entered.code, entered.number, entered.link))} target="_blank" rel="noreferrer" className={buttonStyles.primary}>Enviar para {entered.kid.guardian_name.split(" ")[0]}</a>
+            <a href={whatsappUrl(entered.kid.guardian_phone, codeMessage(voice, entered.kid.guardian_name, entered.kid.full_name, entered.code, entered.number, entered.link))} target="_blank" rel="noreferrer" className={buttonStyles.primary}>Enviar para {entered.kid.guardian_name.split(" ")[0]}</a>
             <button type="button" className={buttonStyles.secondary} onClick={() => setEntered(null)}>Fechar</button>
           </div>
         </section>

@@ -1,3 +1,4 @@
+import { firstName, say, type Voice } from "./messages.ts";
 import { addDays } from "./dates.ts";
 
 /** O dia mais recente em que a arca se reuniu, contando hoje. Sem dia fixo, hoje. */
@@ -24,14 +25,12 @@ export function absenceStreaks(meetings: string[], rows: AttendanceRow[]): Map<s
   return streaks;
 }
 
-const first = (name: string) => name.trim().split(/\s+/)[0];
-
-export function visitorMessage(name: string, ark: string, when: string): string {
-  return `Olá, ${first(name)}! Foi muito bom ter você com a gente na arca ${ark}. ${when ? `Nosso encontro é ${when}. ` : ""}Esperamos você de novo!`;
+export function visitorMessage(voice: Voice, name: string, ark: string, when: string): string {
+  return say(voice, "arca_visitou", { nome: firstName(name), arca: ark, encontro: when && `Nosso encontro é ${when}.` });
 }
 
-export function inviteMessage(name: string, ark: string, when: string, address: string | null): string {
-  return `Olá, ${first(name)}! ${when} tem encontro da arca ${ark}${address ? `, em ${address}` : ""}. Vai ser muito bom ter você com a gente. Você vem?`;
+export function inviteMessage(voice: Voice, name: string, ark: string, when: string, address: string | null): string {
+  return say(voice, "arca_convite", { nome: firstName(name), quando: when, arca: ark, onde: address ? `, em ${address}` : "" });
 }
 
 /** Hoje é dia de chamar para o encontro? Encontro de manhã chama na véspera, como o lembrete do celular. */
@@ -57,8 +56,8 @@ export function reminderText(r: ArkReminder): { title: string; body: string; url
   return { title: `Mande mensagem para quem visitou`, body: `${count(r.visitors, "visitante veio", "visitantes vieram")} à arca ${r.ark_name} ontem. A mensagem já está pronta.`, url };
 }
 
-export function missedMessage(name: string, ark: string): string {
-  return `Olá, ${first(name)}! Sentimos sua falta na arca ${ark}. Está tudo bem com você? Podemos orar por alguma coisa?`;
+export function missedMessage(voice: Voice, name: string, ark: string): string {
+  return say(voice, "arca_falta", { nome: firstName(name), arca: ark });
 }
 
 export type NewVisitor = { name: string; phone: string };

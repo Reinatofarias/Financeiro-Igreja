@@ -1,3 +1,4 @@
+import { getChurchInfo } from "@/lib/church-server";
 import { notFound } from "next/navigation";
 import { mySectors } from "../../data";
 import { EventForm } from "../forms";
@@ -9,6 +10,7 @@ export const metadata = { title: "Novo evento" };
 
 export default async function NovoEventoPage() {
   const me = await requireChurch();
+  const church = await getChurchInfo();
   if (!me.ready) return null;
   if (!me.oversees) notFound();
   const sectors = await mySectors(me);
@@ -17,7 +19,7 @@ export default async function NovoEventoPage() {
   return (
     <>
       <PageHeader title="Novo evento" description="Ele fica guardado e só aparece no site quando você publicar." />
-      <Card><EventForm sectors={sectors.map(({ id, name }) => ({ id, name }))} date={saturday} timeZone={me.org.timezone} /></Card>
+      <Card><EventForm location={[church.name, church.address].filter(Boolean).join(", ")} sectors={sectors.map(({ id, name }) => ({ id, name }))} date={saturday} timeZone={me.org.timezone} /></Card>
     </>
   );
 }

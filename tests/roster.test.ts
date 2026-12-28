@@ -3,6 +3,7 @@ import { test } from "node:test";
 import { addDays, longDate } from "../src/lib/dates.ts";
 import { refusalText, rosterCalendar, rosterReminderText, formatSongs, groupMessage, parseSongs, personMessage, safeUrl } from "../src/lib/roster.ts";
 
+const voice = { name: "Igreja Teste", messages: {} };
 test("músicas: nome, tom e link em qualquer ordem", () => {
   assert.deepEqual(parseSongs("Grande é o Senhor | G | https://youtu.be/x\n\n  Ousado Amor|https://a.b/c| Bm \nSó o nome"), [
     { title: "Grande é o Senhor", key: "G", url: "https://youtu.be/x" },
@@ -20,7 +21,7 @@ test("link de música só abre endereço da web", () => {
 
 test("mensagens da escala", () => {
   const head = { sector: "Adorai", title: "Culto", date: "2027-01-03", time: "17:00" };
-  assert.match(personMessage(head, "Ana Souza", ["Vocal"], "https://x/1"), /Olá, Ana![\s\S]*domingo, 3 de janeiro, às 17:00\nFunção: Vocal[\s\S]*https:\/\/x\/1/);
+  assert.match(personMessage(voice, head, "Ana Souza", ["Vocal"], "https://x/1"), /Olá, Ana![\s\S]*domingo, 3 de janeiro, às 17:00\nFunção: Vocal[\s\S]*https:\/\/x\/1/);
   const g = groupMessage(head, [{ name: "Vocal", people: ["Ana"] }, { name: "Baixo", people: [] }], [{ title: "M", key: "G" }], null);
   assert.match(g, /\*Vocal:\* Ana/);
   assert.doesNotMatch(g, /Baixo/);

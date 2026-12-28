@@ -6,7 +6,7 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "sw
 
 export const metadata: Metadata = {
   title: { default: "Proclamai360", template: "%s · Proclamai360" },
-  description: "A gestão da Comunidade Proclamai em um só lugar.",
+  description: "A gestão da igreja em um só lugar.",
   robots: { index: false, follow: false },
   appleWebApp: { capable: true, title: "Proclamai360", statusBarStyle: "black-translucent" },
   manifest: "/360/manifest.webmanifest",

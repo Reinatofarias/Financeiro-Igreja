@@ -1,5 +1,6 @@
 "use client";
 
+import { useVoice } from "@/components/church";
 import Link from "next/link";
 import { useActionState, useState } from "react";
 import { moveReferral, referPerson } from "./actions";
@@ -26,6 +27,7 @@ export function SectorReferrals({ referrals, names, me, timezone }: { referrals:
 }
 
 function SectorItem({ referral: r, names, me, timezone }: { referral: Referral; names: Names; me: string; timezone: string }) {
+  const voice = useVoice();
   const [state, action, pending] = useActionState(moveReferral, null);
   const by = (id: string | null) => (id && names[id] ? ` por ${names[id]}` : "");
   return (
@@ -40,7 +42,7 @@ function SectorItem({ referral: r, names, me, timezone }: { referral: Referral; 
       {r.note && <p className="mt-1 whitespace-pre-line text-sm wrap-anywhere">{r.note}</p>}
       <form action={action} className="mt-2 flex flex-wrap items-center gap-2">
         <input type="hidden" name="id" value={r.id} />
-        {r.person?.phone && <a href={whatsappUrl(r.person.phone, referralMessage(r.person.full_name, me))} target="_blank" rel="noreferrer" className={buttonStyles.secondary}>Mandar mensagem</a>}
+        {r.person?.phone && <a href={whatsappUrl(r.person.phone, referralMessage(voice, r.person.full_name, me))} target="_blank" rel="noreferrer" className={buttonStyles.secondary}>Mandar mensagem</a>}
         {r.status === "aberto" && <button name="status" value="atendendo" disabled={pending} className={buttonStyles.secondary}>Já atendi</button>}
         <button name="status" value="concluido" disabled={pending} className={buttonStyles.ghost} onClick={(e) => { if (!window.confirm("Concluir? A pessoa sai desta lista.")) e.preventDefault(); }}>Concluir</button>
       </form>
