@@ -15,6 +15,7 @@ export default async function GestaoLayout({ children }: { children: React.React
         { href: "/360/painel", label: "Início", icon: "home", exact: true, tab: "Início" },
         ...(leadsSector ? [{ href: "/360/escalas", label: "Escalas", icon: "calendar" as const, tab: "Escalas" }] : []),
         { href: "/360/pessoas", label: "Pessoas", icon: "people", tab: "Pessoas" },
+        { href: "/360/visitantes", label: "Visitantes", icon: "heart" },
         // No celular cabem cinco itens embaixo: quem cuida de setor e de arca acha Setores em "Mais".
         ...(leadsSector ? [{ href: "/360/setores", label: "Setores", icon: "grid" as const, tab: leadsArk ? undefined : "Setores" }] : []),
         ...(leadsArk ? [{ href: "/360/arcas", label: "Arcas", icon: "ark" as const, tab: "Arcas" }] : []),

@@ -31,7 +31,7 @@ export async function saveDevice(input: unknown): Promise<Result> {
   }
   try {
     // O primeiro aviso chega na hora, para a pessoa ver que funcionou.
-    await sendPushToUser(me.userId, { title: "Lembretes ativados", body: "Você vai ser avisado antes e depois de cada encontro da sua arca.", url: "/360/arcas" });
+    await sendPushToUser(me.userId, { title: "Lembretes ativados", body: "Você vai ser avisado quando for hora de falar com alguém.", url: "/360/painel" });
   } catch (e) {
     console.error("lembretes: teste não enviado", (e as Error).message);
   }

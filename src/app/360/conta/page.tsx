@@ -28,9 +28,9 @@ export default async function AccountPage() {
           <h2 className="font-medium">Senha</h2>
           <Link href="/360/redefinir-senha" className={buttonStyles.secondary}>Trocar senha</Link>
         </section>
-        {church.grants.some((g) => g.ark_id) && (
+        {(church.isLeader || church.isAdmin) && (
           <section className="space-y-3 border-t border-line pt-5">
-            <h2 className="font-medium">Lembretes da arca no celular</h2>
+            <h2 className="font-medium">Lembretes no celular</h2>
             <Reminders />
           </section>
         )}

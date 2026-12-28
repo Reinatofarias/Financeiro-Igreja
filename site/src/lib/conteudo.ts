@@ -119,7 +119,7 @@ export const PASTORES = [
 export const SETORES = [
   { id: "semeai", nome: "Semeai", texto: "Desenvolve e coordena as atividades evangelísticas da Proclamai, promovendo ações como Noite dos Corações, Igreja Sem Paredes e outras iniciativas missionárias." },
   { id: "consolidacao", nome: "Consolidação", texto: "Responsável pelo acolhimento de visitantes e novos membros, apresentando a visão da igreja e fortalecendo a integração da comunidade." },
-  { id: "libertai", nome: "Cura e Libertai", texto: "Atua no processo de cura e libertação por meio de aconselhamento individual e em grupo." },
+  { id: "libertai", nome: "Libertai", texto: "Atua no processo de cura e libertação por meio de aconselhamento individual e em grupo." },
   { id: "midia", nome: "Promídia", texto: "Responsável pela comunicação externa da Proclamai, atuando antes, durante e após os cultos." },
   { id: "teens", nome: "Teens", texto: "Desenvolve atividades voltadas para os jovens, promovendo crescimento espiritual e engajamento." },
   { id: "proclamarte", nome: "Proclamarte", texto: "Utiliza dança e teatro como ferramentas para ministrar o evangelho por meio da expressão artística." },

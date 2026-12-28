@@ -81,8 +81,8 @@ export function Reminders({ quiet = false }: { quiet?: boolean }) {
 
   if (state === "checking" || (quiet && (state === "on" || state === "unsupported"))) return null;
   const text: Record<Exclude<State, "checking">, string> = {
-    off: "O Proclamai360 avisa neste aparelho no dia da arca, para você chamar os visitantes, e no dia seguinte, para mandar mensagem a quem veio.",
-    on: "Ativados neste aparelho. Os avisos chegam de manhã, no dia da arca e no dia seguinte.",
+    off: "O Proclamai360 avisa neste aparelho quando for hora de falar com um visitante. Quem lidera arca também é avisado no dia do encontro e no dia seguinte.",
+    on: "Ativados neste aparelho. Os avisos chegam de manhã, quando há algo para fazer.",
     blocked: "Os avisos estão bloqueados neste aparelho. Libere as notificações deste site nas configurações do navegador e volte aqui.",
     install: "No iPhone, primeiro instale o aplicativo: no Safari, toque em Compartilhar e em Adicionar à Tela de Início. Depois abra por lá e ative os lembretes.",
     unsupported: "Este navegador não recebe lembretes. Tente pelo Chrome ou pelo Safari do celular.",
@@ -95,7 +95,7 @@ export function Reminders({ quiet = false }: { quiet?: boolean }) {
       {message && <p role="alert" className="text-sm text-expense">{message}</p>}
     </div>
   );
-  return quiet ? <Card title="Lembretes da arca no celular">{body}</Card> : body;
+  return quiet ? <Card title="Lembretes no celular">{body}</Card> : body;
 }
 
 /** O registro só aceita avisos depois de ativo; `serviceWorker.ready` não serve porque depende da página atual. */
