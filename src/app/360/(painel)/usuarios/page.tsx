@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { listArks, listSectors } from "../data";
-import { NewAccessForm, ResetAccessForm, RevokeAccessForm } from "../forms";
+import { MakeLeaderForm, NewAccessForm, ResetAccessForm, RevokeAccessForm } from "../forms";
 import { Badge, Card, PageHeader } from "@/components/ui";
 import { LEVEL_LABEL, requireChurch, type GrantLevel } from "@/lib/auth/church";
 import { ROLE_LABEL, type Role } from "@/lib/auth/context";
@@ -10,17 +10,18 @@ import { createClient } from "@/lib/supabase/server";
 
 export const metadata = { title: "Usuários" };
 
-type GrantRow = { id: string; user_id: string; level: GrantLevel; sector_id: string | null; ark_id: string | null; person: { full_name: string; email: string | null } | null };
+type GrantRow = { id: string; user_id: string; level: GrantLevel; sector_id: string | null; ark_id: string | null; is_helper: boolean; person: { full_name: string; email: string | null } | null };
 
-export default async function UsuariosPage() {
+export default async function UsuariosPage({ searchParams }: { searchParams: Promise<{ setor?: string; arca?: string; auxiliar?: string }> }) {
   const me = await requireChurch();
   if (!me.ready) return null;
   if (!me.isAdmin) notFound();
+  const { setor, arca, auxiliar } = await searchParams;
   const supabase = await createClient();
   const [sectors, arks, grants, members, profiles, invites] = await Promise.all([
     listSectors(me.org.id),
     listArks(me.org.id),
-    supabase.from("access_grants").select("id, user_id, level, sector_id, ark_id, person:people(full_name, email)").eq("organization_id", me.org.id).is("revoked_at", null).order("created_at"),
+    supabase.from("access_grants").select("id, user_id, level, sector_id, ark_id, is_helper, person:people(full_name, email)").eq("organization_id", me.org.id).is("revoked_at", null).order("created_at"),
     supabase.from("memberships").select("id, user_id, role").eq("organization_id", me.org.id).eq("is_active", true).order("created_at"),
     supabase.from("profiles").select("id, full_name, email"),
     supabase.from("invitations").select("id, email, role").eq("organization_id", me.org.id).is("accepted_at", null).is("revoked_at", null).order("created_at"),
@@ -31,8 +32,8 @@ export default async function UsuariosPage() {
   return (
     <>
       <PageHeader title="Usuários" description="Quem entra no sistema e o que cada um pode ver. A mesma pessoa pode ter mais de um acesso: crie de novo com o mesmo e-mail. Se alguém perder o celular ou a senha, use Recriar entrada." />
-      <Card title="Novo usuário"><NewAccessForm sectors={sectors} arks={arks} entryUrl={env.churchUrl()} /></Card>
-      <Card title="Líderes">
+      <Card title="Novo usuário"><NewAccessForm sectors={sectors} arks={arks} entryUrl={env.churchUrl()} sector={sectors.find((s) => s.slug === setor)?.id} ark={arks.find((a) => a.slug === arca)?.id} helper={auxiliar === "1"} /></Card>
+      <Card title="Líderes e auxiliares">
         {leaders.length ? (
           <ul className="divide-y divide-line">
             {leaders.map((g) => (
@@ -41,8 +42,9 @@ export default async function UsuariosPage() {
                   <p className="truncate font-medium">{g.person?.full_name}</p>
                   <p className="truncate text-xs text-muted">{g.person?.email}</p>
                 </div>
-                <Badge tone="info">{[LEVEL_LABEL[g.level], place(g)].filter(Boolean).join(": ")}</Badge>
+                <Badge tone="info">{[g.is_helper ? "Auxiliar" : LEVEL_LABEL[g.level], place(g)].filter(Boolean).join(": ")}</Badge>
                 {g.user_id !== me.userId && <ResetAccessForm user={g.user_id} name={g.person?.full_name ?? "esta pessoa"} entryUrl={env.churchUrl()} />}
+                {g.is_helper && <MakeLeaderForm id={g.id} name={g.person?.full_name ?? "Esta pessoa"} />}
                 <RevokeAccessForm id={g.id} name={g.person?.full_name ?? "esta pessoa"} />
               </li>
             ))}

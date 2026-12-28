@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useActionState, useEffect, useRef, useState, useTransition } from "react";
-import { addToGroup, createAccess, deletePerson, findPeople, removeFromGroup, resetAccess, revokeAccess, savePerson, updateArk, type FoundPerson, type NewAccessState } from "./actions";
+import { addToGroup, createAccess, deletePerson, findPeople, removeFromGroup, resetAccess, makeLeader, revokeAccess, savePerson, updateArk, type FoundPerson, type NewAccessState } from "./actions";
 import type { Ark, Person } from "./data";
 import { FormMessage, SubmitButton } from "@/components/form";
 import { buttonStyles, Field, Input, Select } from "@/components/ui";
@@ -180,9 +180,9 @@ const LEVELS = [
   { value: "lideranca", label: "Liderança (resumo financeiro)", help: "Vê só os totais do financeiro." },
 ];
 
-export function NewAccessForm({ sectors, arks, entryUrl }: { sectors: Option[]; arks: Option[]; entryUrl: string }) {
+export function NewAccessForm({ sectors, arks, entryUrl, sector, ark, helper }: { sectors: Option[]; arks: Option[]; entryUrl: string; sector?: string; ark?: string; helper?: boolean }) {
   const [state, action] = useActionState(createAccess, null);
-  const [level, setLevel] = useState("lider_setor");
+  const [level, setLevel] = useState(ark ? "lider_arca" : "lider_setor");
   const login = state?.login;
   return (
     <div className="space-y-4">
@@ -196,8 +196,16 @@ export function NewAccessForm({ sectors, arks, entryUrl }: { sectors: Option[]; 
               {LEVELS.map((l) => <option key={l.value} value={l.value}>{l.label}</option>)}
             </Select>
           </Field>
-          {level === "lider_setor" && <GroupSelect name="sector" label="Qual setor" options={sectors} />}
-          {level === "lider_arca" && <GroupSelect name="ark" label="Qual arca" options={arks} />}
+          {level === "lider_setor" && <GroupSelect name="sector" label="Qual setor" options={sectors} chosen={sector} />}
+          {level === "lider_arca" && <GroupSelect name="ark" label="Qual arca" options={arks} chosen={ark} />}
+          {(level === "lider_setor" || level === "lider_arca") && (
+            <Field label="Função" htmlFor="u-helper" hint="Um líder por área. Auxiliares são opcionais e veem o mesmo que o líder.">
+              <Select id="u-helper" name="helper" defaultValue={helper ? "sim" : "nao"}>
+                <option value="nao">Líder</option>
+                <option value="sim">Auxiliar</option>
+              </Select>
+            </Field>
+          )}
         </div>
         {!login && <FormMessage state={state} />}
         <SubmitButton>Criar usuário</SubmitButton>
@@ -207,14 +215,25 @@ export function NewAccessForm({ sectors, arks, entryUrl }: { sectors: Option[]; 
   );
 }
 
-function GroupSelect({ name, label, options }: { name: string; label: string; options: Option[] }) {
+function GroupSelect({ name, label, options, chosen = "" }: { name: string; label: string; options: Option[]; chosen?: string }) {
   return (
     <Field label={label} htmlFor={`u-${name}`}>
-      <Select id={`u-${name}`} name={name} required defaultValue="">
+      <Select id={`u-${name}`} name={name} required defaultValue={chosen}>
         <option value="" disabled>Escolha</option>
         {options.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
       </Select>
     </Field>
+  );
+}
+
+export function MakeLeaderForm({ id, name }: { id: string; name: string }) {
+  const [state, action] = useActionState(makeLeader, null);
+  return (
+    <form action={action}>
+      <input type="hidden" name="id" value={id} />
+      <SubmitButton variant="ghost" confirm={`${name} passa a ser líder, e quem lidera hoje vira auxiliar. Confirmar?`}>Tornar líder</SubmitButton>
+      {!state?.ok && <FormMessage state={state} />}
+    </form>
   );
 }
 

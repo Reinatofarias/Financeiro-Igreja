@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { listLeaders, meetingLabel, myArks, WEEKDAYS } from "../../data";
+import { leadership, listLeaders, meetingLabel, myArks, WEEKDAYS } from "../../data";
 import { AddPerson, ArkForm } from "../../forms";
 import { PeopleList } from "../../people-list";
 import { listArkPeople, listMeetings, listPrayers, type MeetingSummary } from "../data";
@@ -46,13 +46,16 @@ export default async function ArcaPage({ params }: { params: Promise<{ slug: str
     if (missed >= 2) return [{ ...p, why: `Faltou aos últimos ${missed} encontros`, text: missedMessage(p.full_name, ark.name) }];
     return [];
   });
-  const names = leaders.filter((l) => l.ark_id === ark.id).map((l) => l.full_name).join(", ");
+  const lead = leadership(leaders, ark.id);
   return (
     <>
       <PageHeader
         title={ark.name}
-        description={`${meetingLabel(ark)}. ${names ? `Liderança: ${names}` : "Ainda sem líder."}`}
-        actions={<ButtonLink href={`/360/arcas/${ark.slug}/encontros/novo`}>Registrar encontro</ButtonLink>}
+        description={`${meetingLabel(ark)}. ${lead.text}`}
+        actions={<>
+          {me.isAdmin && <ButtonLink href={`/360/usuarios?arca=${ark.slug}${lead.leader ? "&auxiliar=1" : ""}`} variant="secondary">{lead.leader ? "Adicionar auxiliar" : "Definir líder"}</ButtonLink>}
+          <ButtonLink href={`/360/arcas/${ark.slug}/encontros/novo`}>Registrar encontro</ButtonLink>
+        </>}
       />
       <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="space-y-5">
