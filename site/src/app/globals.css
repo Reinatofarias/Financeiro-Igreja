@@ -198,7 +198,7 @@ address { font-style: normal; }
 .abertura h1 { font-size: clamp(2.8rem, 7vw, 6.25rem); font-weight: 900; line-height: .95; letter-spacing: -.045em; overflow-wrap: anywhere; }
 .abertura-texto { position: relative; z-index: 1; }
 .abertura-texto > p { font-size: clamp(1.1rem, 1.6vw, 1.3rem); max-width: 44ch; margin-top: 1.25rem; }
-.abertura-texto > .botao { margin-top: 1.75rem; }
+.abertura-texto > :is(.botao, .acoes) { margin-top: 1.75rem; }
 .abertura-texto > .hoje { margin-top: 2.5rem; max-width: 40rem; }
 .abertura-simbolo { position: relative; aspect-ratio: 1; width: min(118%, 32rem); margin-right: -12%; justify-self: end; }
 .abertura-simbolo .anel { animation: girar 160s linear infinite; }
@@ -384,18 +384,42 @@ fieldset label:has(:focus-visible) { outline: 3px solid var(--brasa); outline-of
 /* Atalhos no celular */
 .barra-celular { display: none; }
 
+/* Ministrações */
+.mensagens-inicio { padding-block: var(--vao); }
+.videos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.5rem 1.5rem; }
+.secao h2 + .videos { margin-top: 2.5rem; }
+.videos a { display: block; text-decoration: none; }
+.video-capa { position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 1rem; background: var(--vinho-fundo); margin-bottom: 1rem; }
+.video-capa img { object-fit: cover; transition: scale .5s cubic-bezier(.2, .7, .2, 1); }
+.videos a:hover .video-capa img { scale: 1.04; }
+.video-tocar { position: absolute; left: 1rem; bottom: 1rem; display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 50%; background: #fff; color: var(--vinho); }
+.videos strong { display: block; font: 800 1.1rem/1.25 var(--titulo); letter-spacing: -.01em; text-wrap: balance; }
+.video-dados { display: block; margin-top: .4rem; font-size: .95rem; line-height: 1.5; }
+.video-janela { width: min(100vw - 2rem, 70rem); max-width: none; margin: auto; padding: 0; border: 0; background: transparent; color: #fff; }
+.video-janela::backdrop { background: rgb(20 2 4 / .88); }
+.video-janela button { display: flex; align-items: center; gap: .5rem; min-height: 2.75rem; margin: 0 0 .5rem auto; font-weight: 700; }
+.video-janela iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 1rem; background: #000; }
+.podcast { background: var(--rosa); padding-block: var(--vao); }
+.podcast .largura { display: grid; grid-template-columns: 1fr 1.4fr; gap: 2.5rem clamp(2rem, 6vw, 6rem); align-items: center; }
+.podcast p { margin-block: 1rem 1.75rem; max-width: 34ch; }
+.podcast iframe { width: 100%; height: 352px; border: 0; border-radius: .75rem; }
+.series { padding-bottom: var(--vao); }
+.series ul { display: flex; flex-wrap: wrap; gap: .75rem; margin-block: 2rem 1.5rem; }
+.series li a { display: flex; align-items: center; min-height: 2.9rem; padding: .5rem 1.25rem; border-radius: 99px; background: var(--rosa); color: var(--vinho); font-weight: 700; text-decoration: none; transition: background .2s, color .2s; }
+.series li a:hover { background: var(--vinho); color: #fff; }
+
 @media (max-width: 760px) {
   .barra-celular { position: fixed; z-index: 54; inset: auto 0 0; display: grid; grid-template-columns: repeat(4, 1fr); padding-bottom: env(safe-area-inset-bottom); background: #fff; color: var(--vinho); box-shadow: 0 -6px 24px rgb(44 4 7 / .18); }
   .barra-celular > * { display: grid; justify-items: center; gap: .2rem; padding: .6rem .2rem .55rem; font: 700 .76rem/1.2 var(--texto); text-decoration: none; }
 }
 
-@media (min-width: 1101px) {
+@media (min-width: 1181px) {
   .tem-sub > ul { position: absolute; left: 0; top: calc(100% + .5rem); min-width: 14rem; padding: .5rem; border-radius: 1rem; background: #fff; color: var(--tinta); box-shadow: 0 18px 50px rgb(44 4 7 / .3); opacity: 0; visibility: hidden; translate: 0 -.4rem; transition: .2s; }
   .tem-sub > ul::before { content: ""; position: absolute; inset: -.6rem 0 auto; height: .6rem; }
   .tem-sub:hover > ul, .tem-sub[data-aberto="true"] > ul { opacity: 1; visibility: visible; translate: 0; }
   .cabecalho .tem-sub ul a:hover, .cabecalho .tem-sub ul a[aria-current] { background: var(--rosa); }
 }
-@media (max-width: 1100px) {
+@media (max-width: 1180px) {
   .abre-menu { display: grid; }
   .cabecalho nav { position: fixed; inset: 0; z-index: -1; background: var(--vinho-fundo); padding: 6rem 1.25rem 2rem; overflow-y: auto; visibility: hidden; opacity: 0; transition: opacity .25s, visibility .25s; }
   .cabecalho[data-aberto="true"] nav { visibility: visible; opacity: 1; }
@@ -474,6 +498,19 @@ fieldset label:has(:focus-visible) { outline: 3px solid var(--brasa); outline-of
   .cultos ul { gap: 1rem; }
   .ficha > div { grid-template-columns: 1fr; gap: 0; }
   .hero .botao, .convite .botao, .passo .botao { flex: 1 1 100%; }
+}
+@media (min-width: 901px) {
+  .videos[data-destaque="true"] li:first-child { grid-column: span 2; grid-row: span 2; }
+  .videos[data-destaque="true"] li:first-child strong { font-size: clamp(1.5rem, 2.6vw, 2.2rem); line-height: 1.1; }
+}
+@media (max-width: 900px) {
+  .videos { grid-template-columns: 1fr 1fr; }
+  .podcast .largura { grid-template-columns: 1fr; }
+  .videos[data-destaque="true"] li:first-child { grid-column: 1 / -1; }
+}
+@media (max-width: 540px) {
+  .videos { grid-template-columns: 1fr; gap: 2rem; }
+  .videos li:nth-child(n + 7) { display: none; } /* no celular, os seis mais novos; o resto está no canal */
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

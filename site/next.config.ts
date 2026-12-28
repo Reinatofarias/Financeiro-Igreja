@@ -7,6 +7,7 @@ const financeUrl = (process.env.FINANCE_URL || "https://proclamaifinance.vercel.
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   turbopack: { root: __dirname },
+  images: { remotePatterns: [new URL("https://i.ytimg.com/vi/**")] }, // capas das ministrações
   async rewrites() {
     return [
       { source: "/financeiro", destination: `${financeUrl}/financeiro` },
