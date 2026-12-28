@@ -24,9 +24,24 @@ export const CULTOS = [
   { dia: "Domingo", hora: "17h", nome: "Culto de Celebração", semana: 0, inicio: 17 },
 ];
 
+export const YOUTUBE = "https://www.youtube.com/@ComunidadeProclamai";
+export const PODCAST = { id: "7pZ3r58opHZMSe8rP2R9ii", url: "https://open.spotify.com/show/7pZ3r58opHZMSe8rP2R9ii" };
+/** Listas que a igreja já mantém no canal do YouTube. */
+export const SERIES = [
+  { id: "PL77mcL0xcDagBMBl9pCaS0_KT7USB6Fbk", nome: "Pr. Adriano Silva" },
+  { id: "PL77mcL0xcDahwDS1kBcgxLOHTqLbk6uqj", nome: "Pra. Elis Silva" },
+  { id: "PL77mcL0xcDajk0u50mENAM3LGueoRYdCn", nome: "Pra. Érika Santana" },
+  { id: "PL77mcL0xcDaioZ68fD-PM2hGD1gxIga3M", nome: "Renato Farias" },
+  { id: "PL77mcL0xcDahn4exrXg1LYbORrzqcyzjC", nome: "Dra. Adna Gomes" },
+  { id: "PL77mcL0xcDain6FnAPAWGIJRy3HjvO9hx", nome: "Devocional" },
+  { id: "PL77mcL0xcDah0AH-K4C4gmBGmSjUfN8IN", nome: "Série Bem-aventuranças" },
+  { id: "PL77mcL0xcDajuEZ76ZuSjsddu_s38ZYvZ", nome: "Série Reino dos Céus" },
+];
+
 export const REDES = [
   { nome: "Instagram", icone: "instagram", url: "https://www.instagram.com/comunidade_proclamai/" },
-  { nome: "YouTube", icone: "youtube", url: "https://www.youtube.com/@ComunidadeProclamai" },
+  { nome: "YouTube", icone: "youtube", url: YOUTUBE },
+  { nome: "Spotify", icone: "spotify", url: PODCAST.url },
   { nome: "Facebook", icone: "facebook", url: "https://www.facebook.com/comunidadeproclamai" },
   { nome: "WhatsApp", icone: "whatsapp", url: linkWhatsapp() },
 ] as const;
@@ -44,6 +59,7 @@ export const MENU_PARTICIPE = [
 export const VISITA = { href: "/visita", nome: "Planeje sua visita" };
 export const GESTAO = { href: "/360", nome: "Proclamai360" };
 export const MENU = [
+  { href: "/ministracoes", nome: "Ministrações" },
   { href: "/eventos", nome: "Agenda" },
   { href: "/leitura", nome: "Leitura Bíblica" },
   { href: "/fale_conosco", nome: "Fale Conosco" },

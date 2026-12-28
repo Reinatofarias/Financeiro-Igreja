@@ -4,10 +4,15 @@ import { Anel } from "@/components/anel";
 import { ExploradorDeSetores } from "@/components/explorador";
 import { FotosNoSimbolo } from "@/components/hero";
 import { LeituraDeHoje, TemaDeHoje } from "@/components/leitura";
+import { Videos } from "@/components/videos";
 import { ListaDeCultos } from "@/components/lista-de-cultos";
 import { ARCAS, IGREJA, PASTORES, PROJETOS, QUEM_SOMOS, ROTA_IGREJA, VISITA } from "@/lib/conteudo";
+import { buscarMensagens } from "@/lib/ministracoes";
 
-export default function Inicio() {
+export const revalidate = 3600;
+
+export default async function Inicio() {
+  const mensagens = (await buscarMensagens()).slice(0, 3);
   return (
     <>
       <section className="hero">
@@ -51,6 +56,15 @@ export default function Inicio() {
           </div>
         </div>
       </section>
+
+      {mensagens.length > 0 && (
+        <section className="mensagens-inicio">
+          <div className="largura">
+            <div className="titulo-linha"><h2>Últimas ministrações</h2><Link className="elo" href="/ministracoes">Ver todas</Link></div>
+            <Videos videos={mensagens} />
+          </div>
+        </section>
+      )}
 
       <section className="mural">
         <div className="largura">
