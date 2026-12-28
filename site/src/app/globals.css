@@ -27,7 +27,7 @@ a { color: inherit; }
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
 address { font-style: normal; }
 :focus-visible { outline: 3px solid var(--brasa); outline-offset: 3px; border-radius: 4px; }
-:is(.hero, .abertura, .rodape, .cabecalho, .convite, .historia, .leitura-inicio, .manifesto, .mural, .passo, .recebem, .radio-destaque, .carta-verso, .gestao) :focus-visible { outline-color: #fff; }
+:is(.hero, .abertura, .rodape, .cabecalho, .convite, .historia, .leitura-inicio, .manifesto, .mural, .passo, .recebem, .carta-verso, .gestao) :focus-visible { outline-color: #fff; }
 .largura { width: min(100% - 2.5rem, 80rem); margin-inline: auto; }
 .so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .pular { position: absolute; left: 1rem; top: -4rem; z-index: 200; background: #fff; padding: .6rem 1rem; }
@@ -178,18 +178,8 @@ address { font-style: normal; }
 .hoje > p + p { margin-block: .5rem 1.25rem; }
 
 .projetos-inicio { padding-block: var(--vao); }
-.projetos-grade { display: grid; grid-template-columns: 1.7fr 1fr; gap: 1.25rem; }
+.projetos-grade { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
 .projetos-grade article { background: var(--rosa); border-radius: 1.25rem; padding: 1.75rem 2rem; }
-.radio-destaque { grid-row: span 2; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: clamp(1.5rem, 3vw, 3rem); padding: clamp(1.75rem, 4vw, 3.5rem); border-radius: 1.25rem; background: var(--luz); color: #fff; }
-.radio-destaque > button { position: relative; display: grid; place-items: center; width: clamp(11rem, 18vw, 16rem); aspect-ratio: 1; border-radius: 50%; }
-.radio-destaque .anel { position: absolute; inset: 0; animation: girar 24s linear infinite paused; }
-.radio-destaque[data-tocando="true"] .anel { animation-play-state: running; }
-.radio-destaque > button > span { display: grid; place-items: center; width: 62%; aspect-ratio: 1; border-radius: 50%; background: #fff; color: var(--vinho); transition: scale .3s; }
-.radio-destaque > button:hover > span { scale: 1.06; }
-.projetos-inicio .radio-destaque h3 { font-size: clamp(2rem, 3.4vw, 3rem); font-weight: 900; }
-.radio-destaque p + p { margin-block: 1.25rem .75rem; }
-.radio-agora { display: grid; padding-left: 1.1rem; border-left: 3px solid #fff; }
-.radio-destaque .elo { color: #fff; }
 .projeto-logo { height: 5rem; display: flex; align-items: center; margin-bottom: 1.5rem; }
 .projeto-logo img { width: auto; max-height: 100%; max-width: 12rem; }
 .projetos-inicio h3 { font-size: 1.5rem; margin-bottom: .5rem; }
@@ -293,6 +283,7 @@ input[type="checkbox"] { width: 1.5rem !important; height: 1.5rem; accent-color:
 .cartas { display: grid; gap: 1.25rem; }
 .cartas.quatro { grid-template-columns: repeat(4, 1fr); }
 .cartas.tres { grid-template-columns: repeat(3, 1fr); }
+.cartas.duas { grid-template-columns: repeat(2, 1fr); }
 .carta { perspective: 1200px; height: 21rem; }
 .carta-dentro { position: relative; height: 100%; transform-style: preserve-3d; transition: transform .7s cubic-bezier(.3, .8, .3, 1); }
 .carta[data-virado="true"] .carta-dentro { transform: rotateY(180deg); }
@@ -393,24 +384,9 @@ fieldset label:has(:focus-visible) { outline: 3px solid var(--brasa); outline-of
 /* Atalhos no celular */
 .barra-celular { display: none; }
 
-/* Rádio */
-.radio { position: fixed; z-index: 55; right: 1.25rem; bottom: 1.25rem; width: min(24rem, calc(100vw - 1.5rem)); background: #fff; color: var(--tinta); border-radius: 1.1rem; overflow: hidden; box-shadow: 0 18px 50px rgb(44 4 7 / .35); }
-.radio-topo { display: flex; align-items: center; background: var(--brasa); color: #fff; padding-left: 1rem; cursor: grab; touch-action: none; user-select: none; }
-.radio-topo:active { cursor: grabbing; }
-.radio-topo span { flex: 1; font: 700 .9rem/1 var(--titulo); }
-.radio-topo button { padding: .75rem; display: grid; }
-.radio-corpo { display: flex; align-items: center; gap: .9rem; padding: .9rem; }
-.radio-corpo img { width: 56px; height: 56px; object-fit: cover; border-radius: .7rem; }
-.radio-info { flex: 1; min-width: 0; line-height: 1.35; font-size: .9rem; }
-.radio-info strong { display: block; font-size: 1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.radio-play { flex: none; display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 50%; background: var(--vinho); color: #fff; }
-.radio:is([data-min="true"], [data-min="auto"]) { width: auto; border-radius: 99px; }
-.radio:is([data-min="true"], [data-min="auto"]) .radio-corpo { display: none; }
 @media (max-width: 760px) {
   .barra-celular { position: fixed; z-index: 54; inset: auto 0 0; display: grid; grid-template-columns: repeat(4, 1fr); padding-bottom: env(safe-area-inset-bottom); background: #fff; color: var(--vinho); box-shadow: 0 -6px 24px rgb(44 4 7 / .18); }
   .barra-celular > * { display: grid; justify-items: center; gap: .2rem; padding: .6rem .2rem .55rem; font: 700 .76rem/1.2 var(--texto); text-decoration: none; }
-  .radio { right: .75rem; bottom: calc(4.75rem + env(safe-area-inset-bottom)); }
-  .radio[data-min="auto"] { display: none; }
 }
 
 @media (min-width: 1101px) {
@@ -469,7 +445,6 @@ fieldset label:has(:focus-visible) { outline: 3px solid var(--brasa); outline-of
   .explorador ul { grid-template-columns: repeat(3, 1fr); }
   .explorador li button { min-height: 6.5rem; padding: .7rem .25rem; font-size: .92rem; gap: .5rem; }
   .explorador li .setor-logo { width: 2.75rem; }
-  .radio-destaque { grid-template-columns: 1fr; }
   .chave { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
   .chave > span { grid-column: 1 / -1; font-size: .9rem; }
   .chave code { font-size: 1rem; }
@@ -487,7 +462,7 @@ fieldset label:has(:focus-visible) { outline: 3px solid var(--brasa); outline-of
   .mes li { grid-template-columns: 4.5rem 1fr; gap: 1rem; }
 }
 @media (max-width: 540px) {
-  .cartas.tres { grid-template-columns: 1fr; }
+  .cartas.tres, .cartas.duas { grid-template-columns: 1fr; }
   .cartas.quatro { gap: .75rem; }
   .carta { height: 17.5rem; }
   .cartas.quatro :is(.carta-frente, .carta-verso) { padding: 1.1rem .95rem; }

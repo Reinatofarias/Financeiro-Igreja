@@ -3,7 +3,6 @@ import { Red_Hat_Display, Red_Hat_Text } from "next/font/google";
 import { BarraCelular } from "@/components/barra-celular";
 import { Cabecalho } from "@/components/cabecalho";
 import { ProximoPasso } from "@/components/proximo-passo";
-import { RadioProvider } from "@/components/radio";
 import { Rodape } from "@/components/rodape";
 import { CULTOS, IGREJA, REDES } from "@/lib/conteudo";
 import { SITE_URL } from "@/lib/site";
@@ -39,13 +38,11 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     <html lang="pt-BR" className={`${titulo.variable} ${texto.variable}`}>
       <body>
         <a className="pular" href="#conteudo">Pular para o conteúdo</a>
-        <RadioProvider>
-          <Cabecalho />
-          <main id="conteudo">{children}</main>
-          <ProximoPasso />
-          <Rodape />
-          <BarraCelular />
-        </RadioProvider>
+        <Cabecalho />
+        <main id="conteudo">{children}</main>
+        <ProximoPasso />
+        <Rodape />
+        <BarraCelular />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(dados).replace(/</g, "\\u003c") }} />
       </body>
     </html>

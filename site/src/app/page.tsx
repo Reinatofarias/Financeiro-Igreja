@@ -5,10 +5,7 @@ import { ExploradorDeSetores } from "@/components/explorador";
 import { FotosNoSimbolo } from "@/components/hero";
 import { LeituraDeHoje, TemaDeHoje } from "@/components/leitura";
 import { ListaDeCultos } from "@/components/lista-de-cultos";
-import { RadioDestaque } from "@/components/radio";
 import { ARCAS, IGREJA, PASTORES, PROJETOS, QUEM_SOMOS, ROTA_IGREJA, VISITA } from "@/lib/conteudo";
-
-const [RADIO_PROJETO, ...OUTROS_PROJETOS] = PROJETOS;
 
 export default function Inicio() {
   return (
@@ -95,8 +92,7 @@ export default function Inicio() {
         <div className="largura">
           <div className="titulo-linha"><h2>Nossos projetos</h2><Link className="elo" href="/projetos">Ver os projetos</Link></div>
           <div className="projetos-grade">
-            <RadioDestaque texto={RADIO_PROJETO.texto} />
-            {OUTROS_PROJETOS.map((p) => (
+            {PROJETOS.map((p) => (
               <article key={p.id}>
                 <div className="projeto-logo"><Image src={`/projetos/${p.id}.webp`} alt="" width={640} height={400} sizes="200px" /></div>
                 <h3>{p.nome}</h3>

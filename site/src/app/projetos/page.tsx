@@ -4,14 +4,14 @@ import { Abertura } from "@/components/abertura";
 import { ViraCarta } from "@/components/vira-carta";
 import { PROJETOS } from "@/lib/conteudo";
 
-export const metadata: Metadata = { title: "Nossos Projetos", description: "Rádio Proclamai, CTEP e Instituto Compaixão: os projetos da Comunidade Proclamai." };
+export const metadata: Metadata = { title: "Nossos Projetos", description: "CTEP e Instituto Compaixão: os projetos da Comunidade Proclamai." };
 
 export default function Projetos() {
   return (
     <>
-      <Abertura titulo="Nossos Projetos" foto="/fotos/servir.webp" foco="50% 50%"><p>A rádio, o centro de treinamento e o braço social da nossa comunidade.</p></Abertura>
+      <Abertura titulo="Nossos Projetos" foto="/fotos/servir.webp" foco="50% 50%"><p>O centro de treinamento e o braço social da nossa comunidade.</p></Abertura>
       <section className="secao">
-        <div className="largura cartas tres">
+        <div className="largura cartas duas">
           {PROJETOS.map((p) => (
             <ViraCarta key={p.id} nome={p.nome} frente={<Image className="logo-projeto" src={`/projetos/${p.id}.webp`} alt="" width={640} height={400} sizes="240px" />}>
               <p>{p.texto}</p>
