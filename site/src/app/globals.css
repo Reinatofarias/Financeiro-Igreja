@@ -316,6 +316,15 @@ input[type="checkbox"] { width: 1.5rem !important; height: 1.5rem; accent-color:
 .proximo strong { display: block; font: 800 clamp(1.6rem, 3.5vw, 2.6rem)/1.15 var(--titulo); margin-block: .5rem; }
 .vazio { margin-top: 3rem; padding: 1.5rem; border-radius: 1rem; background: var(--rosa); }
 
+/* Ensinai */
+.cursos { display: grid; gap: 1.25rem; margin-top: 2.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); }
+.cursos li { display: flex; flex-direction: column; align-items: flex-start; padding: 1.75rem 2rem; border-radius: 1.25rem; background: var(--rosa); }
+.cursos h3 { font-size: 1.5rem; }
+.cursos .botao { margin-top: auto; }
+.cursos .descricao { margin-bottom: 1.5rem; }
+.curso-dados { margin-bottom: 1rem; color: var(--cinza); }
+.curso-aluno { margin-top: 2.5rem; max-width: 65ch; }
+
 /* Leitura */
 .plano { display: grid; gap: 1.75rem; }
 .plano-progresso { display: grid; gap: .5rem; }

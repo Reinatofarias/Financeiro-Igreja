@@ -54,6 +54,7 @@ export const MENU_IGREJA = [
 export const MENU_PARTICIPE = [
   { href: "/setores", nome: "Setores" },
   { href: "/arcas", nome: "Arcas" },
+  { href: "/ensinai", nome: "Ensinai" },
   { href: "/projetos", nome: "Projetos" },
 ];
 export const VISITA = { href: "/visita", nome: "Planeje sua visita" };
