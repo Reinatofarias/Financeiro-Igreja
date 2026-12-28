@@ -2,6 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { listArks, listSectors, PERSON_COLUMNS, type Person } from "../../data";
+import { listPersonReferrals } from "../../setores/data";
+import { ReferPerson } from "../../setores/referrals";
 import { DeletePersonForm, PersonForm } from "../../forms";
 import { buttonStyles, Card, PageHeader } from "@/components/ui";
 import { requireChurch } from "@/lib/auth/church";
@@ -17,12 +19,13 @@ export default async function PessoaPage({ params }: { params: Promise<{ id: str
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
   const supabase = await createClient();
-  const [{ data }, inSectors, inArks, sectors, arks] = await Promise.all([
+  const [{ data }, inSectors, inArks, sectors, arks, referrals] = await Promise.all([
     supabase.from("people").select(PERSON_COLUMNS).eq("id", id).maybeSingle(),
     supabase.from("sector_people").select("sector_id").eq("person_id", id),
     supabase.from("ark_people").select("ark_id").eq("person_id", id),
     listSectors(me.org.id),
     listArks(me.org.id),
+    listPersonReferrals(id),
   ]);
   if (!data) notFound();
   const person = data as Person;
@@ -44,6 +47,7 @@ export default async function PessoaPage({ params }: { params: Promise<{ id: str
         </p>
       )}
       <Card><PersonForm person={person} isAdmin={me.isAdmin} /></Card>
+      {referrals && person.is_active && <ReferPerson person={person.id} sectors={sectors.map(({ id, slug, name }) => ({ id, slug, name }))} referrals={referrals} me={me.userId} timezone={me.org.timezone} />}
       {me.isAdmin && !person.user_id && <DeletePersonForm id={person.id} />}
     </>
   );

@@ -21,7 +21,7 @@ export function ImportForm({ accounts, defaultAccount }: { accounts: Opt[]; defa
             {accounts.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
           </Select>
         </Field>
-        <Field label="Arquivo" htmlFor="imp-file" hint="CSV do Mercado Pago (extrato da conta ou liberações) ou OFX do banco.">
+        <Field label="Arquivo" htmlFor="imp-file" hint="Extrato em CSV ou OFX, do Mercado Pago ou de qualquer banco.">
           <Input id="imp-file" name="file" type="file" accept=".csv,.ofx,.txt,text/csv,application/x-ofx" required className="py-1.5" />
         </Field>
       </div>
@@ -38,6 +38,8 @@ export type PendingLine = {
   gross_cents: number | null;
   fee_cents: number;
   net_cents: number;
+  /** Categoria sugerida pelo que já foi lançado antes. */
+  category_id: string | null;
 };
 export type Candidate = { line_id: string; entry_id: string; number: number; cash_date: string; description: string };
 
@@ -54,6 +56,7 @@ export function PendingWorkbench({
   canOperate: boolean;
 }) {
   const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [category, setCategory] = useState("");
   const [postState, postAction] = useActionState(postLines, null);
   const [ignoreState, ignoreAction] = useActionState(ignoreLines, null);
   const byLine = useMemo(() => {
@@ -69,8 +72,16 @@ export function PendingWorkbench({
   const mixed = hasIn && hasOut;
   const cats = hasOut && !hasIn ? expense : income;
 
+  const labels = new Map([...income, ...expense].map((c) => [c.id, c.label]));
+  // O que já tem lançamento para casar não entra: lançar de novo contaria duas vezes.
+  const groups = new Map<string, PendingLine[]>();
+  for (const l of lines) if (l.category_id && !byLine.has(l.id)) groups.set(l.category_id, [...(groups.get(l.category_id) ?? []), l]);
+  const suggested = [...groups].sort((a, b) => b[1].length - a[1].length);
+  const shown = cats.some((c) => c.id === category) ? category : "";
+
   const toggle = (id: string) => setSelected((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
-  const pick = (pred: (l: PendingLine) => boolean) => setSelected(new Set(lines.filter(pred).map((l) => l.id)));
+  const pick = (pred: (l: PendingLine) => boolean) => { setCategory(""); setSelected(new Set(lines.filter(pred).map((l) => l.id))); };
+  const pickGroup = (id: string, group: PendingLine[]) => { setCategory(id); setSelected(new Set(group.map((l) => l.id))); };
   const hidden = chosen.map((l) => <input key={l.id} type="hidden" name="line_id" value={l.id} />);
 
   return (
@@ -80,7 +91,15 @@ export function PendingWorkbench({
           <span className="text-muted">Selecionar:</span>
           <button type="button" className={buttonStyles.secondary} onClick={() => pick((l) => l.net_cents > 0 && !byLine.has(l.id))}>Entradas sem sugestão</button>
           <button type="button" className={buttonStyles.secondary} onClick={() => pick((l) => l.net_cents < 0 && !byLine.has(l.id))}>Saídas sem sugestão</button>
-          <button type="button" className={buttonStyles.ghost} onClick={() => setSelected(new Set())}>Limpar seleção</button>
+          <button type="button" className={buttonStyles.ghost} onClick={() => pick(() => false)}>Limpar seleção</button>
+        </div>
+      )}
+      {canOperate && suggested.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2 text-sm">
+          <span className="text-muted">Pela categoria sugerida:</span>
+          {suggested.map(([id, group]) => (
+            <button key={id} type="button" className={buttonStyles.secondary} onClick={() => pickGroup(id, group)}>{labels.get(id)} ({group.length})</button>
+          ))}
         </div>
       )}
 
@@ -111,7 +130,7 @@ export function PendingWorkbench({
                   <td className="num text-right text-muted">{l.fee_cents ? formatBRL(l.fee_cents) : ""}</td>
                   <td className={cx("num text-right font-medium", l.net_cents > 0 ? "text-income" : "text-expense")}>{formatBRL(l.net_cents)}</td>
                   <td>
-                    {sugg.length === 0 ? <span className="text-muted">—</span> : (
+                    {sugg.length === 0 ? <span className="text-muted">{(l.category_id && labels.get(l.category_id)) ?? "—"}</span> : (
                       <div className="flex flex-col gap-1">
                         {sugg.map((c) => <MatchButton key={c.entry_id} lineId={l.id} candidate={c} disabled={!canOperate} />)}
                       </div>
@@ -139,14 +158,14 @@ export function PendingWorkbench({
               <>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <Field label="Categoria" htmlFor="post-cat">
-                    <Select id="post-cat" name="category_id" required defaultValue="" key={hasOut ? "out" : "in"}>
+                    <Select id="post-cat" name="category_id" required value={shown} onChange={(e) => setCategory(e.target.value)}>
                       <option value="">Escolha a categoria</option>
                       {cats.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
                     </Select>
                   </Field>
                   <Field label="Descrição" htmlFor="post-desc">
-                    <Input id="post-desc" name="description" required maxLength={240} key={hasOut ? "out" : "in"}
-                      defaultValue={hasOut ? "" : "Dízimos e ofertas via Pix"} />
+                    <Input id="post-desc" name="description" required maxLength={240} key={`${hasOut ? "out" : "in"}:${shown}`}
+                      defaultValue={shown ? labels.get(shown)?.split(" › ").pop() : hasOut ? "" : "Dízimos e ofertas via Pix"} />
                   </Field>
                   <Field label="Fundo" htmlFor="post-fund">
                     <Select id="post-fund" name="fund_id"><option value="">Recurso livre</option>{funds.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}</Select>

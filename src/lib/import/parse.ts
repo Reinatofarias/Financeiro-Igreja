@@ -3,8 +3,11 @@
 //  - Mercado Pago "Extrato da conta" (account_statement, CSV com ";"), com saldo inicial e final.
 //  - Mercado Pago "Relatório de liberações" (settlement report, CSV com ","), com bruto, tarifa e líquido.
 //  - OFX (padrão dos bancos brasileiros: Cora, PagBank e outros).
+//  - CSV de qualquer banco, reconhecido pelo cabeçalho (bank-csv.ts).
 
-export type StatementSource = "mercado_pago_extrato" | "mercado_pago_liberacoes" | "ofx";
+import { isBankCsv, parseBankCsv } from "./bank-csv.ts";
+
+export type StatementSource = "mercado_pago_extrato" | "mercado_pago_liberacoes" | "ofx" | "csv";
 
 export type ParsedLine = {
   external_id: string;
@@ -85,7 +88,7 @@ export function dateInZone(instant: string, timeZone: string): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
 }
 
-function validDate(y: string, m: string, d: string, raw: string): string {
+export function validDate(y: string, m: string, d: string, raw: string): string {
   const iso = `${y}-${m}-${d}`;
   const dt = new Date(`${iso}T00:00:00Z`);
   if (Number.isNaN(dt.getTime()) || dt.toISOString().slice(0, 10) !== iso) {
@@ -102,7 +105,7 @@ export function decodeStatement(bytes: Uint8Array): string {
 }
 
 /** Numera repetições do mesmo id+valor dentro do arquivo, para gerar ids estáveis e únicos. */
-function occurrenceKey() {
+export function occurrenceKey() {
   const seen = new Map<string, number>();
   return (base: string) => {
     const n = (seen.get(base) ?? 0) + 1;
@@ -118,8 +121,12 @@ export function detectSource(text: string): StatementSource {
   if (/<OFX>|OFXHEADER/i.test(head)) return "ofx";
   if (/^INITIAL_BALANCE;/m.test(head) && /RELEASE_DATE;TRANSACTION_TYPE;REFERENCE_ID/.test(head)) return "mercado_pago_extrato";
   if (/SOURCE_ID/.test(head) && /SETTLEMENT_NET_AMOUNT/.test(head)) return "mercado_pago_liberacoes";
+  if (/^(PK\u0003|\u00d0\u00cf|%PDF)/.test(text)) {
+    throw new StatementParseError("Este arquivo é uma planilha do Excel ou um PDF. No banco, exporte o extrato em CSV ou em OFX.");
+  }
+  if (isBankCsv(text)) return "csv";
   throw new StatementParseError(
-    "Formato não reconhecido. Use o extrato da conta do Mercado Pago (CSV), o relatório de liberações do Mercado Pago (CSV) ou um arquivo OFX do banco.",
+    "Formato não reconhecido. Use o extrato em CSV ou OFX do banco. O CSV precisa ter um cabeçalho com data e valor.",
   );
 }
 
@@ -127,6 +134,7 @@ export function parseStatement(text: string, timeZone: string): ParsedStatement 
   const source = detectSource(text);
   if (source === "mercado_pago_extrato") return parseMercadoPagoExtrato(text);
   if (source === "mercado_pago_liberacoes") return parseMercadoPagoLiberacoes(text, timeZone);
+  if (source === "csv") return parseBankCsv(text);
   return parseOfx(text, timeZone);
 }
 
