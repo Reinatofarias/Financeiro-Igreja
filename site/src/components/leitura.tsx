@@ -1,12 +1,11 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { buscarLeituras, diaDoPlano, LEITURAS, MESES, type Leitura } from "@/lib/leitura";
-import { PLANO_ANO } from "@/lib/plano";
+import { anoDoPlano, buscarLeituras, diaDoPlano, LEITURAS, MESES, type Leitura } from "@/lib/leitura";
 import { Icone } from "./icones";
 
-// Mesmo nome usado no site anterior para guardar as leituras marcadas no aparelho.
-const CHAVE = "leituras_proclamai_2026";
+// Cada ano começa com as marcações zeradas. O nome é o mesmo do site anterior, para não perder as de 2026.
+const chave = () => `leituras_proclamai_${anoDoPlano(new Date())}`;
 let memoria: string | null = null;
 const ouvintes = new Set<() => void>();
 const assinar = (f: () => void) => {
@@ -14,14 +13,14 @@ const assinar = (f: () => void) => {
   window.addEventListener("storage", f);
   return () => { ouvintes.delete(f); window.removeEventListener("storage", f); };
 };
-const ler = () => { try { return localStorage.getItem(CHAVE) ?? "{}"; } catch { return memoria ?? "{}"; } };
+const ler = () => { try { return localStorage.getItem(chave()) ?? "{}"; } catch { return memoria ?? "{}"; } };
 
 function useLidos() {
   const texto = useSyncExternalStore(assinar, ler, () => "{}");
   const lidos = useMemo<Record<string, boolean>>(() => { try { return JSON.parse(texto) ?? {}; } catch { return {}; } }, [texto]);
   const marcar = (id: number) => {
     const novo = JSON.stringify({ ...lidos, [id]: !lidos[id] });
-    try { localStorage.setItem(CHAVE, novo); } catch { memoria = novo; }
+    try { localStorage.setItem(chave(), novo); } catch { memoria = novo; }
     ouvintes.forEach((f) => f());
   };
   return { lidos, marcar };
@@ -45,9 +44,9 @@ export function LeituraDeHoje({ comLink = false }: { comLink?: boolean }) {
   if (hoje === null)
     return (
       <div className="hoje">
-        <p className="hoje-dia">Plano {PLANO_ANO} concluído</p>
-        <p>O plano do novo ano ainda não foi publicado. O de {PLANO_ANO} continua aqui para quem quiser terminar.</p>
-        {comLink && <Link className="botao claro" href="/leitura">Abrir o plano</Link>}
+        <p className="hoje-dia">Plano concluído</p>
+        <p>O plano do novo ano ainda não foi publicado. O anterior continua aqui para quem quiser terminar.</p>
+        {comLink && <Link className="botao claro" href="/leitura#leitura">Abrir o plano</Link>}
       </div>
     );
   const l = hoje ? LEITURAS[hoje - 1] : undefined;
@@ -61,7 +60,7 @@ export function LeituraDeHoje({ comLink = false }: { comLink?: boolean }) {
       </dl>
       <div className="acoes">
         {l && <button type="button" className="botao claro" aria-pressed={!!lidos[l.id]} onClick={() => marcar(l.id)}>{lidos[l.id] ? <><Icone nome="certo" tam={18} /> Lido hoje</> : "Marcar como lido"}</button>}
-        {comLink && <Link className="botao contorno" href="/leitura">Ver o plano do ano</Link>}
+        {comLink && <Link className="botao contorno" href="/leitura#leitura">Ver o plano do ano</Link>}
       </div>
     </div>
   );

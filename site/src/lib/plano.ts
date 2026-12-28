@@ -1,5 +1,6 @@
-/** Plano de Leitura 2026: [Antigo Testamento, Novo Testamento, Sabedoria]. A posição na lista é o dia do ano. */
-export const PLANO_ANO = 2026;
+/** A Bíblia em um ano: [Antigo Testamento, Novo Testamento, Sabedoria]. A posição na lista é o dia do ano. */
+// Anos em que a igreja segue esta lista. Só cabem anos de 365 dias.
+export const PLANO_ANOS = [2026, 2027];
 export const PLANO: [string, string, string][] = [
   ["Gênesis 1 e 2", "João 1:1-18", "Salmo 1"],
   ["Gênesis 3", "João 1:19-51", "Salmo 2"],

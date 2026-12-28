@@ -45,7 +45,7 @@ export const VISITA = { href: "/visita", nome: "Planeje sua visita" };
 export const GESTAO = { href: "/360", nome: "Proclamai360" };
 export const MENU = [
   { href: "/eventos", nome: "Agenda" },
-  { href: "/leitura", nome: "Leitura Bíblica" },
+  { href: "/leitura", nome: "Despertamento 2027" },
   { href: "/fale_conosco", nome: "Fale Conosco" },
 ];
 
