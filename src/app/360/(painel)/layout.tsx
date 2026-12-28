@@ -33,7 +33,7 @@ export default async function GestaoLayout({ children }: { children: React.React
             label: "Administração",
             items: [
               ...(me.financeRole ? [{ href: "/financeiro", label: "Financeiro", icon: "wallet" as const }] : []),
-              ...(me.isAdmin ? [{ href: "/360/usuarios", label: "Usuários", icon: "key" as const }] : []),
+              ...(me.isAdmin ? [{ href: "/360/usuarios", label: "Usuários", icon: "key" as const }, { href: "/360/configuracoes", label: "Configurações", icon: "gear" as const }] : []),
             ],
           },
         ]
