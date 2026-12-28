@@ -3,8 +3,7 @@ import Link from "next/link";
 import { Anel } from "@/components/anel";
 import { ExploradorDeSetores } from "@/components/explorador";
 import { FotosNoSimbolo } from "@/components/hero";
-import { TemaDaSemana } from "@/components/despertamento";
-import { LeituraDeHoje } from "@/components/leitura";
+import { LeituraDeHoje, TemaDeHoje } from "@/components/leitura";
 import { ListaDeCultos } from "@/components/lista-de-cultos";
 import { RadioDestaque } from "@/components/radio";
 import { ARCAS, IGREJA, PASTORES, PROJETOS, QUEM_SOMOS, ROTA_IGREJA, VISITA } from "@/lib/conteudo";
@@ -87,7 +86,7 @@ export default function Inicio() {
 
       <section className="leitura-inicio">
         <div className="largura">
-          <div><h2>Leitura de hoje</h2><p className="grande">“Lâmpada para os meus pés é tua palavra.”</p><TemaDaSemana comLink /></div>
+          <div><h2>Leitura de hoje</h2><p className="grande">“Lâmpada para os meus pés é tua palavra.”</p><TemaDeHoje /></div>
           <LeituraDeHoje comLink />
         </div>
       </section>
