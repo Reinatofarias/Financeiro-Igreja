@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { Anel } from "./anel";
 
-export function Abertura({ titulo, foto, foco, children }: { titulo: string; foto?: string; foco?: string; children?: React.ReactNode }) {
+export function Abertura({ titulo, foto, foco, children }: { titulo: React.ReactNode; foto?: string; foco?: string; children?: React.ReactNode }) {
   return (
     <section className="abertura" data-foto={!!foto}>
       <div className="largura">

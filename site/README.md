@@ -5,7 +5,8 @@ Site institucional em Next.js. Refaz o [site-modelo do pastor](https://comunidad
 ## Onde mudar cada coisa
 
 - **Textos, horários, pastores, setores, arcas, projetos, Pix e links**: `src/lib/conteudo.ts`.
-- **Plano de leitura**: `src/lib/plano.ts` (uma linha por dia; a data sai da posição). Ao trocar de ano, mude também `PLANO_ANO` e a `CHAVE` em `src/components/leitura.tsx`.
+- **Temas do ano (Despertamento 2027)**: `src/lib/despertamento.ts` (etapas, meses e semanas). O nome no menu fica em `src/lib/conteudo.ts`.
+- **Leitura bíblica diária**: `src/lib/plano.ts` (uma linha por dia; a data sai da posição). `PLANO_ANOS` diz em que anos a lista vale; as marcações de cada pessoa recomeçam a cada ano.
 - **Fotos e logos**: `public/`.
 - **Cores e visual**: `src/app/globals.css`.
 
