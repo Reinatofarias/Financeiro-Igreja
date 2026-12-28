@@ -165,7 +165,7 @@ Integridade: FKs compostas com `organization_id` impedem misturar organizações
 | Convidar e mudar papéis | ✅ (nunca o próprio) | ❌ | ❌ | ❌ | ❌ | ❌ |
 | Publicar prestação de contas (Fase 5) | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ |
 
-Admin e tesoureiro precisam de **MFA (TOTP)** para ações de escrita quando a organização exige (padrão: exige). O banco confere `aal2` no JWT, não só a tela.
+Todos os usuários precisam de **MFA (TOTP)** quando a organização exige (padrão: exige): no primeiro acesso a pessoa cria a senha e em seguida ativa o autenticador. O banco confere `aal2` no JWT, não só a tela.
 
 ## 9. Fases e critérios de conclusão
 

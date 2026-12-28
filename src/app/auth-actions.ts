@@ -71,7 +71,7 @@ export async function updatePassword(_: ActionState, form: FormData): Promise<Ac
 }
 
 // ---------------------------------------------------------------- MFA (TOTP)
-export type EnrollState = { factorId: string; qr: string; secret: string } | null;
+export type EnrollState = { factorId: string; qr: string; secret: string; uri: string } | null;
 
 export async function startMfaEnroll(): Promise<EnrollState> {
   const supabase = await createClient();
@@ -82,7 +82,7 @@ export async function startMfaEnroll(): Promise<EnrollState> {
   }
   const { data, error } = await supabase.auth.mfa.enroll({ factorType: "totp", friendlyName: `Autenticador ${Date.now()}` });
   if (error || !data) return null;
-  return { factorId: data.id, qr: data.totp.qr_code, secret: data.totp.secret };
+  return { factorId: data.id, qr: data.totp.qr_code, secret: data.totp.secret, uri: data.totp.uri };
 }
 
 export async function verifyMfa(_: ActionState, form: FormData): Promise<ActionState> {

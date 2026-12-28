@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireChurch } from "@/lib/auth/church";
-import { createLogin } from "@/lib/auth/new-login";
+import { createLogin, resetLogin } from "@/lib/auth/new-login";
 import { friendlyError, type ActionState } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/server";
 
@@ -196,4 +196,27 @@ export async function revokeAccess(_: ActionState, form: FormData): Promise<Acti
   if (error) return { ok: false, message: friendlyError(error) };
   refresh();
   return { ok: true, message: "Acesso retirado." };
+}
+
+/** Perdeu o celular ou a senha: nova senha provisória e autenticador zerado, para a pessoa fazer o primeiro acesso de novo. */
+export async function resetAccess(_: NewAccessState, form: FormData): Promise<NewAccessState> {
+  const me = await requireChurch();
+  if (!me.isAdmin) return { ok: false, message: "Só o administrador recria a entrada de alguém." };
+  const id = z.uuid().safeParse(form.get("user"));
+  if (!id.success) return { ok: false, message: "Usuário inválido." };
+  if (id.data === me.userId) return { ok: false, message: "Para a sua própria entrada, use Esqueci minha senha ou peça a outro administrador." };
+
+  // A pessoa precisa ter um acesso ativo nesta igreja, lido com a sessão do administrador (RLS).
+  const supabase = await createClient();
+  const [grant, member] = await Promise.all([
+    supabase.from("access_grants").select("person:people(full_name, phone)").eq("organization_id", me.org.id).eq("user_id", id.data).is("revoked_at", null).limit(1).maybeSingle(),
+    supabase.from("memberships").select("id").eq("organization_id", me.org.id).eq("user_id", id.data).eq("is_active", true).maybeSingle(),
+  ]);
+  if (!grant.data && !member.data) return { ok: false, message: "Esta pessoa não tem acesso ativo." };
+  const { data: profile } = await supabase.from("profiles").select("full_name").eq("id", id.data).maybeSingle();
+  const person = grant.data?.person as unknown as { full_name: string; phone: string | null } | null;
+
+  const login = await resetLogin(id.data);
+  if ("error" in login) return { ok: false, message: login.error };
+  return { ok: true, message: "Entrada recriada.", login: { ...login, name: person?.full_name || profile?.full_name || login.email, phone: person?.phone ?? "" } };
 }

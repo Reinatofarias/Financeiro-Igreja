@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { requireContext, ROLE_LABEL } from "@/lib/auth/context";
 import { Notice } from "@/components/ui";
 import type { NavGroup } from "@/components/nav-links";
@@ -44,14 +43,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   return (
     <Shell area="Financeiro" groups={groups} userName={ctx.name} userRole={ROLE_LABEL[ctx.role]}>
       {ctx.org.is_demo && <Notice tone="info">Ambiente com dados demonstrativos. Nada aqui representa movimentação real.</Notice>}
-      {ctx.needsMfa && (
-        <Notice>
-          Seu perfil precisa da verificação em duas etapas para lançar, alterar ou ver dados restritos.{" "}
-          <Link href="/360/mfa" className="font-medium underline">
-            Ativar agora
-          </Link>
-        </Notice>
-      )}
       {children}
     </Shell>
   );

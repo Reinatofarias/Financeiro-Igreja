@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { getContext } from "@/lib/auth/context";
 import { getChurch } from "@/lib/auth/church";
 import { AuthCard } from "@/components/auth-card";
 import { CreateOrgForm } from "./create-org-form";
@@ -17,8 +16,7 @@ export default async function StartPage() {
 
   // Convites pendentes para o e-mail confirmado são aceitos aqui (operação idempotente).
   await supabase.rpc("accept_my_invitations");
-  if (await getContext()) redirect("/360/mfa");
-  if (await getChurch()) redirect("/360/painel");
+  if (await getChurch()) redirect("/360/mfa");
 
   // O sistema é de uma igreja só: depois do primeiro cadastro, quem chega sem acesso espera o administrador liberar.
   if (await churchExists()) {

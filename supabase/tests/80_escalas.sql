@@ -19,7 +19,7 @@ begin
   perform public.add_to_group(p_ana, s_midia, null);
   p_beto := public.save_person(v_org, null, 'Beto Lima', null, null, null, 'membro', null, null, true, true, s_midia, null);
 
-  perform tests.login('louvor@e.test', 'aal1');
+  perform tests.login('louvor@e.test');
   r1 := public.create_roster(s_louvor, 'Culto de Celebração', d, '17:00', null, '[{"title":"Grande é o Senhor","key":"G"}]');
   a1 := public.assign_roster(r1, f_vocal, p_ana);
   perform tests.eq(public.assign_roster(r1, f_vocal, p_ana), null::uuid, 'não repete a mesma pessoa na mesma função');
@@ -35,7 +35,7 @@ begin
   select token into t1 from public.roster_people where id = a1;
 
   -- outro líder
-  perform tests.login('midia@e.test', 'aal1');
+  perform tests.login('midia@e.test');
   perform tests.eq((select count(*) from public.rosters) + (select count(*) from public.roster_people), 0::bigint, 'líder não vê escala de outro setor');
   r2 := public.create_roster(s_midia, 'Culto de Celebração', d, '16:30', null);
   perform tests.eq((select reason from public.roster_conflicts(r2) where person_id = p_ana), 'já está em Adorai, 17:00', 'avisa que a pessoa já serve no dia');
@@ -53,7 +53,7 @@ begin
   perform tests.throws(format('select public.set_unavailable(%L,%L,true)', t1, d - 30), '12 meses', 'ausência só de hoje em diante');
   perform tests.throws(format('select public.answer_roster(%L,true)', gen_random_uuid()), 'não está mais aberta', 'link errado não responde');
 
-  perform tests.login('louvor@e.test', 'aal1');
+  perform tests.login('louvor@e.test');
   perform tests.eq((select status || ':' || note from public.roster_people where id = a1), 'recusado:Viagem', 'líder vê a resposta e o motivo');
   update public.roster_people set sent_at = now() where id = a1;
   update public.rosters set starts_at = '18:00' where id = r1;

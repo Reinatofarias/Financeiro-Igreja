@@ -86,7 +86,7 @@ export function OrgForm({ org }: { org: { name: string; legal_name: string | nul
         <Field label="CNPJ" htmlFor="o-doc"><Input id="o-doc" name="document" defaultValue={org.document ?? ""} /></Field>
         <Field label="Fuso horário" htmlFor="o-tz" hint="Ex.: America/Recife"><Input id="o-tz" name="timezone" defaultValue={org.timezone} required /></Field>
       </div>
-      <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="require_mfa" defaultChecked={org.require_mfa} /> Exigir verificação em duas etapas para administrador e tesoureiro (recomendado)</label>
+      <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="require_mfa" defaultChecked={org.require_mfa} /> Exigir verificação em duas etapas para todos os usuários (recomendado)</label>
       <FormMessage state={state} />
       <SubmitButton>Salvar</SubmitButton>
     </form>
