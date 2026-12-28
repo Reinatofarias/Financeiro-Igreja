@@ -11,6 +11,7 @@ const P: Record<string, React.ReactNode> = {
   seta: <path d="m6 9 6 6 6-6" />,
   tocar: <path d="M8 5v14l11-7L8 5Z" fill="currentColor" />,
   pausar: <path d="M8 5v14M16 5v14" strokeWidth={4} />,
+  baixar: <path d="M12 4v11m-5-4.500 5 5 5-5M5 20h14" />,
   copiar: <><rect x="8" y="8" width="12" height="12" rx="2.5" /><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" /></>,
   certo: <path d="m5 12.5 4.5 4.500L19 7.5" />,
   local: <><path d="M12 21s7-6.2 7-11.500A7 7 0 0 0 5 9.500C5 14.8 12 21 12 21Z" /><circle cx="12" cy="9.5" r="2.5" /></>,
