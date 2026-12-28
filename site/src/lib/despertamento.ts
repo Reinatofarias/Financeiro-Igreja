@@ -1,5 +1,7 @@
 /** Plano anual de temáticas da igreja. Cada mês tem um tema e quatro semanas. */
 export const TEMA_ANO = 2027;
+/** O mesmo plano, para baixar e compartilhar. Se um tema mudar aqui, o PDF precisa ser refeito. */
+export const TEMA_PDF = "/Despertamento-2027-Comunidade-Proclamai.pdf";
 export const TEMA_INTRO = "Um ano de despertar espiritual: ouvir a voz de Deus, reconhecer nossa identidade em Cristo, viver pela Palavra, manifestar o Espírito e cumprir o propósito do Senhor.";
 export const TEMA_PROPOSTA = "A proposta é que o despertamento não seja apenas um assunto pregado durante o ano, mas uma jornada de transformação: despertar para ouvir, conhecer, viver e cumprir a vontade de Deus.";
 
