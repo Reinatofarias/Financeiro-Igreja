@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { env } from "@/lib/env";
+import { passwordNeedsCode } from "@/lib/auth/password-code";
 import { friendlyError, type ActionState } from "@/lib/errors";
 
 const loginSchema = z.object({
@@ -48,10 +49,24 @@ export async function updatePassword(_: ActionState, form: FormData): Promise<Ac
   const parsed = passwordSchema.safeParse({ password: form.get("password"), confirm: form.get("confirm") });
   if (!parsed.success) return { ok: false, message: parsed.error.issues[0].message };
   const supabase = await createClient();
+  // Com autenticador ativo, o Supabase só aceita trocar a senha depois do código (sessão aal2).
+  if (await passwordNeedsCode(supabase)) {
+    const code = String(form.get("code") ?? "").replace(/\D/g, "");
+    if (code.length !== 6) return { ok: false, message: "Digite os 6 números do aplicativo autenticador." };
+    const { data: factors } = await supabase.auth.mfa.listFactors();
+    const factorId = factors?.totp[0]?.id;
+    if (!factorId) return { ok: false, message: "Não foi possível conferir o código agora. Tente de novo em instantes." };
+    const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId, code });
+    if (error) return { ok: false, message: "Código inválido ou expirado. Tente o código atual do aplicativo." };
+  }
   // Também apaga a marca de senha provisória e renova o token para ela sair das claims.
   const { error } = await supabase.auth.updateUser({ password: parsed.data.password, data: { must_change_password: null } });
   if (!error) await supabase.auth.refreshSession();
-  if (error) return { ok: false, message: error.message.includes("different") ? "A nova senha precisa ser diferente da anterior." : "Não foi possível alterar a senha. Peça um novo link." };
+  if (error) {
+    if (error.code === "same_password") return { ok: false, message: "A nova senha precisa ser diferente da anterior." };
+    console.error("troca de senha falhou", error.status, error.code);
+    return { ok: false, message: "Não foi possível alterar a senha. Peça um novo link." };
+  }
   redirect("/360/mfa");
 }
 
