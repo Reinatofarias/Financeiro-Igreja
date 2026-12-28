@@ -25,7 +25,7 @@ export async function pushPublicKey(): Promise<string> {
 }
 
 /** Manda os avisos e esquece os celulares que desinstalaram o aplicativo. Devolve quantos foram aceitos. */
-export async function sendPush(items: { device: Device; message: PushMessage }[]): Promise<number> {
+export async function sendPush(items: { device: Device; message: PushMessage }[], ttl = 12 * 3600): Promise<number> {
   if (!items.length) return 0;
   const keys = await keyPair();
   const vapidDetails = { subject: SUBJECT, publicKey: keys.public_key, privateKey: keys.private_key };
@@ -33,7 +33,7 @@ export async function sendPush(items: { device: Device; message: PushMessage }[]
     items.map(async ({ device, message }) => {
       try {
         await sendNotification({ endpoint: device.endpoint, keys: { p256dh: device.p256dh, auth: device.auth } }, JSON.stringify(message), {
-          vapidDetails, TTL: 12 * 3600, urgency: "high", timeout: 10_000,
+          vapidDetails, TTL: ttl, urgency: "high", timeout: 10_000,
         });
         return true;
       } catch (e) {

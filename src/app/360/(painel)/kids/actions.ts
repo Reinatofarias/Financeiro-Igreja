@@ -2,9 +2,12 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { z } from "zod";
 import { requireChurch } from "@/lib/auth/church";
+import { env } from "@/lib/env";
 import { friendlyError, type ActionState } from "@/lib/errors";
+import { tellFamily } from "@/lib/kids-push";
 import { createClient } from "@/lib/supabase/server";
 
 const refresh = () => revalidatePath("/360", "layout");
@@ -41,15 +44,30 @@ export async function deleteKid(_: ActionState, form: FormData): Promise<ActionS
   redirect("/360/kids");
 }
 
-/** Registra a entrada e devolve o código de retirada, que só aparece agora. */
-export async function checkInKid(kid: string): Promise<{ code: string } | { error: string }> {
+export type Entry = { code: string; number: number; link: string };
+/** Registra a entrada e devolve o que vai para a família: o código, que só aparece agora, o número do dia e o link. */
+export async function checkInKid(kid: string): Promise<Entry | { error: string }> {
   await requireChurch();
   const id = z.uuid().safeParse(kid);
   if (!id.success) return { error: "Criança inválida." };
-  const { data, error } = await (await createClient()).rpc("kid_check_in", { p_kid: id.data });
+  const { data, error } = await (await createClient()).rpc("kid_enter", { p_kid: id.data });
   if (error) return { error: friendlyError(error) };
+  const e = data as { id: string; code: string; number: number; family: string };
+  after(() => tellFamily(e.id, "entrada"));
   refresh();
-  return { code: data as string };
+  return { code: e.code, number: e.number, link: `${env.churchUrl()}/familia/${e.family}` };
+}
+
+/** Chama o responsável no telão e, se ele ativou os avisos, no celular. */
+export async function callFamily(checkin: string): Promise<{ sent: boolean } | { error: string }> {
+  await requireChurch();
+  const id = z.uuid().safeParse(checkin);
+  if (!id.success) return { error: "Entrada inválida." };
+  const { error } = await (await createClient()).rpc("kid_call", { p_id: id.data }); // confere a permissão
+  if (error) return { error: friendlyError(error) };
+  const sent = await tellFamily(id.data, "chamada");
+  refresh();
+  return { sent: sent > 0 };
 }
 
 export async function checkOutKid(_: ActionState, form: FormData): Promise<ActionState> {
@@ -58,6 +76,7 @@ export async function checkOutKid(_: ActionState, form: FormData): Promise<Actio
   if (!p.success) return { ok: false, message: p.error.issues[0].message };
   const { error } = await (await createClient()).rpc("kid_check_out", { p_id: p.data.id, p_code: p.data.code, p_note: p.data.note });
   if (error) return { ok: false, message: friendlyError(error) };
+  after(() => tellFamily(p.data.id, "saida"));
   refresh();
   return { ok: true, message: "" };
 }

@@ -1,10 +1,11 @@
 import { notFound } from "next/navigation";
 import { z } from "zod";
-import { getKid, kidHistory } from "../data";
-import { DeleteKid, KidForm } from "../forms";
+import { familyLinks, getKid, kidHistory } from "../data";
+import { DeleteKid, FamilyLink, KidForm } from "../forms";
 import { ButtonLink, Card, PageHeader } from "@/components/ui";
 import { requireChurch } from "@/lib/auth/church";
 import { formatDateBR, todayIn } from "@/lib/dates";
+import { env } from "@/lib/env";
 import { ageLabel } from "@/lib/kids";
 
 export const metadata = { title: "Criança" };
@@ -15,7 +16,8 @@ export default async function CriancaPage({ params }: { params: Promise<{ id: st
   const { id } = await params;
   const kid = z.uuid().safeParse(id).success ? await getKid(id) : null; // o RLS só devolve para quem cuida do Kids
   if (!kid) notFound();
-  const history = await kidHistory(id);
+  const [history, links] = await Promise.all([kidHistory(id), familyLinks(me.org.id)]);
+  const link = links.get(id);
   const today = todayIn(me.org.timezone);
   const hour = (iso: string) => new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: me.org.timezone }).format(new Date(iso));
   return (
@@ -24,6 +26,7 @@ export default async function CriancaPage({ params }: { params: Promise<{ id: st
       <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <Card title="Cadastro"><KidForm kid={kid} today={today} /></Card>
         <div className="space-y-5">
+          {link && <Card title="Celular dos pais"><FamilyLink kid={kid} link={`${env.churchUrl()}/familia/${link.family}`} notified={link.notified} /></Card>}
           <Card title="Últimas vindas">
             {history.length ? (
               <ul className="-my-2 divide-y divide-line text-sm">
