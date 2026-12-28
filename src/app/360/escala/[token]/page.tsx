@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { z } from "zod";
 import { AnswerForm, UnavailableForm } from "./answer-form";
 import { AuthCard } from "@/components/auth-card";
+import { RosterReminders } from "@/components/reminders";
+import { buttonStyles } from "@/components/ui";
 import { longDate } from "@/lib/dates";
 import { safeUrl, type RosterStatus, type Song } from "@/lib/roster";
 import { createClient } from "@/lib/supabase/server";
@@ -56,6 +58,12 @@ export default async function ConfirmarEscalaPage({ params }: { params: Promise<
           </div>
         </dl>
         {r.open ? <AnswerForm token={token} status={r.status} /> : <p className="rounded-xl bg-bg p-4 text-sm text-muted">Esta escala já passou.</p>}
+        {r.open && r.status !== "recusado" && (
+          <section className="space-y-2" aria-label="Lembretes">
+            <RosterReminders token={token} />
+            <a href={`/360/escala/${token}/agenda`} className={`${buttonStyles.secondary} w-full`}>Colocar na agenda do celular</a>
+          </section>
+        )}
         {r.songs.length > 0 && (
           <section>
             <h2 className="text-sm font-semibold">Músicas</h2>

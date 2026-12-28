@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { reminderKey, removeDevice, saveDevice } from "@/app/360/lembretes/actions";
+import { deviceOn, reminderKey, removeDevice, saveDevice } from "@/app/360/lembretes/actions";
+import { rosterDeviceOn, rosterKey, removeRosterDevice, saveRosterDevice } from "@/app/360/escala/[token]/reminder-actions";
 import { buttonStyles, Card } from "@/components/ui";
 
 type State = "checking" | "off" | "on" | "blocked" | "install" | "unsupported";
@@ -10,24 +11,33 @@ const SCOPE = "/360/";
 
 const bytes = (key: string) => Uint8Array.from(atob(key.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
 
-async function current(): Promise<State> {
+type Saved = { ok: true } | { ok: false; message: string };
+/** De quem são os avisos: da conta que entrou ou da pessoa do link da escala. */
+type Api = {
+  key: () => Promise<string | null>;
+  isOn: (endpoint: string) => Promise<boolean>;
+  save: (device: unknown) => Promise<Saved>;
+  remove: (endpoint: string) => Promise<Saved>;
+};
+
+async function current(api: Api): Promise<State> {
   if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
     // No iPhone, os avisos só existem para o aplicativo instalado na tela de início.
     return /iPhone|iPad/.test(navigator.userAgent) ? "install" : "unsupported";
   }
   if (Notification.permission === "denied") return "blocked";
   const subscription = await (await navigator.serviceWorker.getRegistration(SCOPE))?.pushManager.getSubscription();
-  return subscription && Notification.permission === "granted" ? "on" : "off";
+  return subscription && Notification.permission === "granted" && (await api.isOn(subscription.endpoint)) ? "on" : "off";
 }
 
-/** Liga e desliga os lembretes neste celular. `quiet` some quando já está ligado ou não há o que fazer. */
-export function Reminders({ quiet = false }: { quiet?: boolean }) {
+/** Liga e desliga os avisos neste aparelho. */
+function useReminders(api: Api) {
   const [state, setState] = useState<State>("checking");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   useEffect(() => {
-    current().then(setState, () => setState("unsupported"));
-  }, []);
+    current(api).then(setState, () => setState("unsupported"));
+  }, [api]);
 
   async function turnOn() {
     setBusy(true);
@@ -35,18 +45,17 @@ export function Reminders({ quiet = false }: { quiet?: boolean }) {
     try {
       // A permissão vem primeiro: o iPhone só pergunta logo depois do toque.
       if ((await Notification.requestPermission()) !== "granted") {
-        setState(await current());
+        setState(await current(api));
         return;
       }
-      const key = await reminderKey();
+      const key = await api.key();
       if (!key) throw new Error("sem chave");
       await navigator.serviceWorker.register(WORKER, { scope: SCOPE });
       const registration = await ready();
       const subscription = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytes(key) });
       const { endpoint, keys } = subscription.toJSON();
-      const saved = await saveDevice({ endpoint, p256dh: keys?.p256dh, auth: keys?.auth });
+      const saved = await api.save({ endpoint, p256dh: keys?.p256dh, auth: keys?.auth });
       if (!saved.ok) {
-        await subscription.unsubscribe();
         setMessage(saved.message);
         return;
       }
@@ -64,12 +73,12 @@ export function Reminders({ quiet = false }: { quiet?: boolean }) {
     try {
       const subscription = await (await navigator.serviceWorker.getRegistration(SCOPE))?.pushManager.getSubscription();
       if (subscription) {
-        const removed = await removeDevice(subscription.endpoint);
+        const removed = await api.remove(subscription.endpoint);
         if (!removed.ok) {
           setMessage(removed.message);
           return;
         }
-        await subscription.unsubscribe();
+        // A inscrição do navegador fica: a mesma pode servir à conta e à escala.
       }
       setState("off");
     } catch {
@@ -79,6 +88,14 @@ export function Reminders({ quiet = false }: { quiet?: boolean }) {
     }
   }
 
+  return { state, busy, message, turnOn, turnOff };
+}
+
+const ACCOUNT: Api = { key: reminderKey, isOn: deviceOn, save: saveDevice, remove: removeDevice };
+
+/** Lembretes de quem tem login. `quiet` some quando já está ligado ou não há o que fazer. */
+export function Reminders({ quiet = false }: { quiet?: boolean }) {
+  const { state, busy, message, turnOn, turnOff } = useReminders(ACCOUNT);
   if (state === "checking" || (quiet && (state === "on" || state === "unsupported"))) return null;
   const text: Record<Exclude<State, "checking">, string> = {
     off: "O Proclamai360 avisa neste aparelho quando for hora de falar com um visitante. Quem lidera arca também é avisado no dia do encontro e no dia seguinte.",
@@ -96,6 +113,31 @@ export function Reminders({ quiet = false }: { quiet?: boolean }) {
     </div>
   );
   return quiet ? <Card title="Lembretes no celular">{body}</Card> : body;
+}
+
+/** Avisos de quem abre o link da escala, sem login. No iPhone o navegador não recebe avisos, e a página oferece a agenda do celular. */
+export function RosterReminders({ token }: { token: string }) {
+  const [api] = useState<Api>(() => ({
+    key: () => rosterKey(token),
+    isOn: (endpoint) => rosterDeviceOn(token, endpoint),
+    save: (device) => saveRosterDevice(token, device),
+    remove: (endpoint) => removeRosterDevice(token, endpoint),
+  }));
+  const { state, busy, message, turnOn, turnOff } = useReminders(api);
+  if (state === "checking" || state === "install" || state === "unsupported") return null;
+  return (
+    <div className="space-y-2">
+      {state === "off" && <button type="button" className={`${buttonStyles.secondary} w-full`} disabled={busy} onClick={turnOn}>{busy ? "Ativando…" : "Me avisar neste celular"}</button>}
+      {state === "on" && (
+        <p className="text-sm text-muted">
+          Avisos ativados: chegam na véspera de cada escala sua.{" "}
+          <button type="button" className="min-h-10 font-medium text-brand underline" disabled={busy} onClick={turnOff}>Desativar</button>
+        </p>
+      )}
+      {state === "blocked" && <p className="text-sm text-muted">Os avisos deste site estão bloqueados no seu navegador.</p>}
+      {message && <p role="alert" className="text-sm text-expense">{message}</p>}
+    </div>
+  );
 }
 
 /** O registro só aceita avisos depois de ativo; `serviceWorker.ready` não serve porque depende da página atual. */
