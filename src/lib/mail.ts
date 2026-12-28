@@ -20,7 +20,11 @@ async function sendMail(mail: Mail): Promise<boolean> {
       body: JSON.stringify({ ...mail, from: `${mail.from.replace(/["<>\r\n]/g, "")} <${env.mailFrom()}>`, to: [mail.to] }),
       signal: AbortSignal.timeout(8000),
     });
-    if (!r.ok) console.error(JSON.stringify({ level: "error", event: "mail_failed", status: r.status }));
+    if (!r.ok) {
+      // Só o nome do erro (ex.: invalid_from_address): a mensagem do Resend pode trazer o e-mail da pessoa.
+      const { name } = (await r.json().catch(() => ({}))) as { name?: string };
+      console.error(JSON.stringify({ level: "error", event: "mail_failed", status: r.status, reason: name }));
+    }
     return r.ok;
   } catch (e) {
     console.error(JSON.stringify({ level: "error", event: "mail_failed", reason: (e as Error).name }));
