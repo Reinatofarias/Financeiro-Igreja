@@ -34,7 +34,7 @@ const aoVoltar = (f: () => void) => {
   return () => document.removeEventListener("visibilitychange", f);
 };
 /** Dia de hoje no plano; undefined enquanto a página ainda não abriu no aparelho. */
-const useHoje = () => useSyncExternalStore<number | null | undefined>(aoVoltar, () => diaDoPlano(new Date()), () => undefined);
+export const useHoje = () => useSyncExternalStore<number | null | undefined>(aoVoltar, () => diaDoPlano(new Date()), () => undefined);
 
 function Marcar({ id, lido, marcar }: { id: number; lido: boolean; marcar: (id: number) => void }) {
   return (

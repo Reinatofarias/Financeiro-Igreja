@@ -219,6 +219,15 @@ address { font-style: normal; }
 .tema { margin-top: 2rem; padding-left: 1.25rem; border-left: 3px solid currentColor; }
 .tema-rotulo { font-weight: 700; }
 .tema-mes { font: 800 clamp(1.5rem, 2.7vw, 2.2rem)/1.15 var(--titulo); letter-spacing: -.02em; text-wrap: balance; margin-block: .35rem .5rem; }
+.arte { background: var(--rosa); padding-block: var(--vao); }
+.arte .largura { display: grid; grid-template-columns: minmax(0, 27rem) minmax(0, 1fr); gap: 2.5rem clamp(2rem, 6vw, 6rem); align-items: center; }
+.arte-imagem { aspect-ratio: 4 / 5; border-radius: 1.25rem; overflow: hidden; background: var(--noite); }
+.arte-imagem img { width: 100%; }
+.arte .grande { margin-block: 1rem 1.75rem; max-width: 38ch; }
+.arte .botao.contorno { color: var(--vinho); }
+.arte .botao.contorno:hover { background: #fff; }
+.arte .form-aviso { margin-top: 1rem; }
+.botao:disabled { opacity: .6; cursor: default; }
 .plano-mes { display: grid; gap: .2rem; margin-top: .75rem; }
 .plano-mes h3 { font-size: clamp(1.7rem, 3.2vw, 2.6rem); color: var(--vinho); }
 
@@ -432,7 +441,7 @@ fieldset label:has(:focus-visible) { outline: 3px solid var(--brasa); outline-of
   .simbolo-pausa { bottom: 30%; right: 9%; }
   .hero h1 { margin-right: 0; font-size: clamp(3rem, 14.5vw, 6rem); }
   .hero-sub { margin-top: 1.25rem; }
-  .cultos .largura, .explorador, .projetos-grade, .visita, .recebem ul, .gestao .largura, .abertura > .largura, .arcas-inicio .largura, .leitura-inicio > .largura, .sobre-quem .largura, .historia .largura, .pastores article, .contribuir, .contato { grid-template-columns: minmax(0, 1fr); }
+  .cultos .largura, .explorador, .projetos-grade, .visita, .recebem ul, .gestao .largura, .abertura > .largura, .arcas-inicio .largura, .leitura-inicio > .largura, .sobre-quem .largura, .historia .largura, .arte .largura, .pastores article, .contribuir, .contato { grid-template-columns: minmax(0, 1fr); }
   .contribuir { gap: 1.75rem; }
   .contribuir > div:nth-child(3) { margin-top: 2.5rem; }
   .principios { grid-template-columns: 1fr; }
