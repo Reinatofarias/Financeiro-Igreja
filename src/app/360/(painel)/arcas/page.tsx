@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { countPeople, listLeaders, meetingLabel, myArks } from "../data";
+import { countPeople, leadership, listLeaders, meetingLabel, myArks } from "../data";
 import { GroupCards } from "../group-cards";
 import { listMeetings, type MeetingSummary } from "./data";
 import { PageHeader, Stat } from "@/components/ui";
@@ -36,7 +36,7 @@ export default async function ArcasPage() {
           name: a.name,
           detail: a.for_leaders ? "Arca dos líderes" : meetingLabel(a),
           people: counts.get(a.id) ?? 0,
-          leaders: leaders.filter((l) => l.ark_id === a.id).map((l) => l.full_name),
+          ...leadership(leaders, a.id),
           color: a.color,
           note: meetings ? lastLabel(meetings.find((m) => m.ark_id === a.id)) : undefined,
         }))}

@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import type { Leader } from "./data";
 import { requireChurch } from "@/lib/auth/church";
 import { createLogin, emailAccess, resetLogin } from "@/lib/auth/new-login";
 import { friendlyError, type ActionState } from "@/lib/errors";
@@ -143,6 +144,7 @@ export async function createAccess(_: NewAccessState, form: FormData): Promise<N
       level: z.enum([...FINANCE, "supervisor_arcas", "lider_arca", "lider_setor"]),
       sector: z.uuid().optional(),
       ark: z.uuid().optional(),
+      helper: z.enum(["sim", "nao"]).optional(),
     })
     .safeParse(Object.fromEntries([...form].filter(([k]) => !k.startsWith("$"))));
   if (!parsed.success) return { ok: false, message: parsed.error.issues[0].message };
@@ -158,6 +160,14 @@ export async function createAccess(_: NewAccessState, form: FormData): Promise<N
   if (isFinance) {
     const { error } = await supabase.rpc("invite_member", { p_org: me.org.id, p_email: email, p_role: level });
     if (error) return { ok: false, message: friendlyError(error) };
+  }
+
+  // Confere antes de criar o login: sem isto, a pessoa ficaria com um login sem acesso.
+  const helper = !isFinance && level !== "supervisor_arcas" && parsed.data.helper === "sim";
+  if ((level === "lider_setor" || level === "lider_arca") && !helper) {
+    const { data: leaders } = await supabase.rpc("church_leaders", { p_org: me.org.id });
+    const current = ((leaders ?? []) as Leader[]).find((l) => !l.is_helper && (level === "lider_setor" ? l.sector_id === sector : l.ark_id === ark));
+    if (current) return { ok: false, message: `${current.full_name} já é líder aqui. Escolha Auxiliar ou use Tornar líder na lista abaixo.` };
   }
 
   // 2) Quem ainda não tem login ganha um, com senha provisória.
@@ -179,6 +189,7 @@ export async function createAccess(_: NewAccessState, form: FormData): Promise<N
       p_level: level,
       p_sector: level === "lider_setor" ? sector : null,
       p_ark: level === "lider_arca" ? ark : null,
+      p_helper: helper,
     });
     if (error && !password) return { ok: false, message: error.code === "23505" ? "Esta pessoa já tem este acesso." : friendlyError(error) };
     if (error) return { ok: false, message: `O login foi criado, mas o acesso não: ${friendlyError(error)} Tente de novo com o mesmo e-mail.` };
@@ -187,6 +198,16 @@ export async function createAccess(_: NewAccessState, form: FormData): Promise<N
   if (!password) return { ok: true, message: "Acesso liberado. A pessoa entra com o e-mail e a senha que já usa." };
   const emailed = await emailAccess(email);
   return { ok: true, message: "Usuário criado.", login: { name, email, password, phone: parsed.data.phone.replace(/\D/g, ""), emailed } };
+}
+
+export async function makeLeader(_: ActionState, form: FormData): Promise<ActionState> {
+  await requireChurch();
+  const id = z.uuid().safeParse(form.get("id"));
+  if (!id.success) return { ok: false, message: "Acesso inválido." };
+  const { error } = await (await createClient()).rpc("make_leader", { p_grant: id.data });
+  if (error) return { ok: false, message: friendlyError(error) };
+  refresh();
+  return { ok: true, message: "Liderança trocada." };
 }
 
 export async function revokeAccess(_: ActionState, form: FormData): Promise<ActionState> {

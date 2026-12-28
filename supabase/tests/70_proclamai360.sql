@@ -100,6 +100,19 @@ begin
   perform tests.eq((select count(*) from public.sectors) + (select count(*) from public.organizations), 0::bigint, 'sem acesso não vê nada');
   perform tests.eq((select count(*) from public.church_leaders(v_org)), 0::bigint, 'sem acesso não vê líderes');
 
+  -- um líder por área, com auxiliares
+  perform tests.login('pastor@p.test');
+  perform tests.throws(format('select public.grant_access(%L,%L,%L,null,%L,%L,null)', v_org, tests.user_id('fora@p.test'), 'Davi', 'lider_setor', s_louvor), 'Já existe um líder', 'só um líder por setor');
+  perform tests.throws(format('select public.grant_access(%L,%L,%L,null,%L,null,null,true)', v_org, tests.user_id('fora@p.test'), 'Davi', 'supervisor_arcas'), null, 'supervisor não tem auxiliar');
+  g := public.grant_access(v_org, tests.user_id('fora@p.test'), 'Davi Auxiliar', null, 'lider_setor', s_louvor, null, true);
+  perform tests.eq((select string_agg(full_name || ' ' || is_helper, ', ') from public.church_leaders(v_org) where sector_id = s_louvor), 'Lia Louvor false, Davi Auxiliar true', 'líder antes do auxiliar');
+  perform tests.login('fora@p.test');
+  perform tests.eq(app.leads_sector(s_louvor) and not app.leads_sector(s_midia), true, 'auxiliar cuida só do seu setor');
+  perform tests.throws(format('select public.make_leader(%L)', g), null, 'auxiliar não se torna líder sozinho');
+  perform tests.login('pastor@p.test');
+  perform public.make_leader(g);
+  perform tests.eq((select string_agg(full_name || ' ' || is_helper, ', ') from public.church_leaders(v_org) where sector_id = s_louvor), 'Davi Auxiliar false, Lia Louvor true', 'troca o líder e mantém o anterior como auxiliar');
+
   -- revogar
   perform tests.login('pastor@p.test');
   perform tests.eq((select new_data ? 'phone' or new_data ? 'full_name' from public.audit_log where table_name = 'people' limit 1), false, 'auditoria sem dados pessoais');

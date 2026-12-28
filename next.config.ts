@@ -44,7 +44,7 @@ const nextConfig: NextConfig = {
       { source: `/:path(${acesso})`, destination: "/360/:path", permanent: false },
       { source: `/financeiro/:path(${acesso})`, destination: "/360/:path", permanent: false },
       { source: "/financeiro/manifest.webmanifest", destination: "/360/manifest.webmanifest", permanent: false },
-      { source: "/:path((?!financeiro(?:/|$)|360(?:/|$)|360-static/|_next/|_vercel/|\\.well-known/).+)", destination: "/financeiro/:path", permanent: false },
+      { source: "/:path((?!financeiro(?:[/.]|$)|360(?:[/.]|$)|360-static/|_next/|_vercel/|\\.well-known/).+)", destination: "/financeiro/:path", permanent: false },
     ];
   },
 };

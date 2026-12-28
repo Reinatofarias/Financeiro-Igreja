@@ -15,7 +15,7 @@ export type Ark = {
   starts_at: string | null;
   for_leaders: boolean;
 };
-export type Leader = { level: GrantLevel; sector_id: string | null; ark_id: string | null; person_id: string; full_name: string };
+export type Leader = { level: GrantLevel; sector_id: string | null; ark_id: string | null; person_id: string; full_name: string; is_helper: boolean };
 export type Person = {
   id: string;
   full_name: string;
@@ -56,6 +56,14 @@ export const listLeaders = cache(async (org: string): Promise<Leader[]> => {
 
 export const mySectors = async (me: ChurchContext) => (await listSectors(me.org.id)).filter((s) => me.leadsSector(s.id));
 export const myArks = async (me: ChurchContext) => (await listArks(me.org.id)).filter((a) => me.leadsArk(a.id));
+
+/** Quem lidera e quem auxilia um setor ou uma arca. */
+export function leadership(leaders: Leader[], id: string) {
+  const here = leaders.filter((l) => l.sector_id === id || l.ark_id === id);
+  const names = (helper: boolean) => here.filter((l) => l.is_helper === helper).map((l) => l.full_name).join(", ");
+  const leader = names(false), helpers = names(true);
+  return { leader, helpers: here.filter((l) => l.is_helper).length, text: `${leader ? `Líder: ${leader}.` : "Ainda sem líder."}${helpers ? ` Auxiliares: ${helpers}.` : ""}` };
+}
 
 /** Quantas pessoas há em cada setor ou arca que quem está logado cuida. */
 export async function countPeople(table: "sector_people" | "ark_people", ids: string[]): Promise<Map<string, number>> {

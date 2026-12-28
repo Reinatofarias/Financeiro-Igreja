@@ -27,7 +27,7 @@ export default async function PainelPage() {
     countOpenPrayers(me.org.id),
   ]);
   const missing = me.isAdmin
-    ? [...sectors.filter((s) => !leaders.some((l) => l.sector_id === s.id)), ...arks.filter((a) => !leaders.some((l) => l.ark_id === a.id))]
+    ? [...sectors.filter((s) => !leaders.some((l) => l.sector_id === s.id && !l.is_helper)), ...arks.filter((a) => !leaders.some((l) => l.ark_id === a.id && !l.is_helper))]
     : [];
   return (
     <>

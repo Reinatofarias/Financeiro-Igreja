@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { countPeople, listLeaders, mySectors } from "../data";
+import { countPeople, leadership, listLeaders, mySectors } from "../data";
 import { GroupCards } from "../group-cards";
 import { PageHeader } from "@/components/ui";
 import { requireChurch } from "@/lib/auth/church";
@@ -21,7 +21,7 @@ export default async function SetoresPage() {
           name: s.name,
           detail: s.description ?? "",
           people: counts.get(s.id) ?? 0,
-          leaders: leaders.filter((l) => l.sector_id === s.id).map((l) => l.full_name),
+          ...leadership(leaders, s.id),
         }))}
       />
     </>

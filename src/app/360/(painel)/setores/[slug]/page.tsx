@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { listLeaders, mySectors } from "../../data";
+import { leadership, listLeaders, mySectors } from "../../data";
 import { listDutyRoles } from "../../escalas/data";
 import { DutyRoles } from "../../escalas/forms";
 import { AddPerson } from "../../forms";
@@ -23,10 +23,13 @@ export default async function SetorPage({ params }: { params: Promise<{ slug: st
     listDutyRoles(sector.id),
   ]);
   const people = ((data ?? []) as unknown as { person: ListedPerson | null }[]).flatMap((r) => r.person ?? []).sort((a, b) => a.full_name.localeCompare(b.full_name, "pt-BR"));
-  const names = leaders.filter((l) => l.sector_id === sector.id).map((l) => l.full_name).join(", ");
+  const lead = leadership(leaders, sector.id);
   return (
     <>
-      <PageHeader title={sector.name} description={names ? `Liderança: ${names}` : "Ainda sem líder."} actions={roles && <ButtonLink href={`/360/escalas/nova?setor=${sector.slug}`}>Nova escala</ButtonLink>} />
+      <PageHeader title={sector.name} description={lead.text} actions={<>
+        {me.isAdmin && <ButtonLink href={`/360/usuarios?setor=${sector.slug}${lead.leader ? "&auxiliar=1" : ""}`} variant="secondary">{lead.leader ? "Adicionar auxiliar" : "Definir líder"}</ButtonLink>}
+        {roles && <ButtonLink href={`/360/escalas/nova?setor=${sector.slug}`}>Nova escala</ButtonLink>}
+      </>} />
       <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
         {people.length ? <PeopleList people={people} group={{ sector: sector.id }} /> : <EmptyState title="Ninguém neste setor ainda." />}
         <div className="space-y-5">
