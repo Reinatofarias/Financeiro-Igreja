@@ -1,18 +1,4 @@
-/** Plano anual de temáticas da igreja. Cada mês tem um tema e quatro semanas. */
-export const TEMA_ANO = 2027;
-/** O mesmo plano, para baixar e compartilhar. Se um tema mudar aqui, o PDF precisa ser refeito. */
-export const TEMA_PDF = "/Despertamento-2027-Comunidade-Proclamai.pdf";
-export const TEMA_INTRO = "Um ano de despertar espiritual: ouvir a voz de Deus, reconhecer nossa identidade em Cristo, viver pela Palavra, manifestar o Espírito e cumprir o propósito do Senhor.";
-export const TEMA_PROPOSTA = "A proposta é que o despertamento não seja apenas um assunto pregado durante o ano, mas uma jornada de transformação: despertar para ouvir, conhecer, viver e cumprir a vontade de Deus.";
-
-/** Cada etapa cobre três meses, na ordem do ano. */
-export const ETAPAS = [
-  { nome: "Ouvir", periodo: "Janeiro a março", texto: "Despertar para Deus, para a realidade espiritual e para a liberdade em Cristo." },
-  { nome: "Conhecer", periodo: "Abril a junho", texto: "Despertar para a identidade, a Palavra e a ação do Espírito." },
-  { nome: "Viver", periodo: "Julho a setembro", texto: "Despertar para a santidade, a comunhão e o serviço." },
-  { nome: "Cumprir", periodo: "Outubro a dezembro", texto: "Despertar para a missão, a perseverança e a consagração." },
-];
-
+/** Despertamento 2027, o plano anual de temáticas da igreja. Cada mês tem um tema e quatro semanas. */
 /** De janeiro a dezembro. O tema completa a frase "Despertar para...". */
 export const TEMAS: { tema: string; semanas: [string, string, string, string] }[] = [
   { tema: "a voz de Deus", semanas: ["O despertar começa quando Deus fala.", "Aprendendo a reconhecer a voz do Senhor.", "Quando ouvir exige uma resposta.", "Uma geração sensível à direção de Deus."] },
@@ -29,13 +15,13 @@ export const TEMAS: { tema: string; semanas: [string, string, string, string] }[
   { tema: "uma vida de consagração e continuidade", semanas: ["Uma vida inteiramente entregue a Deus.", "Consagração que vai além das palavras.", "Mantendo a chama acesa.", "Um despertamento que não termina aqui."] },
 ];
 
+export type Tema = { mes: number; tema: string; semana: number; frase: string };
+
 /**
- * Posição de hoje no ano temático, de 0 (janeiro, semana 1) a 47 (dezembro, semana 4), no horário de Pernambuco.
+ * Tema do mês e da semana de um dia de 2027.
  * As semanas viram nos dias 1, 8, 15 e 22, então o primeiro domingo do mês cai sempre na semana 1; a quarta vai até o fim do mês.
- * Antes do ano começar devolve -1; depois que ele termina, 48.
  */
-export function semanaDoAno(agora: Date): number {
-  const [ano, mes, dia] = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Recife" }).format(agora).split("-").map(Number);
-  if (ano !== TEMA_ANO) return ano < TEMA_ANO ? -1 : TEMAS.length * 4;
-  return (mes - 1) * 4 + Math.min(3, Math.floor((dia - 1) / 7));
+export function temaDoDia(mes: number, dia: number): Tema {
+  const semana = Math.min(3, Math.floor((dia - 1) / 7));
+  return { mes, tema: TEMAS[mes].tema, semana: semana + 1, frase: TEMAS[mes].semanas[semana] };
 }

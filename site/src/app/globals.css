@@ -172,7 +172,7 @@ address { font-style: normal; }
 .leitura-inicio .grande { margin-top: 1rem; color: #f0cfcb; }
 .hoje-dia { font: 700 1.1rem/1.3 var(--titulo); }
 .hoje dl { display: grid; margin-block: 1rem 1.75rem; }
-.hoje dl > div { display: grid; grid-template-columns: 11rem 1fr; align-items: baseline; gap: 1rem; padding-block: .9rem; border-top: 1px solid rgb(255 255 255 / .22); }
+.hoje dl > div { display: grid; grid-template-columns: 13rem 1fr; align-items: baseline; gap: 1rem; padding-block: .9rem; border-top: 1px solid rgb(255 255 255 / .22); }
 .hoje dt { opacity: .8; }
 .hoje dd { font: 800 clamp(1.35rem, 2.4vw, 1.9rem)/1.15 var(--titulo); letter-spacing: -.02em; }
 .hoje > p + p { margin-block: .5rem 1.25rem; }
@@ -215,32 +215,12 @@ address { font-style: normal; }
 .abertura-simbolo > div { position: absolute; inset: 8.5%; border-radius: 50%; overflow: hidden; background: var(--vinho-fundo); }
 .abertura-simbolo img { object-fit: cover; }
 
-/* Despertamento: a página vai da noite para o dia conforme o ano avança. */
-.letreiro { display: block; font: 400 clamp(1.9rem, 5.1vw, 4.6rem)/1.15 var(--fonte-letreiro), var(--titulo); letter-spacing: 0; text-transform: uppercase; overflow-wrap: normal; }
-.letreiro > span { display: block; }
-.tema { margin-top: 2.25rem; padding-left: 1.25rem; border-left: 3px solid currentColor; }
+/* Tema do mês e da semana, junto da leitura do dia */
+.tema { margin-top: 2rem; padding-left: 1.25rem; border-left: 3px solid currentColor; }
 .tema-rotulo { font-weight: 700; }
-.tema-semana { font: 800 clamp(1.5rem, 2.7vw, 2.2rem)/1.15 var(--titulo); letter-spacing: -.02em; text-wrap: balance; margin-block: .35rem .5rem; }
-.leitura-inicio .tema .elo { color: #fff; margin-top: .5rem; }
-.abertura-texto > .acoes { margin-top: 2rem; }
-.etapa { padding-block: var(--vao); --fio: rgb(255 255 255 / .24); color: #fff; background: var(--noite); }
-.etapa:nth-child(2) { background: var(--vinho); }
-.etapa:nth-child(n + 3) { --fio: #dcbfba; color: var(--tinta); background: #f0d8d3; }
-.etapa:nth-child(4) { --fio: var(--linha); background: var(--claro); }
-.etapa .largura { display: grid; grid-template-columns: 1fr 1.6fr; gap: 3rem clamp(2rem, 6vw, 6rem); }
-.etapa-titulo { position: sticky; top: 7rem; align-self: start; }
-.etapa h2 { font-size: clamp(3rem, 6.6vw, 5.75rem); font-weight: 900; letter-spacing: -.045em; margin-bottom: 1.25rem; }
-.etapa-titulo p { max-width: 32ch; }
-.etapa-meses { display: grid; gap: clamp(3rem, 5vw, 4.5rem); }
-.etapa-mes { font-weight: 700; }
-.etapa h3 { font-size: clamp(1.8rem, 3.4vw, 2.9rem); margin-block: .3rem 1.25rem; }
-.etapa h3 span { display: block; font-weight: 400; }
-.etapa:nth-child(n + 3) :is(h2, h3) { color: var(--vinho); }
-.etapa li { display: grid; grid-template-columns: 7.5rem 1fr; gap: 1rem; padding-block: .8rem; border-top: 1px solid var(--fio); font-size: 1.1rem; line-height: 1.4; }
-.etapa li > span { font-size: 1rem; line-height: 1.54; opacity: .8; }
-.etapa li[aria-current] { margin-inline: -1rem; padding-inline: 1rem; border-color: transparent; border-radius: .9rem; background: #fff; color: var(--vinho); font-weight: 700; }
-.etapa li[aria-current] > span { opacity: 1; }
-.etapa li[aria-current] + li { border-color: transparent; }
+.tema-mes { font: 800 clamp(1.5rem, 2.7vw, 2.2rem)/1.15 var(--titulo); letter-spacing: -.02em; text-wrap: balance; margin-block: .35rem .5rem; }
+.plano-mes { display: grid; gap: .2rem; margin-top: .75rem; }
+.plano-mes h3 { font-size: clamp(1.7rem, 3.2vw, 2.6rem); color: var(--vinho); }
 
 .passo { background: var(--luz); color: #fff; }
 .passo > .largura { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2rem 4rem; align-items: center; padding-block: clamp(3.5rem, 6vw, 5rem); }
@@ -452,12 +432,11 @@ fieldset label:has(:focus-visible) { outline: 3px solid var(--brasa); outline-of
   .simbolo-pausa { bottom: 30%; right: 9%; }
   .hero h1 { margin-right: 0; font-size: clamp(3rem, 14.5vw, 6rem); }
   .hero-sub { margin-top: 1.25rem; }
-  .cultos .largura, .explorador, .projetos-grade, .visita, .recebem ul, .gestao .largura, .abertura > .largura, .arcas-inicio .largura, .leitura-inicio > .largura, .sobre-quem .largura, .historia .largura, .etapa .largura, .pastores article, .contribuir, .contato { grid-template-columns: minmax(0, 1fr); }
+  .cultos .largura, .explorador, .projetos-grade, .visita, .recebem ul, .gestao .largura, .abertura > .largura, .arcas-inicio .largura, .leitura-inicio > .largura, .sobre-quem .largura, .historia .largura, .pastores article, .contribuir, .contato { grid-template-columns: minmax(0, 1fr); }
   .contribuir { gap: 1.75rem; }
   .contribuir > div:nth-child(3) { margin-top: 2.5rem; }
   .principios { grid-template-columns: 1fr; }
-  .historia-titulo, .etapa-titulo { position: static; }
-  .letreiro { margin-top: 2.25rem; }
+  .historia-titulo { position: static; }
   .pastores article:nth-child(even) .pastor-foto { order: 0; }
   .cartas.quatro, .cartas.tres { grid-template-columns: repeat(2, 1fr); }
   .explorador { gap: 1.5rem; margin-top: 2rem; }
@@ -491,7 +470,8 @@ fieldset label:has(:focus-visible) { outline: 3px solid var(--brasa); outline-of
   .plano thead { display: none; }
   .plano tr { display: grid; grid-template-columns: 3.2rem 1fr; padding-block: 1rem; border-top: 1px solid var(--linha); }
   .plano tbody :is(td, th) { border: 0; padding: .1rem .25rem; grid-column: 2; }
-  .plano td[data-rotulo] { display: grid; grid-template-columns: 9rem 1fr; align-items: baseline; }
+  .plano td[data-rotulo] { display: grid; grid-template-columns: 10.5rem 1fr; align-items: baseline; }
+  .plano tbody td[data-vazio="true"] { display: none; }
   .plano tbody td:first-child { grid-column: 1; grid-row: 1 / span 4; }
   .plano tbody th small { display: inline; margin-left: .6rem; }
   .plano td[data-rotulo]::before { content: attr(data-rotulo); font-size: .88rem; color: var(--cinza); }
@@ -508,7 +488,7 @@ fieldset label:has(:focus-visible) { outline: 3px solid var(--brasa); outline-of
   .cartas.quatro .carta-nome { font-size: 1.1rem; }
   .rodape-grade { grid-template-columns: 1fr; }
   .cultos ul { gap: 1rem; }
-  .ficha > div, .etapa li { grid-template-columns: 1fr; gap: 0; }
+  .ficha > div { grid-template-columns: 1fr; gap: 0; }
   .hero .botao, .convite .botao, .passo .botao { flex: 1 1 100%; }
 }
 @media (prefers-reduced-motion: reduce) {

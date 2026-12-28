@@ -1,37 +1,23 @@
 import type { Metadata } from "next";
-import localFont from "next/font/local";
 import { Abertura } from "@/components/abertura";
-import { Jornada, TemaDaSemana } from "@/components/despertamento";
 import { Icone } from "@/components/icones";
-import { LeituraDeHoje, PlanoDeLeitura } from "@/components/leitura";
-import { TEMA_ANO, TEMA_INTRO, TEMA_PDF, TEMA_PROPOSTA } from "@/lib/despertamento";
+import { LeituraDeHoje, PlanoDeLeitura, TemaDeHoje } from "@/components/leitura";
+import { PLANO_ANO } from "@/lib/plano";
 
-// O letreiro das artes de 2027.
-const letreiro = localFont({ src: "../despertamento.ttf", variable: "--fonte-letreiro" });
+const PDF = `/Plano-de-Leitura-${PLANO_ANO}-Comunidade-Proclamai.pdf`;
 
-export const metadata: Metadata = { title: `Despertamento ${TEMA_ANO}: temas do ano e leitura bíblica`, description: `${TEMA_INTRO} Veja o tema de cada mês e semana e a leitura bíblica do dia.` };
+export const metadata: Metadata = { title: `Plano de Leitura ${PLANO_ANO}`, description: "A Bíblia inteira em um ano com a Comunidade Proclamai: história e fundamentos, sabedoria e profecia, Jesus e Igreja, dia a dia." };
 
 export default function Leitura() {
   return (
-    <div className={letreiro.variable}>
-      <Abertura titulo={<span className="letreiro">Despertamento <span>{TEMA_ANO}</span></span>} foto="/fotos/adriano.webp" foco="58% 40%">
-        <p>{TEMA_INTRO}</p>
-        <TemaDaSemana />
-        <div className="acoes">
-          <a className="botao claro" href="#temas">Ver os temas do ano</a>
-          <a className="botao contorno" href="#leitura">Leitura de hoje</a>
-          <a className="botao contorno" href={TEMA_PDF} download><Icone nome="baixar" /> Baixar o PDF</a>
-        </div>
-      </Abertura>
-      <Jornada />
-      <section className="versiculo"><div className="largura"><p>{TEMA_PROPOSTA}</p></div></section>
-      <section id="leitura" className="leitura-inicio">
+    <>
+      <Abertura titulo={`Plano de Leitura ${PLANO_ANO}`} foto="/fotos/adriano.webp" foco="58% 40%"><TemaDeHoje /><LeituraDeHoje /></Abertura>
+      <section className="secao">
         <div className="largura">
-          <div><h2>Leitura bíblica do dia</h2><p className="grande">“Lâmpada para os meus pés é tua palavra.”</p></div>
-          <LeituraDeHoje />
+          <div className="titulo-linha"><h2>A Bíblia inteira em um ano</h2><a className="botao" href={PDF} download><Icone nome="baixar" /> Baixar o PDF</a></div>
+          <PlanoDeLeitura />
         </div>
       </section>
-      <section className="secao"><div className="largura"><PlanoDeLeitura /></div></section>
-    </div>
+    </>
   );
 }
