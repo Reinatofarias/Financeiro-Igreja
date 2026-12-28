@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-type Item = { href: string; name: string; detail: string; people: number; leaders: string[]; color?: string };
+type Item = { href: string; name: string; detail: string; people: number; leaders: string[]; color?: string; note?: string };
 
 export function GroupCards({ items }: { items: Item[] }) {
   return (
@@ -13,6 +13,7 @@ export function GroupCards({ items }: { items: Item[] }) {
               {i.name}
             </span>
             <span className="mt-1 text-sm text-muted">{i.detail}</span>
+            {i.note && <span className="mt-1 text-xs text-muted">{i.note}</span>}
             <span className="mt-auto flex items-baseline justify-between gap-3 pt-4 text-sm">
               <span className={i.leaders.length ? "min-w-0 truncate" : "text-warn"}>{i.leaders.join(", ") || "Sem líder"}</span>
               <span className="num shrink-0 text-muted">{i.people === 1 ? "1 pessoa" : `${i.people} pessoas`}</span>
