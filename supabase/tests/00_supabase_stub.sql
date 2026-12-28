@@ -13,6 +13,7 @@ create table auth.users (
   email_confirmed_at timestamptz default now(),
   raw_user_meta_data jsonb default '{}'::jsonb
 );
+create table auth.mfa_factors (id uuid primary key default gen_random_uuid(), user_id uuid references auth.users (id), status text);
 create function auth.jwt() returns jsonb language sql stable as $$
   select coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb $$;
 create function auth.uid() returns uuid language sql stable as $$

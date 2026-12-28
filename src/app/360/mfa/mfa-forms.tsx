@@ -5,11 +5,12 @@ import { startMfaEnroll, verifyMfa, type EnrollState } from "@/app/auth-actions"
 import { FormMessage, SubmitButton } from "@/components/form";
 import { buttonStyles, Field, Input } from "@/components/ui";
 
-function CodeForm({ factorId }: { factorId: string }) {
+function CodeForm({ factorId, next }: { factorId: string; next?: "conta" }) {
   const [state, action] = useActionState(verifyMfa, null);
   return (
     <form action={action} className="flex flex-col gap-4">
       <input type="hidden" name="factorId" value={factorId} />
+      {next && <input type="hidden" name="next" value={next} />}
       <Field label="Código" htmlFor="code">
         <Input id="code" name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9 ]{6,7}" maxLength={7} required autoFocus />
       </Field>
@@ -23,7 +24,7 @@ export function MfaVerify({ factorId }: { factorId: string }) {
   return <CodeForm factorId={factorId} />;
 }
 
-export function MfaEnroll() {
+export function MfaEnroll({ next }: { next?: "conta" }) {
   const [enroll, setEnroll] = useState<EnrollState | undefined>(undefined);
   const [copied, setCopied] = useState(false);
   useEffect(() => {
@@ -45,7 +46,7 @@ export function MfaEnroll() {
       <a href={enroll.uri} className={`${buttonStyles.primary} sm:hidden`}>Abrir no autenticador</a>
       <p className="break-all rounded bg-bg p-2 text-center font-mono text-xs">{enroll.secret}</p>
       <button type="button" className={buttonStyles.secondary} onClick={() => navigator.clipboard.writeText(enroll.secret).then(() => setCopied(true), () => setCopied(false))}>{copied ? "Chave copiada" : "Copiar a chave"}</button>
-      <CodeForm factorId={enroll.factorId} />
+      <CodeForm factorId={enroll.factorId} next={next} />
     </div>
   );
 }

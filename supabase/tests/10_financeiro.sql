@@ -186,6 +186,10 @@ begin
   perform tests.login('operador@igreja.test');
   perform tests.eq((select count(*) from public.donors), 0::bigint, 'operador não vê doadores');
   perform tests.login('tesoureiro@igreja.test', 'aal1');
+  perform tests.eq((select count(*) from public.donors), 1::bigint, 'tesoureiro sem autenticador entra só com a senha');
+  perform tests.logout();
+  insert into auth.mfa_factors (user_id, status) values (tests.user_id('tesoureiro@igreja.test'), 'verified');
+  perform tests.login('tesoureiro@igreja.test', 'aal1');
   perform tests.eq((select count(*) from public.donors), 0::bigint, 'tesoureiro sem 2FA não vê doadores');
   perform tests.eq((select count(*) from public.audit_log), 0::bigint, 'tesoureiro sem 2FA não vê auditoria');
   perform tests.login('auditor@igreja.test');

@@ -23,7 +23,7 @@ export type NavIcon =
   | "logout"
   | "people"
   | "ark"
-  | "key"
+  | "key" | "user"
   | "back"
   | "more";
 
@@ -57,6 +57,7 @@ const PATHS: Record<NavIcon, string> = {
   close: "M6 6l12 12M18 6 6 18",
   people: "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM2 21c.5-4 3-6 7-6s6.5 2 7 6M16 3.500a4 4 0 0 1 0 7M18 15.500c2.5.7 3.7 2.5 4 5.5",
   ark: "M3 13h18l-2.5 7h-13L3 13ZM6 13V8h12v5M12 8V3M9.5 5h5",
+  user: "M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21c.6-4 3.6-6 8-6s7.4 2 8 6",
   key: "M15 9a4 4 0 1 0-4 4l1-1h2v-2h2l-.5-1ZM11 13l-7 7v1h3v-2h2v-2l2-2",
   back: "M19 12H5M11 6l-6 6 6 6",
   more: "M4 6h16M4 12h16M4 18h16",

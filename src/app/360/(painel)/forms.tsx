@@ -178,7 +178,6 @@ const LEVELS = [
   { value: "aprovador", label: "Aprovador", help: "Aprova pagamentos no financeiro." },
   { value: "auditor", label: "Conselho fiscal", help: "Consulta o financeiro sem alterar nada." },
   { value: "lideranca", label: "Liderança (resumo financeiro)", help: "Vê só os totais do financeiro." },
-  { value: "admin", label: "Administrador", help: "Acesso a tudo, inclusive criar usuários." },
 ];
 
 export function NewAccessForm({ sectors, arks, entryUrl }: { sectors: Option[]; arks: Option[]; entryUrl: string }) {
@@ -237,7 +236,7 @@ function LoginBox({ login, entryUrl, title }: { login: Login; entryUrl: string; 
   const [copied, setCopied] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => box.current?.focus(), []);
-  const message = `Olá, ${login.name.split(" ")[0]}! Seu acesso ao Proclamai360 está pronto.\n\nEndereço: ${entryUrl}\nE-mail: ${login.email}\nSenha provisória: ${login.password}\n\nNo primeiro acesso você cria a sua senha e ativa a verificação em duas etapas. Antes de entrar, instale no celular o Google Authenticator ou o Microsoft Authenticator.`;
+  const message = `Olá, ${login.name.split(" ")[0]}! Seu acesso ao Proclamai360 está pronto.\n\nEndereço: ${entryUrl}\nE-mail: ${login.email}\nSenha provisória: ${login.password}\n\nNo primeiro acesso o sistema pede para você criar a sua senha.`;
   return (
     <div ref={box} tabIndex={-1} role="status" className="w-full rounded-xl border border-income/30 bg-income/5 p-4 text-sm outline-none">
       <p className="font-medium text-income">{title}. Envie estes dados para {login.name}:</p>

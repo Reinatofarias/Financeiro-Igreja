@@ -27,7 +27,7 @@ export function NewMemberForm({ siteUrl }: { siteUrl: string }) {
         <Field label="Nome" htmlFor="nm-name"><Input id="nm-name" name="name" required maxLength={120} autoComplete="off" /></Field>
         <Field label="E-mail" htmlFor="nm-email"><Input id="nm-email" name="email" type="email" required autoComplete="off" /></Field>
         <Field label="Perfil" htmlFor="nm-role">
-          <Select id="nm-role" name="role" defaultValue="operador">{ROLES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</Select>
+          <Select id="nm-role" name="role" defaultValue="operador">{ROLES.filter(([v]) => v !== "admin").map(([v, l]) => <option key={v} value={v}>{l}</option>)}</Select>
         </Field>
         <SubmitButton>Cadastrar</SubmitButton>
       </form>
@@ -86,7 +86,7 @@ export function OrgForm({ org }: { org: { name: string; legal_name: string | nul
         <Field label="CNPJ" htmlFor="o-doc"><Input id="o-doc" name="document" defaultValue={org.document ?? ""} /></Field>
         <Field label="Fuso horário" htmlFor="o-tz" hint="Ex.: America/Recife"><Input id="o-tz" name="timezone" defaultValue={org.timezone} required /></Field>
       </div>
-      <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="require_mfa" defaultChecked={org.require_mfa} /> Exigir verificação em duas etapas para todos os usuários (recomendado)</label>
+      <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="require_mfa" defaultChecked={org.require_mfa} /> Exigir verificação em duas etapas para o administrador (recomendado)</label>
       <FormMessage state={state} />
       <SubmitButton>Salvar</SubmitButton>
     </form>

@@ -4,6 +4,7 @@ import { MobileNav, NavLinks, type NavGroup } from "@/components/nav-links";
 
 /** Moldura das telas: menu lateral no computador, topo e barra de baixo no celular. */
 export function Shell({ area, groups, userName, userRole, children }: { area: string; groups: NavGroup[]; userName: string; userRole: string; children: ReactNode }) {
+  const menu: NavGroup[] = [...groups, { label: "Você", items: [{ href: "/360/conta", label: "Minha conta", icon: "user" }] }];
   const initials = userName
     .split(/[\s@.]+/)
     .filter(Boolean)
@@ -22,7 +23,7 @@ export function Shell({ area, groups, userName, userRole, children }: { area: st
           <Logo className="h-10" />
         </div>
         <nav className="px-3 pb-4" aria-label="Principal">
-          <NavLinks groups={groups} />
+          <NavLinks groups={menu} />
         </nav>
         <div className="mx-3 mb-4 mt-auto flex items-center gap-3 rounded-lg bg-black/15 p-3 text-sm">
           <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white/20 text-xs font-semibold">{initials || "?"}</span>
@@ -40,7 +41,7 @@ export function Shell({ area, groups, userName, userRole, children }: { area: st
         <div className="mx-auto max-w-6xl space-y-5">{children}</div>
       </main>
 
-      <MobileNav groups={groups} signOut={signOut} />
+      <MobileNav groups={menu} signOut={signOut} />
     </div>
   );
 }

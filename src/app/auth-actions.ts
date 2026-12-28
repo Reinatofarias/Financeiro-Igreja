@@ -1,7 +1,9 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { getContext } from "@/lib/auth/context";
 import { createClient } from "@/lib/supabase/server";
 import { env } from "@/lib/env";
 import { passwordNeedsCode } from "@/lib/auth/password-code";
@@ -92,7 +94,21 @@ export async function verifyMfa(_: ActionState, form: FormData): Promise<ActionS
   const supabase = await createClient();
   const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId, code });
   if (error) return { ok: false, message: "Código inválido ou expirado. Tente o código atual do aplicativo." };
-  redirect("/360/painel");
+  redirect(form.get("next") === "conta" ? "/360/conta" : "/360/painel");
+}
+
+/** Desliga as duas etapas. O Supabase só aceita de quem entrou com o código. */
+export async function disableMfa(): Promise<ActionState> {
+  if ((await getContext())?.role === "admin") return { ok: false, message: "Quem administra o sistema precisa manter as duas etapas ativas." };
+  const supabase = await createClient();
+  const { data: factors } = await supabase.auth.mfa.listFactors();
+  for (const f of factors?.totp ?? []) {
+    const { error } = await supabase.auth.mfa.unenroll({ factorId: f.id });
+    if (error) return { ok: false, message: "Não foi possível desativar agora. Saia, entre de novo com o código e tente outra vez." };
+  }
+  await supabase.auth.refreshSession();
+  revalidatePath("/360/conta");
+  return { ok: true, message: "Duas etapas desativadas." };
 }
 
 // ---------------------------------------------------------------- primeira organização

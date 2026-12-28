@@ -18,7 +18,8 @@ export async function createMember(_: NewMemberState, form: FormData): Promise<N
     .object({
       name: z.string().trim().min(2, "Informe o nome.").max(120),
       email: z.string().trim().toLowerCase().email("E-mail inválido."),
-      role: z.enum(roles),
+      // A administração fica com duas pessoas (o banco confere); ninguém nasce administrador por aqui.
+      role: z.enum(roles).exclude(["admin"]),
     })
     .safeParse(Object.fromEntries(form));
   if (!parsed.success) return { ok: false, message: parsed.error.issues[0].message };

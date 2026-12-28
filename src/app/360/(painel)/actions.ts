@@ -127,7 +127,8 @@ export async function updateArk(_: ActionState, form: FormData): Promise<ActionS
 }
 
 // ---------------------------------------------------------------- usuários (só administrador)
-const FINANCE = ["admin", "tesoureiro", "operador", "aprovador", "auditor", "lideranca"] as const;
+// Administrador não entra aqui: são só duas pessoas, e a troca é feita em Configurações (o banco confere o limite).
+const FINANCE = ["tesoureiro", "operador", "aprovador", "auditor", "lideranca"] as const;
 
 export type NewAccessState = (NonNullable<ActionState> & { login?: { name: string; email: string; password: string; phone: string } }) | null;
 

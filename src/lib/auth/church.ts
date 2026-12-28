@@ -2,7 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { getClaims, getContext, type Organization, type Role } from "@/lib/auth/context";
+import { getClaims, getContext, getMfaPending, type Organization, type Role } from "@/lib/auth/context";
 
 export type GrantLevel = "supervisor_arcas" | "lider_arca" | "lider_setor";
 
@@ -17,12 +17,12 @@ export type Grant = { level: GrantLevel; sector_id: string | null; ark_id: strin
 export type ChurchContext = {
   userId: string;
   name: string;
-  org: Pick<Organization, "id" | "name" | "timezone" | "require_mfa">;
+  org: Pick<Organization, "id" | "name" | "timezone">;
   /** Perfil no financeiro, quando a pessoa tem um. */
   financeRole: Role | null;
   /** Administrador com a verificação em duas etapas em dia. */
   isAdmin: boolean;
-  /** Falta a verificação em duas etapas: o banco recusa ler e gravar pessoas. */
+  /** Falta o código das duas etapas: o banco recusa ler e gravar pessoas. */
   needsMfa: boolean;
   grants: Grant[];
   isLeader: boolean;
@@ -37,11 +37,12 @@ export const getChurch = cache(async (): Promise<ChurchContext | null> => {
   const claims = await getClaims();
   if (!claims?.sub) return null;
   const supabase = await createClient();
-  const [finance, { data, error }] = await Promise.all([
+  const [finance, needsMfa, { data, error }] = await Promise.all([
     getContext(),
+    getMfaPending(),
     supabase
       .from("access_grants")
-      .select("level, sector_id, ark_id, organization:organizations(id, name, timezone, require_mfa), person:people(full_name)")
+      .select("level, sector_id, ark_id, organization:organizations(id, name, timezone), person:people(full_name)")
       .eq("user_id", claims.sub)
       .is("revoked_at", null),
   ]);
@@ -59,7 +60,7 @@ export const getChurch = cache(async (): Promise<ChurchContext | null> => {
     org,
     financeRole: finance?.role ?? null,
     isAdmin,
-    needsMfa: org.require_mfa && claims.aal !== "aal2",
+    needsMfa,
     grants,
     isLeader: grants.length > 0,
     leadsSector: (id) => isAdmin || grants.some((g) => g.sector_id === id),
