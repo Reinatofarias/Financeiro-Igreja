@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Care } from "./care";
+import { NextSteps } from "./next-steps";
 import { countPeople, listLeaders, meetingLabel, myArks, mySectors } from "../data";
 import { countOpenPrayers } from "../arcas/data";
 import { listRosters } from "../escalas/data";
@@ -25,7 +26,7 @@ export default async function PainelPage() {
   ]);
   const [bySector, byArk, rosters, prayers, waiting] = await Promise.all([
     countPeople("sector_people", sectors.map((s) => s.id)), countPeople("ark_people", arks.map((a) => a.id)),
-    listRosters(sectors.map((s) => s.id), todayIn(me.org.timezone), false, 5),
+    listRosters(sectors.map((s) => s.id), todayIn(me.org.timezone)),
     countOpenPrayers(me.org.id),
     countWaiting(sectors.map((s) => s.id)),
   ]);
@@ -36,6 +37,7 @@ export default async function PainelPage() {
   return (
     <>
       <PageHeader title={`Olá, ${me.name.split(/[\s@]/)[0]}`} description={me.oversees ? "A igreja inteira em um só lugar." : "O que você cuida na igreja."} />
+      {!me.oversees && <NextSteps me={me} arks={supervises ? arks.filter((a) => me.grants.some((g) => g.ark_id === a.id)) : arks} sectors={sectors} people={bySector} waiting={waiting} rosters={rosters} />}
       <InstallTip />
       {me.oversees && (
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -61,7 +63,7 @@ export default async function PainelPage() {
             <h2 className="text-[15px] font-semibold tracking-tight">Próximas escalas</h2>
             <ButtonLink variant="ghost" href="/360/escalas">Ver todas</ButtonLink>
           </div>
-          <RosterList rosters={rosters} sectorName={(id) => (sectors.length > 1 ? sectors.find((s) => s.id === id)?.name : undefined)} />
+          <RosterList rosters={rosters.slice(0, 5)} sectorName={(id) => (sectors.length > 1 ? sectors.find((s) => s.id === id)?.name : undefined)} />
         </section>
       )}
       {missing.length > 0 && (

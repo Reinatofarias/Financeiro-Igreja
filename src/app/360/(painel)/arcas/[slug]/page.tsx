@@ -98,8 +98,8 @@ export default async function ArcaPage({ params }: { params: Promise<{ slug: str
           </section>
         </div>
         <div className="space-y-5">
-          <Card title="Adicionar pessoa"><AddPerson ark={ark.id} newHref={`/360/pessoas/nova?arca=${ark.slug}`} /></Card>
-          <Card title="Dia e local do encontro"><ArkForm ark={ark} weekdays={WEEKDAYS} /></Card>
+          <div id="adicionar" className="scroll-mt-20"><Card title="Adicionar pessoa"><AddPerson ark={ark.id} newHref={`/360/pessoas/nova?arca=${ark.slug}`} /></Card></div>
+          <div id="encontro" className="scroll-mt-20"><Card title="Dia e local do encontro"><ArkForm ark={ark} weekdays={WEEKDAYS} /></Card></div>
         </div>
       </div>
     </>
