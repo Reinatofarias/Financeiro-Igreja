@@ -7,11 +7,13 @@ import { requireChurch } from "@/lib/auth/church";
 export const metadata = { title: "Configurações" };
 
 const AREAS = [
+  { href: "/360/configuracoes/igreja", name: "Dados da igreja", detail: "Nome, contato, endereço, logo e cor." },
   { href: "/360/configuracoes/acessos", name: "Quem vê o quê", detail: "O que cada nível enxerga no sistema e quem está em cada um." },
   { href: "/360/usuarios", name: "Usuários", detail: "Criar um acesso, recriar a entrada de alguém ou retirar." },
   { href: "/360/configuracoes/arcas-e-setores", name: "Arcas e setores", detail: "Criar, renomear, desativar ou reativar." },
   { href: "/360/configuracoes/avisos", name: "Avisos do sistema", detail: "Escolher quais avisos a igreja manda, e a quem." },
-  { href: "/financeiro/configuracoes", name: "Dados da igreja e financeiro", detail: "Nome, CNPJ, perfis do financeiro e aprovação de despesas." },
+  { href: "/360/configuracoes/mensagens", name: "Mensagens prontas", detail: "O texto do WhatsApp para visitantes, arcas, escalas, eventos e Kids." },
+  { href: "/financeiro/configuracoes", name: "Financeiro", detail: "Perfis do financeiro, aprovação de despesas e fechamento." },
 ];
 
 export default async function ConfiguracoesPage() {

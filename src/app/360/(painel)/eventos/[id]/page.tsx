@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { getEvent, listRegistrations } from "../data";
-import { DoorList, StatusForms } from "../forms";
+import { DoorList, DownloadList, StatusForms } from "../forms";
 import { Badge, buttonStyles, ButtonLink, Card, PageHeader, Stat } from "@/components/ui";
 import { requireChurch } from "@/lib/auth/church";
 import { env } from "@/lib/env";
@@ -38,7 +38,7 @@ export default async function EventoPage({ params }: { params: Promise<{ id: str
               : event.status === "cancelado" ? registrations.length > 0 && "Avise quem se inscreveu pelos botões do WhatsApp abaixo."
               : "Confira os dados e publique para abrir as inscrições."}
           </p>
-          {me.oversees && <StatusForms id={id} status={event.status} hasPeople={registrations.length > 0} />}
+          {me.oversees && <StatusForms id={id} status={event.status} people={people} />}
         </div>
       </Card>
       {(event.registration || registrations.length > 0) && (
@@ -48,7 +48,7 @@ export default async function EventoPage({ params }: { params: Promise<{ id: str
             <Stat label="Já chegaram" value={arrived} help={people ? (people > arrived ? `faltam ${people - arrived}` : "todos chegaram") : undefined} />
           </div>
           {registrations.length > 0 ? (
-            <Card title="Lista da porta">
+            <Card title="Lista da porta" actions={me.oversees && <DownloadList registrations={registrations} file={event.slug} timeZone={me.org.timezone} />}>
               {live && <p className="mb-4 text-sm text-muted">Aponte a câmera do celular para o QR code do ingresso, ou procure pelo nome. Para usar a câmera, entre no sistema antes pelo navegador do celular.</p>}
               <DoorList registrations={registrations} title={event.title} from={me.name} status={event.status} manages={me.oversees} />
             </Card>

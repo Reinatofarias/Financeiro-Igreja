@@ -1,3 +1,5 @@
+import { firstName, say, type Voice } from "./messages.ts";
+
 /** "2 anos", "8 meses", a partir de datas ISO. */
 export function ageLabel(birth: string, today: string): string {
   const [by, bm, bd] = birth.split("-").map(Number);
@@ -8,13 +10,27 @@ export function ageLabel(birth: string, today: string): string {
   return `${Math.floor(months / 12)} anos`;
 }
 
-const first = (name: string) => name.trim().split(/\s+/)[0];
-
 /** Vai para o responsável logo depois da entrada. */
-export function codeMessage(guardian: string, kid: string, code: string): string {
-  return `Olá, ${first(guardian)}! ${first(kid)} já está no Kids da Comunidade Proclamai. O código para buscar hoje é *${code}*. Mostre só para a equipe, na hora da saída.`;
+export function codeMessage(voice: Voice, guardian: string, kid: string, code: string, number: number, link: string): string {
+  return say(voice, "kids_entrada", { nome: firstName(guardian), crianca: firstName(kid), codigo: code, numero: String(number), link });
 }
 
-export function callMessage(guardian: string, kid: string): string {
-  return `Olá, ${first(guardian)}! Aqui é do Kids da Comunidade Proclamai. Você pode vir até a sala? É sobre ${first(kid)}.`;
+export function callMessage(voice: Voice, guardian: string, kid: string): string {
+  return say(voice, "kids_chamar", { nome: firstName(guardian), crianca: firstName(kid) });
+}
+
+export function familyLinkMessage(voice: Voice, guardian: string, link: string): string {
+  return say(voice, "kids_link", { nome: firstName(guardian), link });
+}
+
+export type FamilyMoment = "entrada" | "saida" | "chamada";
+/** O aviso no celular. Sem o nome da criança, porque aparece com a tela bloqueada. */
+export function familyNotice(moment: FamilyMoment, number: number | null, family: string): { title: string; body: string; url: string } {
+  const who = number ? ` do número ${number}` : "";
+  const text = {
+    entrada: { title: "Entrada no Kids", body: `Entrada${who} registrada. Toque para ver o código de retirada.` },
+    saida: { title: "Saída do Kids", body: `Saída${who} registrada.` },
+    chamada: { title: "O Kids está chamando", body: `Venha até a sala${number ? `. É sobre o número ${number}` : ""}.` },
+  };
+  return { ...text[moment], url: `/360/familia/${family}` };
 }

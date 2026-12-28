@@ -1,3 +1,4 @@
+import { getChurchInfo } from "@/lib/church-server";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
@@ -19,6 +20,7 @@ const TONE = { pendente: "neutral", confirmado: "good", recusado: "bad" } as con
 
 export default async function EscalaPage({ params }: { params: Promise<{ id: string }> }) {
   const me = await requireChurch();
+  const voice = await getChurchInfo();
   const { id } = await params;
   if (!me.ready || !z.uuid().safeParse(id).success) notFound();
   const supabase = await createClient();
@@ -89,7 +91,7 @@ export default async function EscalaPage({ params }: { params: Promise<{ id: str
                           {open && (
                             <span className="flex items-center gap-1">
                               {a.status !== "recusado" && a.status !== "confirmado" && a.person?.phone && (
-                                <SendLink ids={[a.id]} name={name(a)} sent={!!a.sent_at} href={whatsappUrl(a.person.phone, personMessage(head, name(a), [role.name], url))} />
+                                <SendLink ids={[a.id]} name={name(a)} sent={!!a.sent_at} href={whatsappUrl(a.person.phone, personMessage(voice, head, name(a), [role.name], url))} />
                               )}
                               <UnassignButton id={a.id} name={`${name(a)} de ${role.name}`} />
                             </span>

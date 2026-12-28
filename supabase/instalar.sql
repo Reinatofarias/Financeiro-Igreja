@@ -6274,4 +6274,392 @@ grant execute on function public.set_notice(uuid, text, boolean) to authenticate
 grant execute on function public.sector_notice_devices(uuid, text), public.course_notice_devices(text), public.journey_owner_devices(uuid),
   public.claim_daily_notices() to service_role;
 
+-- ====================================================================
+-- migrations/20261228003100_inscricao_por_pessoa.sql
+-- ====================================================================
+-- Eventos: cada pessoa tem a própria inscrição, com nome, telefone, cidade e documento, e o próprio ingresso.
+-- Quem inscreve a família faz tudo de uma vez: as inscrições ficam ligadas por group_id, que também é o link com todos os ingressos.
+
+alter table public.event_registrations
+  add column group_id uuid not null default gen_random_uuid(),
+  add column city text check (length(city) between 2 and 80),
+  add column document_type text check (document_type in ('cpf', 'rg')),
+  add column document text check (document ~ '^[0-9A-Z]{4,15}$'),
+  add column email text check (length(email) <= 254 and email ~ '^[^@\s]+@[^@\s]+\.[^@\s]+$'),
+  add column emailed_at timestamptz,
+  add constraint event_registrations_document check ((document is null) = (document_type is null));
+create index event_registrations_group_idx on public.event_registrations (group_id);
+-- O documento diz quem é a pessoa. Na mesma casa, o telefone e o primeiro nome podem repetir.
+drop index public.event_registrations_same_person;
+create unique index event_registrations_document_unique on public.event_registrations (event_id, document_type, document);
+
+-- Documento e e-mail não saem na leitura da tabela: só por event_people, conforme quem pede.
+revoke select on public.event_registrations from authenticated;
+grant select (id, organization_id, event_id, group_id, token, full_name, phone, people, first_visit, created_at, checked_in_at, checked_in_by, emailed_at)
+  on public.event_registrations to authenticated;
+
+create function app.valid_cpf(p text) returns boolean
+language plpgsql immutable set search_path = '' as $$
+declare s integer; d integer;
+begin
+  if p !~ '^\d{11}$' or p ~ '^(\d)\1{10}$' then return false; end if;
+  for n in 9..10 loop
+    s := 0;
+    for i in 1..n loop s := s + substr(p, i, 1)::integer * (n + 2 - i); end loop;
+    d := (s * 10) % 11 % 10;
+    if d <> substr(p, n + 1, 1)::integer then return false; end if;
+  end loop;
+  return true;
+end $$;
+
+-- Quem recebe na porta vê só o fim do documento, para conferir. O número inteiro é de quem organiza.
+create function public.event_people(p_event uuid) returns table (id uuid, city text, document_type text, document text, email text)
+language sql stable security definer set search_path = '' as $$
+  select r.id, r.city, r.document_type,
+    case when app.oversees(e.organization_id) then r.document else '•••' || right(r.document, 3) end,
+    case when app.oversees(e.organization_id) then r.email end
+  from public.event_registrations r join public.events e on e.id = r.event_id
+  where e.id = p_event and app.serves_event(e.organization_id, e.sector_id)
+$$;
+
+-- ---------------------------------------------------------------- inscrição pelo site
+-- p_people: lista de {name, phone, city, document_type, document, first}. Devolve o link com todos os ingressos.
+create function public.register_people(p_slug text, p_people jsonb, p_email text, p_consent boolean) returns uuid
+language plpgsql security definer set search_path = '' as $$
+declare
+  e public.events; v_group uuid := gen_random_uuid(); v_count integer; v_taken integer; x jsonb; n integer := 0; v_who text;
+  v_name text; v_phone text; v_city text; v_type text; v_doc text;
+  v_email text := lower(nullif(trim(coalesce(p_email, '')), ''));
+begin
+  if jsonb_typeof(p_people) is distinct from 'array' then raise exception 'Informe quem vai participar.'; end if;
+  v_count := jsonb_array_length(p_people);
+  if v_count not between 1 and 10 then raise exception 'Inscreva até 10 pessoas por vez.'; end if;
+  if not coalesce(p_consent, false) then raise exception 'Marque a autorização para se inscrever.'; end if;
+  if v_email is null or length(v_email) > 254 or v_email !~ '^[^@\s]+@[^@\s]+\.[^@\s]+$' then raise exception 'Confira o e-mail que vai receber os ingressos.'; end if;
+  -- Trava o evento: duas inscrições ao mesmo tempo não passam do número de vagas.
+  select * into e from public.events where slug = p_slug and status = 'publicado'
+    and organization_id = (select id from public.organizations order by created_at limit 1) for update;
+  if e.id is null or not e.registration or app.event_over(e) then raise exception 'As inscrições deste evento estão encerradas.'; end if;
+  if (select count(*) from public.event_registrations where event_id = e.id and created_at > now() - interval '1 hour') >= 400
+    or (select count(distinct group_id) from public.event_registrations where organization_id = e.organization_id and email = v_email and created_at > now() - interval '1 hour') >= 5 then
+    raise exception 'Recebemos muitas inscrições agora. Tente de novo daqui a pouco.';
+  end if;
+  if e.capacity is not null then
+    select coalesce(sum(people), 0) into v_taken from public.event_registrations where event_id = e.id;
+    if v_taken >= e.capacity then raise exception 'As vagas acabaram.'; end if;
+    if v_taken + v_count > e.capacity then
+      raise exception '%', case when e.capacity - v_taken = 1 then 'Resta só 1 vaga.' else format('Restam só %s vagas.', e.capacity - v_taken) end;
+    end if;
+  end if;
+  for x in select value from jsonb_array_elements(p_people) loop
+    n := n + 1;
+    v_who := case when v_count > 1 then format('Pessoa %s: ', n) else '' end;
+    v_name := regexp_replace(trim(coalesce(x ->> 'name', '')), '\s+', ' ', 'g');
+    v_phone := regexp_replace(coalesce(x ->> 'phone', ''), '\D', '', 'g');
+    v_city := regexp_replace(trim(coalesce(x ->> 'city', '')), '\s+', ' ', 'g');
+    v_type := x ->> 'document_type';
+    v_doc := regexp_replace(upper(coalesce(x ->> 'document', '')), '[^0-9A-Z]', '', 'g');
+    if length(v_name) not between 5 and 120 or v_name !~ '\S \S' then raise exception '%escreva o nome e o sobrenome.', v_who; end if;
+    if v_phone !~ '^\d{10,13}$' then raise exception '%confira o telefone, com o DDD.', v_who; end if;
+    if length(v_city) not between 2 and 80 then raise exception '%escreva a cidade.', v_who; end if;
+    if v_type is null or v_type not in ('cpf', 'rg') then raise exception '%escolha CPF ou RG.', v_who; end if;
+    if v_type = 'cpf' and not app.valid_cpf(v_doc) then raise exception '%confira o número do CPF.', v_who; end if;
+    if v_type = 'rg' and v_doc !~ '^[0-9A-Z]{4,15}$' then raise exception '%confira o número do RG.', v_who; end if;
+    if exists (select 1 from public.event_registrations where event_id = e.id and document_type = v_type and document = v_doc) then
+      raise exception '%este documento já está inscrito neste evento.', v_who;
+    end if;
+    insert into public.event_registrations (organization_id, event_id, group_id, full_name, phone, city, document_type, document, email, first_visit)
+    values (e.organization_id, e.id, v_group, v_name, v_phone, v_city, v_type, v_doc, v_email, coalesce((x ->> 'first')::boolean, false));
+  end loop;
+  return v_group;
+end $$;
+
+-- O link do grupo mostra todos os ingressos; o de uma pessoa, só o dela.
+create function public.event_tickets(p_token uuid) returns jsonb
+language sql stable security definer set search_path = '' as $$
+  select jsonb_build_object(
+    'event', (select app.public_event(e) from public.events e where e.id = (array_agg(r.event_id))[1]),
+    'emailed', bool_and(r.emailed_at is not null),
+    'tickets', jsonb_agg(jsonb_build_object('id', r.id, 'token', r.token, 'name', r.full_name, 'people', r.people, 'arrived', r.checked_in_at is not null) order by r.created_at, r.full_name))
+  from public.event_registrations r where r.group_id = p_token or r.token = p_token
+  having count(*) > 0
+$$;
+
+create function public.tickets_email(p_group uuid) returns text
+language sql stable security definer set search_path = '' as $$
+  select email from public.event_registrations where group_id = p_group and email is not null limit 1
+$$;
+create function public.mark_tickets_emailed(p_group uuid) returns void
+language sql security definer set search_path = '' as $$
+  update public.event_registrations set emailed_at = now() where group_id = p_group
+$$;
+
+-- ---------------------------------------------------------------- apagar
+-- Apaga o evento e, junto, as inscrições. A tela avisa quantas são antes.
+create or replace function public.delete_event(p_id uuid) returns void
+language plpgsql security definer set search_path = '' as $$
+declare v_org uuid;
+begin
+  select organization_id into v_org from public.events where id = p_id for update;
+  if v_org is null or not app.oversees(v_org) then
+    raise exception 'Só administradores e pastores organizam os eventos.' using errcode = '42501';
+  end if;
+  delete from public.events where id = p_id;
+end $$;
+
+create or replace function app.redact(p_table text, p_row jsonb) returns jsonb
+language sql immutable as $$
+  select case
+    when p_row is null then null
+    when p_table in ('donors', 'contacts') then p_row - 'document' - 'pix_key' - 'phone' - 'email'
+    when p_table = 'people' then p_row - 'full_name' - 'phone' - 'email' - 'birth_date' - 'guardian_name' - 'guardian_phone'
+    when p_table = 'roster_people' then p_row - 'token' - 'note'
+    when p_table = 'ark_meetings' then p_row - 'notes'
+    when p_table = 'prayer_requests' then p_row - 'request' - 'person_id'
+    when p_table = 'visitor_journeys' then p_row - 'prayer' - 'neighborhood' - 'how_found' - 'person_id'
+    when p_table = 'sector_referrals' then p_row - 'note' - 'person_id'
+    when p_table = 'event_registrations' then p_row - 'token' - 'group_id' - 'full_name' - 'phone' - 'email' - 'city' - 'document' - 'document_type'
+    when p_table = 'kids' then p_row - 'full_name' - 'birth_date' - 'care' - 'guardian_name' - 'guardian_phone' - 'pickup'
+    when p_table = 'kid_checkins' then p_row - 'code' - 'out_note'
+    when p_table = 'students' then p_row - 'token' - 'full_name' - 'phone'
+    else p_row
+  end
+$$;
+
+revoke execute on function app.valid_cpf(text), public.event_people(uuid), public.register_people(text, jsonb, text, boolean), public.event_tickets(uuid),
+  public.tickets_email(uuid), public.mark_tickets_emailed(uuid) from public, anon, authenticated;
+grant execute on function public.event_people(uuid) to authenticated;
+grant execute on function public.register_people(text, jsonb, text, boolean), public.event_tickets(uuid), public.tickets_email(uuid), public.mark_tickets_emailed(uuid) to service_role;
+
+-- ====================================================================
+-- migrations/20261228003200_kids_familia.sql
+-- ====================================================================
+-- Kids: a família acompanha pelo celular. Cada criança ganha um número no dia, os pais recebem aviso na entrada, na saída e
+-- quando a sala chama, e um telão pode mostrar o número chamado.
+-- A família é quem divide o WhatsApp do responsável. O link dela é a chave: abre sem login e serve para o pai e a mãe.
+
+create table public.kid_families (
+  organization_id uuid not null references public.organizations (id) on delete cascade,
+  guardian_phone text not null,
+  token uuid not null unique default gen_random_uuid(),
+  created_at timestamptz not null default now(),
+  primary key (organization_id, guardian_phone)
+);
+create table public.kid_devices (
+  id uuid primary key default gen_random_uuid(),
+  family uuid not null references public.kid_families (token) on delete cascade,
+  -- Só os serviços de aviso dos navegadores, como em push_devices.
+  endpoint text not null check (
+    length(endpoint) <= 1000
+    and endpoint ~ '^https://(fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|web\.push\.apple\.com|[a-z0-9-]+\.notify\.windows\.com)/'
+  ),
+  p256dh text not null check (p256dh ~ '^[A-Za-z0-9_-]{80,100}$'),
+  auth text not null check (auth ~ '^[A-Za-z0-9_-]{16,40}$'),
+  created_at timestamptz not null default now(),
+  unique (family, endpoint)
+);
+create index kid_devices_endpoint_idx on public.kid_devices (endpoint);
+create table public.kid_screens (
+  organization_id uuid primary key references public.organizations (id) on delete cascade,
+  token uuid not null unique default gen_random_uuid()
+);
+alter table public.kid_families enable row level security;
+alter table public.kid_devices enable row level security;
+alter table public.kid_screens enable row level security;
+revoke all on public.kid_families, public.kid_devices, public.kid_screens from anon, authenticated;
+
+alter table public.kid_checkins add column number smallint check (number > 0), add column called_at timestamptz;
+grant select (number, called_at) on public.kid_checkins to authenticated;
+
+-- A família nasce com a criança e some quando ninguém mais usa aquele telefone, junto com os celulares.
+create function app.kid_family_sync() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  if tg_op <> 'DELETE' then
+    insert into public.kid_families (organization_id, guardian_phone) values (new.organization_id, new.guardian_phone) on conflict do nothing;
+  end if;
+  if tg_op <> 'INSERT' and not exists (select 1 from public.kids where organization_id = old.organization_id and guardian_phone = old.guardian_phone) then
+    delete from public.kid_families where organization_id = old.organization_id and guardian_phone = old.guardian_phone;
+  end if;
+  return null;
+end $$;
+create trigger kid_family_sync after insert or delete or update of guardian_phone on public.kids for each row execute function app.kid_family_sync();
+insert into public.kid_families (organization_id, guardian_phone) select distinct organization_id, guardian_phone from public.kids;
+
+-- ---------------------------------------------------------------- equipe
+-- Entrada com o número do dia. Devolve o que a equipe entrega à família.
+create function public.kid_enter(p_kid uuid) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare v_code text := public.kid_check_in(p_kid); c public.kid_checkins; v_token uuid; -- confere a permissão e trava a fila
+begin
+  select * into c from public.kid_checkins where kid_id = p_kid and out_at is null;
+  update public.kid_checkins set number = 1 + (select coalesce(max(number), 0) from public.kid_checkins where organization_id = c.organization_id and on_date = c.on_date)
+  where id = c.id returning * into c;
+  select f.token into v_token from public.kids k join public.kid_families f on f.organization_id = k.organization_id and f.guardian_phone = k.guardian_phone where k.id = p_kid;
+  return jsonb_build_object('id', c.id, 'code', v_code, 'number', c.number, 'family', v_token);
+end $$;
+
+-- Chama o responsável: o número aparece no telão por dez minutos.
+create function public.kid_call(p_id uuid) returns void
+language plpgsql security definer set search_path = '' as $$
+declare c public.kid_checkins;
+begin
+  select * into c from public.kid_checkins where id = p_id for update;
+  if c.id is null or not app.serves_kids(c.organization_id) then raise exception 'Você não cuida do Kids.' using errcode = '42501'; end if;
+  if c.out_at is not null then raise exception 'A criança já saiu.'; end if;
+  update public.kid_checkins set called_at = now() where id = p_id;
+end $$;
+
+-- O link de cada criança e se a família já ativou os avisos.
+create function public.kid_links(p_org uuid) returns table (kid_id uuid, family uuid, notified boolean)
+language sql stable security definer set search_path = '' as $$
+  select k.id, f.token, exists (select 1 from public.kid_devices d where d.family = f.token)
+  from public.kids k join public.kid_families f on f.organization_id = k.organization_id and f.guardian_phone = k.guardian_phone
+  where k.organization_id = p_org and app.serves_kids(p_org)
+$$;
+
+create function public.kid_screen_link(p_org uuid) returns uuid
+language plpgsql security definer set search_path = '' as $$
+declare v uuid;
+begin
+  if not app.serves_kids(p_org) then raise exception 'Você não cuida do Kids.' using errcode = '42501'; end if;
+  insert into public.kid_screens (organization_id) values (p_org) on conflict do nothing;
+  select token into v from public.kid_screens where organization_id = p_org;
+  return v;
+end $$;
+
+-- ---------------------------------------------------------------- páginas sem login (só o servidor chama)
+-- Só o primeiro nome. O código aparece aqui porque o link é do responsável, e só enquanto a criança está na sala.
+create function public.kid_family(p_token uuid) returns jsonb
+language sql stable security definer set search_path = '' as $$
+  select jsonb_build_object('guardian', split_part((array_agg(k.guardian_name order by k.created_at desc))[1], ' ', 1),
+    'kids', jsonb_agg(jsonb_build_object('name', split_part(k.full_name, ' ', 1), 'number', c.number, 'in_at', c.in_at, 'out_at', c.out_at,
+      'code', case when c.out_at is null then c.code end, 'called', c.out_at is null and c.called_at > now() - interval '10 minutes') order by k.birth_date, k.full_name))
+  from public.kid_families f join public.kids k on k.organization_id = f.organization_id and k.guardian_phone = f.guardian_phone
+  left join lateral (
+    select x.* from public.kid_checkins x where x.kid_id = k.id and x.on_date = app.org_today(k.organization_id) order by x.in_at desc limit 1
+  ) c on true
+  where f.token = p_token having count(*) > 0
+$$;
+
+-- O telão mostra só números, para qualquer um na igreja ver.
+create function public.kid_screen(p_token uuid) returns jsonb
+language sql stable security definer set search_path = '' as $$
+  select jsonb_build_object('numbers', coalesce((
+    select jsonb_agg(c.number order by c.called_at desc) from public.kid_checkins c
+    where c.organization_id = s.organization_id and c.out_at is null and c.number is not null and c.called_at > now() - interval '10 minutes'), '[]'))
+  from public.kid_screens s where s.token = p_token
+$$;
+
+create function public.save_kid_device(p_token uuid, p_endpoint text, p_p256dh text, p_auth text) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if not exists (select 1 from public.kid_families where token = p_token) then raise exception 'Este link não vale mais. Peça outro à equipe do Kids.'; end if;
+  insert into public.kid_devices (family, endpoint, p256dh, auth) values (p_token, p_endpoint, p_p256dh, p_auth)
+  on conflict (family, endpoint) do update set p256dh = excluded.p256dh, auth = excluded.auth, created_at = now();
+  delete from public.kid_devices where family = p_token
+    and id not in (select id from public.kid_devices where family = p_token order by created_at desc, id limit 5);
+end $$;
+create function public.has_kid_device(p_token uuid, p_endpoint text) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from public.kid_devices where family = p_token and endpoint = p_endpoint)
+$$;
+create function public.remove_kid_device(p_token uuid, p_endpoint text) returns void
+language sql security definer set search_path = '' as $$ delete from public.kid_devices where family = p_token and endpoint = p_endpoint $$;
+
+create function public.kid_devices_of(p_checkin uuid) returns table (endpoint text, p256dh text, auth text, family uuid, number smallint)
+language sql stable security definer set search_path = '' as $$
+  select d.endpoint, d.p256dh, d.auth, f.token, c.number
+  from public.kid_checkins c join public.kids k on k.id = c.kid_id
+  join public.kid_families f on f.organization_id = k.organization_id and f.guardian_phone = k.guardian_phone
+  join public.kid_devices d on d.family = f.token where c.id = p_checkin
+$$;
+
+create or replace function public.drop_push_device(p_endpoint text) returns void
+language sql security definer set search_path = '' as $$
+  delete from public.push_devices where endpoint = p_endpoint;
+  delete from public.roster_devices where endpoint = p_endpoint;
+  delete from public.kid_devices where endpoint = p_endpoint;
+$$;
+
+revoke execute on function app.kid_family_sync(), public.kid_enter(uuid), public.kid_call(uuid), public.kid_links(uuid), public.kid_screen_link(uuid),
+  public.kid_family(uuid), public.kid_screen(uuid), public.save_kid_device(uuid, text, text, text), public.has_kid_device(uuid, text),
+  public.remove_kid_device(uuid, text), public.kid_devices_of(uuid) from public, anon, authenticated;
+grant execute on function public.kid_enter(uuid), public.kid_call(uuid), public.kid_links(uuid), public.kid_screen_link(uuid) to authenticated;
+grant execute on function public.kid_family(uuid), public.kid_screen(uuid), public.save_kid_device(uuid, text, text, text), public.has_kid_device(uuid, text),
+  public.remove_kid_device(uuid, text), public.kid_devices_of(uuid) to service_role;
+
+-- ====================================================================
+-- migrations/20261228003300_excluir.sql
+-- ====================================================================
+-- Excluir: o que foi cadastrado por engano sai do sistema.
+-- Arca e setor só saem depois de desativados. No financeiro, só sai o cadastro que nunca foi usado:
+-- lançamentos continuam sendo estornados, nunca apagados.
+create function public.delete_item(p_type text, p_id uuid) returns void
+language plpgsql security definer set search_path = '' as $$
+declare v_org uuid; v_active boolean; v_table text; v_roles public.member_role[] := app.roles_manage();
+begin
+  if p_type = 'arca' then select organization_id, is_active into v_org, v_active from public.arks where id = p_id for update;
+  elsif p_type = 'setor' then select organization_id, is_active into v_org, v_active from public.sectors where id = p_id for update;
+  elsif p_type = 'visitante' then select organization_id into v_org from public.visitor_journeys where id = p_id for update;
+  elsif p_type = 'encaminhamento' then select organization_id into v_org from public.sector_referrals where id = p_id for update;
+  elsif p_type = 'entrada_kids' then select organization_id into v_org from public.kid_checkins where id = p_id for update;
+  else
+    v_table := case when p_type in ('categories', 'ministries', 'projects', 'funds', 'cost_centers', 'payment_methods', 'contacts', 'donors', 'financial_accounts') then p_type end;
+    if v_table is null then raise exception 'Cadastro inválido.'; end if;
+    execute format('select organization_id from public.%I where id = $1 for update', v_table) into v_org using p_id;
+  end if;
+
+  -- Quem não pode ver o cadastro recebe a mesma resposta de quem procura um que não existe.
+  if v_org is null or not coalesce(app.in_church(v_org) or app.is_member(v_org), false) then raise exception 'Cadastro não encontrado.'; end if;
+
+  if p_type in ('arca', 'setor') then
+    perform app.require(v_org, array['admin']::public.member_role[]);
+    if v_active then raise exception 'Desative antes de excluir.'; end if;
+    delete from public.access_grants where organization_id = v_org and p_id = case p_type when 'arca' then ark_id else sector_id end;
+    if p_type = 'arca' then
+      update public.visitor_journeys set ark_id = null where organization_id = v_org and ark_id = p_id;
+      delete from public.arks where id = p_id;
+    else
+      update public.events set sector_id = null where organization_id = v_org and sector_id = p_id;
+      delete from public.sectors where id = p_id;
+    end if;
+  elsif p_type = 'visitante' then
+    if not app.manages_visitors(v_org) then raise exception 'Só quem organiza os visitantes pode excluir.' using errcode = '42501'; end if;
+    delete from public.visitor_journeys where id = p_id;
+  elsif p_type = 'encaminhamento' then
+    if not coalesce(app.leads_sector((select sector_id from public.sector_referrals where id = p_id)), false) then
+      raise exception 'Você não cuida deste setor.' using errcode = '42501';
+    end if;
+    delete from public.sector_referrals where id = p_id;
+  elsif p_type = 'entrada_kids' then
+    if not app.serves_kids(v_org) then raise exception 'Você não cuida do Kids.' using errcode = '42501'; end if;
+    delete from public.kid_checkins where id = p_id;
+  else
+    if v_table = 'contacts' then v_roles := app.roles_operate(); end if;
+    perform app.require(v_org, v_roles);
+    begin
+      if v_table = 'categories' then delete from public.ledger_accounts where category_id = p_id;
+      elsif v_table = 'financial_accounts' then delete from public.ledger_accounts where financial_account_id = p_id; end if;
+      execute format('delete from public.%I where id = $1', v_table) using p_id;
+    exception when foreign_key_violation then
+      raise exception 'Este cadastro já foi usado e faz parte do histórico. Desative em vez de excluir.';
+    end;
+  end if;
+end $$;
+
+revoke execute on function public.delete_item(text, uuid) from public, anon;
+grant execute on function public.delete_item(text, uuid) to authenticated;
+
+-- ====================================================================
+-- migrations/20261228003400_dados_da_igreja.sql
+-- ====================================================================
+-- Dados da igreja que aparecem nas páginas, nos e-mails e nas mensagens: contato, cor e textos prontos.
+-- Quem muda continua sendo o administrador, pela regra que a tabela já tem. O logo usa o bucket "identidade".
+alter table public.organizations
+  add column phone text check (phone ~ '^\d{10,13}$'),
+  add column address text check (length(address) <= 200),
+  add column brand_color text check (brand_color ~ '^#[0-9a-f]{6}$'),
+  add column messages jsonb not null default '{}'::jsonb check (jsonb_typeof(messages) = 'object' and length(messages::text) <= 20000);
+
 commit;

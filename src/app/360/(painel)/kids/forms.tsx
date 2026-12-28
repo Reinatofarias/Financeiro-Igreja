@@ -1,12 +1,14 @@
 "use client";
 
+import { useVoice } from "@/components/church";
 import Link from "next/link";
 import { startTransition, useActionState, useState, useTransition } from "react";
-import { checkInKid, checkOutKid, deleteKid, saveKid } from "./actions";
+import { renderSVG } from "uqr";
+import { callFamily, checkInKid, checkOutKid, deleteKid, saveKid, type Entry } from "./actions";
 import type { Checkin, Kid } from "./data";
 import { FormMessage, SubmitButton } from "@/components/form";
 import { Badge, buttonStyles, Card, Field, Input, Textarea } from "@/components/ui";
-import { ageLabel, callMessage, codeMessage } from "@/lib/kids";
+import { ageLabel, callMessage, codeMessage, familyLinkMessage } from "@/lib/kids";
 import { formatPhone, whatsappUrl } from "@/lib/phone";
 
 const box = "mt-0.5 h-5 w-5 shrink-0 accent-[var(--brand)]";
@@ -75,13 +77,44 @@ function CheckOut({ id, kid }: { id: string; kid: Kid }) {
   );
 }
 
+/** Chama no telão e no celular. O WhatsApp continua à mão para quem não ativou os avisos. */
+function Call({ id, kid, number }: { id: string; kid: Kid; number: number | null }) {
+  const voice = useVoice();
+  const [busy, start] = useTransition();
+  const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);
+  const call = () => start(async () => {
+    const r = await callFamily(id);
+    setResult("error" in r ? { ok: false, text: r.error } : { ok: true, text: `${number ? `Número ${number} no telão` : "Chamado"}${r.sent ? " e aviso no celular do responsável." : ". O responsável não ativou os avisos: chame também pelo WhatsApp."}` });
+  });
+  return (
+    <>
+      <button type="button" className={buttonStyles.secondary} disabled={busy} onClick={call}>{busy ? "Chamando…" : "Chamar"}<span className="sr-only"> o responsável de {kid.full_name}</span></button>
+      <a href={whatsappUrl(kid.guardian_phone, callMessage(voice, kid.guardian_name, kid.full_name))} target="_blank" rel="noreferrer" className={buttonStyles.secondary} aria-label={`WhatsApp do responsável de ${kid.full_name}`}>WhatsApp</a>
+      {result && <p role={result.ok ? "status" : "alert"} className={`w-full text-sm ${result.ok ? "text-income" : "text-expense"}`}>{result.text}</p>}
+    </>
+  );
+}
+
+/** O link da família: por WhatsApp ou pela câmera do celular do responsável. */
+export function FamilyLink({ kid, link, notified }: { kid: Kid; link: string; notified: boolean }) {
+  const voice = useVoice();
+  return (
+    <div className="space-y-3">
+      <p className="text-sm text-muted">{notified ? "A família já recebe os avisos no celular." : "Por aqui os pais acompanham a entrada e a saída e ativam os avisos no celular."}</p>
+      <div className="w-40 rounded-lg bg-white p-2" role="img" aria-label="QR code do link da família" dangerouslySetInnerHTML={{ __html: renderSVG(link, { border: 1 }) }} />
+      <a href={whatsappUrl(kid.guardian_phone, familyLinkMessage(voice, kid.guardian_name, link))} target="_blank" rel="noreferrer" className={buttonStyles.secondary}>Mandar pelo WhatsApp</a>
+    </div>
+  );
+}
+
 const plain = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 const LIMIT = 25;
 
 /** A mesa do Kids: quem está na sala, com a saída, e a busca para registrar a entrada. */
 export function KidsDesk({ kids, checkins, today, initial, timeZone }: { kids: Kid[]; checkins: Checkin[]; today: string; initial: string; timeZone: string }) {
+  const voice = useVoice();
   const [search, setSearch] = useState(initial);
-  const [entered, setEntered] = useState<{ kid: Kid; code: string } | null>(null);
+  const [entered, setEntered] = useState<(Entry & { kid: Kid }) | null>(null);
   const [error, setError] = useState("");
   const [leaving, setLeaving] = useState<string | null>(null);
   const [busy, start] = useTransition();
@@ -94,17 +127,24 @@ export function KidsDesk({ kids, checkins, today, initial, timeZone }: { kids: K
   const enter = (kid: Kid) => start(async () => {
     const r = await checkInKid(kid.id);
     setError("error" in r ? r.error : "");
-    if ("code" in r) { setEntered({ kid, code: r.code }); setSearch(""); window.scrollTo({ top: 0, behavior: "smooth" }); }
+    if ("code" in r) { setEntered({ kid, ...r }); setSearch(""); window.scrollTo({ top: 0, behavior: "smooth" }); }
   });
   return (
     <div className="space-y-5">
       {entered && (
         <section role="status" className="rounded-xl border border-brand/30 bg-brand-soft p-5">
-          <p className="font-medium">{entered.kid.full_name} entrou. Código para buscar:</p>
-          <p className="num my-2 text-4xl font-semibold tracking-[0.2em] text-brand">{entered.code}</p>
-          <p className="mb-4 text-sm text-muted">Envie agora: por segurança, o código não aparece de novo.</p>
+          <p className="font-medium">{entered.kid.full_name} entrou.</p>
+          <div className="my-3 flex flex-wrap items-center gap-x-8 gap-y-4">
+            <div><p className="text-sm text-muted">Número</p><p className="num text-4xl font-semibold text-brand">{entered.number}</p></div>
+            <div><p className="text-sm text-muted">Código para buscar</p><p className="num text-4xl font-semibold tracking-[0.2em] text-brand">{entered.code}</p></div>
+            <div className="flex items-center gap-3">
+              <div className="w-28 rounded-lg bg-white p-1.5" role="img" aria-label="QR code do link da família" dangerouslySetInnerHTML={{ __html: renderSVG(entered.link, { border: 1 }) }} />
+              <p className="max-w-40 text-sm text-muted">O responsável aponta a câmera e acompanha pelo celular.</p>
+            </div>
+          </div>
+          <p className="mb-4 text-sm text-muted">Mostre ou envie agora: por segurança, o código não aparece de novo aqui.</p>
           <div className="flex flex-wrap gap-2">
-            <a href={whatsappUrl(entered.kid.guardian_phone, codeMessage(entered.kid.guardian_name, entered.kid.full_name, entered.code))} target="_blank" rel="noreferrer" className={buttonStyles.primary}>Enviar para {entered.kid.guardian_name.split(" ")[0]}</a>
+            <a href={whatsappUrl(entered.kid.guardian_phone, codeMessage(voice, entered.kid.guardian_name, entered.kid.full_name, entered.code, entered.number, entered.link))} target="_blank" rel="noreferrer" className={buttonStyles.primary}>Enviar para {entered.kid.guardian_name.split(" ")[0]}</a>
             <button type="button" className={buttonStyles.secondary} onClick={() => setEntered(null)}>Fechar</button>
           </div>
         </section>
@@ -112,15 +152,16 @@ export function KidsDesk({ kids, checkins, today, initial, timeZone }: { kids: K
       <Card title={inside.length === 1 ? "1 criança na sala" : `${inside.length} crianças na sala`}>
         {inside.length ? (
           <ul className="-my-3 divide-y divide-line">
-            {inside.map(({ id, kid, in_at }) => (
+            {inside.map(({ id, kid, in_at, number }) => (
               <li key={id} className="flex flex-wrap items-center gap-x-3 gap-y-3 py-3">
-                <div className="min-w-0 flex-1 basis-52">
+                {number && <span className="num grid h-11 min-w-11 place-items-center rounded-lg bg-brand-soft px-2 text-lg font-semibold text-brand"><span className="sr-only">Número </span>{number}</span>}
+                <div className="min-w-0 flex-1 basis-44">
                   <Link href={`/360/kids/${kid.id}`} className="font-medium hover:text-brand hover:underline">{kid.full_name}</Link>
                   <p className="text-sm text-muted">{ageLabel(kid.birth_date, today)}, entrou às {hour(in_at)}</p>
                   <Care kid={kid} />
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  <a href={whatsappUrl(kid.guardian_phone, callMessage(kid.guardian_name, kid.full_name))} target="_blank" rel="noreferrer" className={buttonStyles.secondary} aria-label={`Chamar o responsável de ${kid.full_name}`}>Chamar</a>
+                  <Call id={id} kid={kid} number={number} />
                   <button type="button" className={buttonStyles.primary} aria-expanded={leaving === id} onClick={() => setLeaving(leaving === id ? null : id)}>Saída<span className="sr-only"> de {kid.full_name}</span></button>
                 </div>
                 {leaving === id && <CheckOut id={id} kid={kid} />}

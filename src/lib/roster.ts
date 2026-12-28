@@ -1,3 +1,4 @@
+import { firstName, say, type Voice } from "./messages.ts";
 import { longDate } from "./dates.ts";
 
 export type Song = { title: string; key?: string; url?: string };
@@ -26,8 +27,8 @@ export const safeUrl = (url: unknown) => (typeof url === "string" && /^https?:\/
 type Header = { sector: string; title: string; date: string; time: string };
 
 /** Mensagem de WhatsApp para uma pessoa, com o link de resposta. */
-export function personMessage(r: Header, name: string, roles: string[], url: string): string {
-  return `Olá, ${name.split(" ")[0]}! Você está na escala de ${r.sector}.\n\n*${r.title}*\n${longDate(r.date)}, às ${r.time}\nFunção: ${roles.join(", ")}\n\nConfirme por aqui, por favor:\n${url}`;
+export function personMessage(voice: Voice, r: Header, name: string, roles: string[], url: string): string {
+  return say(voice, "escala", { nome: firstName(name), setor: r.sector, titulo: r.title, dia: `${longDate(r.date)}, às ${r.time}`, funcao: roles.join(", "), link: url });
 }
 
 /** Escala inteira, para o grupo do setor. */
@@ -80,7 +81,7 @@ export function rosterCalendar(r: { sector: string; title: string; date: string;
   const end = new Date(new Date(`${start}Z`).getTime() + 2 * 3600_000).toISOString();
   const alarm = (before: string) => ["BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${escapeIcs(`Escala de ${r.sector}`)}`, `TRIGGER:-${before}`, "END:VALARM"];
   return [
-    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Comunidade Proclamai//Proclamai360//PT", "BEGIN:VEVENT",
+    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Proclamai360//PT", "BEGIN:VEVENT",
     `UID:escala-${id}@comunidadeproclamai.com.br`, `DTSTAMP:${stamp(now.toISOString())}Z`, `DTSTART:${stamp(start)}`, `DTEND:${stamp(end)}`,
     `SUMMARY:${escapeIcs(`${r.role} em ${r.sector}`)}`, `DESCRIPTION:${escapeIcs(`${r.title}\n${url}`)}`,
     ...alarm("P1D"), ...alarm("PT2H"), "END:VEVENT", "END:VCALENDAR",

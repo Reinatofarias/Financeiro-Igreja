@@ -1,3 +1,4 @@
+import { getChurchInfo } from "@/lib/church-server";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { leadership, listLeaders, meetingLabel, myArks, WEEKDAYS } from "../../data";
@@ -17,6 +18,7 @@ export const metadata = { title: "Arca" };
 
 export default async function ArcaPage({ params }: { params: Promise<{ slug: string }> }) {
   const me = await requireChurch();
+  const voice = await getChurchInfo();
   if (!me.ready) return null;
   const { slug } = await params;
   const ark = (await myArks(me)).find((a) => a.slug === slug);
@@ -41,9 +43,9 @@ export default async function ArcaPage({ params }: { params: Promise<{ slug: str
   const inviteWhen = `${inviting === "hoje" ? "Hoje" : "Amanhã"}${ark.starts_at ? `, às ${ark.starts_at.slice(0, 5)},` : ""}`;
   const care = people.filter((p) => p.is_active).flatMap((p) => {
     const missed = streaks.get(p.id) ?? 0;
-    if (inviting && p.kind === "visitante") return [{ ...p, why: `Visitante: chame para o encontro de ${inviting}`, text: inviteMessage(p.full_name, ark.name, inviteWhen, ark.address) }];
-    if (p.kind === "visitante" && cameLast.has(p.id)) return [{ ...p, why: "Visitou no último encontro", text: visitorMessage(p.full_name, ark.name, when) }];
-    if (missed >= 2) return [{ ...p, why: `Faltou aos últimos ${missed} encontros`, text: missedMessage(p.full_name, ark.name) }];
+    if (inviting && p.kind === "visitante") return [{ ...p, why: `Visitante: chame para o encontro de ${inviting}`, text: inviteMessage(voice, p.full_name, ark.name, inviteWhen, ark.address) }];
+    if (p.kind === "visitante" && cameLast.has(p.id)) return [{ ...p, why: "Visitou no último encontro", text: visitorMessage(voice, p.full_name, ark.name, when) }];
+    if (missed >= 2) return [{ ...p, why: `Faltou aos últimos ${missed} encontros`, text: missedMessage(voice, p.full_name, ark.name) }];
     return [];
   });
   const lead = leadership(leaders, ark.id);
@@ -96,8 +98,8 @@ export default async function ArcaPage({ params }: { params: Promise<{ slug: str
           </section>
         </div>
         <div className="space-y-5">
-          <Card title="Adicionar pessoa"><AddPerson ark={ark.id} newHref={`/360/pessoas/nova?arca=${ark.slug}`} /></Card>
-          <Card title="Dia e local do encontro"><ArkForm ark={ark} weekdays={WEEKDAYS} /></Card>
+          <div id="adicionar" className="scroll-mt-20"><Card title="Adicionar pessoa"><AddPerson ark={ark.id} newHref={`/360/pessoas/nova?arca=${ark.slug}`} /></Card></div>
+          <div id="encontro" className="scroll-mt-20"><Card title="Dia e local do encontro"><ArkForm ark={ark} weekdays={WEEKDAYS} /></Card></div>
         </div>
       </div>
     </>

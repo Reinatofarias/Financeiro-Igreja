@@ -1,3 +1,4 @@
+import { churchTitle, getChurchInfo } from "@/lib/church-server";
 import type { Metadata } from "next";
 import { getPublicCourse } from "./data";
 import { EnrollForm } from "./form";
@@ -9,9 +10,10 @@ type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const c = await getPublicCourse((await params).slug);
-  if (!c) return { title: { absolute: "Ensinai | Comunidade Proclamai" }, robots: { index: false } };
-  const title = `${c.title} | Ensinai, Comunidade Proclamai`;
-  const description = c.description?.slice(0, 160) ?? "Curso do Ensinai, o ensino bíblico da Comunidade Proclamai.";
+  if (!c) return { title: await churchTitle("Ensinai"), robots: { index: false } };
+  const { name } = await getChurchInfo();
+  const title = `${c.title} | Ensinai, ${name}`;
+  const description = c.description?.slice(0, 160) ?? `Curso do Ensinai, o ensino bíblico da ${name}.`;
   return { title: { absolute: title }, description, openGraph: { title, description, locale: "pt_BR", type: "website" } };
 }
 

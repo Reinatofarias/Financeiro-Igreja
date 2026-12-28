@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { leadership, listLeaders } from "../../data";
 import { GroupActiveForm, GroupForm, type Group, type GroupType } from "../forms";
+import { DeleteItem } from "@/components/delete-item";
 import { Card, PageHeader } from "@/components/ui";
 import { requireChurch } from "@/lib/auth/church";
 import { createClient } from "@/lib/supabase/server";
@@ -53,7 +54,7 @@ export default async function ArcasESetoresPage() {
       <div className="mt-5 border-t border-line pt-4">
         <h3 className="text-sm font-medium text-muted">Desativados</h3>
         <ul className="mt-2 space-y-2">
-          {off.map((r) => <li key={r.id} className="flex items-center justify-between gap-3"><span className="min-w-0 truncate text-sm">{r.name}</span><GroupActiveForm type={type} id={r.id} name={r.name} active={false} /></li>)}
+          {off.map((r) => <li key={r.id} className="flex items-center justify-between gap-3"><span className="min-w-0 truncate text-sm">{r.name}</span><span className="flex shrink-0 flex-wrap justify-end gap-2"><GroupActiveForm type={type} id={r.id} name={r.name} active={false} /><DeleteItem type={type} id={r.id} name={r.name} confirm={type === "arca" ? `Excluir ${r.name} de vez? Os encontros, as presenças e os pedidos de oração dela também são apagados. As pessoas continuam no cadastro. Não dá para desfazer.` : `Excluir ${r.name} de vez? As escalas e os encaminhamentos dele também são apagados. As pessoas continuam no cadastro. Não dá para desfazer.`} /></span></li>)}
         </ul>
       </div>
     );

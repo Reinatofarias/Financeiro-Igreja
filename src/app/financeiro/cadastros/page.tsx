@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { categoryOptions, loadLookups } from "@/lib/finance/lookups";
 import { todayIn } from "@/lib/dates";
 import { Badge, Card, Field, Input, PageHeader, Select, Table, cx } from "@/components/ui";
-import { CreateForm, FundOpeningForm, RowActions } from "./forms";
+import { CreateForm, FundOpeningForm, RowActions, type FinanceTable } from "./forms";
 
 export const metadata: Metadata = { title: "Cadastros" };
 
@@ -34,7 +34,7 @@ export default async function RegistryPage({ searchParams }: { searchParams: Pro
     contacts = data ?? [];
   }
 
-  const simpleList = (table: string, rows: { id: string; name: string; is_active: boolean }[], extra?: (id: string) => React.ReactNode) => (
+  const simpleList = (table: FinanceTable, rows: { id: string; name: string; is_active: boolean }[], extra?: (id: string) => React.ReactNode) => (
     <Table>
       <thead><tr><th>Nome</th><th>Situação</th>{edit && <th>Ações</th>}</tr></thead>
       <tbody>
@@ -52,7 +52,7 @@ export default async function RegistryPage({ searchParams }: { searchParams: Pro
 
   return (
     <>
-      <PageHeader title="Cadastros" description={edit ? "Itens não são apagados: desative o que não usa mais, e o histórico continua consistente." : "Somente administrador e tesoureiro alteram cadastros."} />
+      <PageHeader title="Cadastros" description={edit ? "Exclua o que foi cadastrado por engano. O que já foi usado em lançamentos só pode ser desativado, e o histórico continua certo." : "Somente administrador e tesoureiro alteram cadastros."} />
       <nav className="flex flex-wrap gap-2" aria-label="Cadastros">
         {TABS.map(([k, label]) => (
           <Link key={k} href={`/financeiro/cadastros?aba=${k}`} aria-current={k === tab ? "page" : undefined}

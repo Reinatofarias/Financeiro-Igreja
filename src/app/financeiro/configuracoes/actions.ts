@@ -60,33 +60,12 @@ export async function updateMember(_: ActionState, form: FormData): Promise<Acti
   return { ok: true, message: "Acesso atualizado." };
 }
 
-export async function updateOrganization(_: ActionState, form: FormData): Promise<ActionState> {
+export async function updateMfa(_: ActionState, form: FormData): Promise<ActionState> {
   const ctx = await requireContext();
-  const parsed = z
-    .object({
-      name: z.string().trim().min(2).max(160),
-      legal_name: z.string().trim().max(200).optional(),
-      document: z.string().trim().max(20).optional(),
-      timezone: z.string().trim().min(3),
-    })
-    .safeParse(Object.fromEntries(form));
-  if (!parsed.success) return { ok: false, message: "Confira os dados." };
-  const supabase = await createClient();
-  const { error } = await supabase
-    .from("organizations")
-    .update({
-      name: parsed.data.name,
-      legal_name: parsed.data.legal_name || null,
-      document: parsed.data.document?.replace(/\D/g, "") || null,
-      timezone: parsed.data.timezone,
-      require_mfa: form.get("require_mfa") === "on",
-    })
-    .eq("id", ctx.org.id)
-    .select("id")
-    .single();
+  const { error } = await (await createClient()).from("organizations").update({ require_mfa: form.get("require_mfa") === "on" }).eq("id", ctx.org.id).select("id").single();
   if (error) return { ok: false, message: friendlyError(error) };
   revalidatePath("/", "layout");
-  return { ok: true, message: "Dados da igreja atualizados." };
+  return { ok: true, message: "Salvo." };
 }
 
 export async function closeMonth(_: ActionState, form: FormData): Promise<ActionState> {

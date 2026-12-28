@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { deviceOn, reminderKey, removeDevice, saveDevice } from "@/app/360/lembretes/actions";
 import { rosterDeviceOn, rosterKey, removeRosterDevice, saveRosterDevice } from "@/app/360/escala/[token]/reminder-actions";
+import { kidDeviceOn, kidKey, removeKidDevice, saveKidDevice } from "@/app/360/familia/[token]/actions";
 import { buttonStyles, Card } from "@/components/ui";
 
 type State = "checking" | "off" | "on" | "blocked" | "install" | "unsupported";
@@ -115,26 +116,33 @@ export function Reminders({ quiet = false }: { quiet?: boolean }) {
   return quiet ? <Card title="Lembretes no celular">{body}</Card> : body;
 }
 
-/** Avisos de quem abre o link da escala, sem login. No iPhone o navegador não recebe avisos, e a página oferece a agenda do celular. */
-export function RosterReminders({ token }: { token: string }) {
+const LINKS = {
+  escala: { key: rosterKey, isOn: rosterDeviceOn, save: saveRosterDevice, remove: removeRosterDevice, on: "Avisos ativados: chegam na véspera de cada escala sua." },
+  kids: { key: kidKey, isOn: kidDeviceOn, save: saveKidDevice, remove: removeKidDevice, on: "Avisos ativados neste celular." },
+};
+
+/** Avisos de quem abre um link pessoal, sem login. No iPhone o navegador não recebe avisos, e aparece `fallback`. */
+export function LinkReminders({ token, kind, fallback = null }: { token: string; kind: keyof typeof LINKS; fallback?: ReactNode }) {
+  const link = LINKS[kind];
   const [api] = useState<Api>(() => ({
-    key: () => rosterKey(token),
-    isOn: (endpoint) => rosterDeviceOn(token, endpoint),
-    save: (device) => saveRosterDevice(token, device),
-    remove: (endpoint) => removeRosterDevice(token, endpoint),
+    key: () => link.key(token),
+    isOn: (endpoint) => link.isOn(token, endpoint),
+    save: (device) => link.save(token, device),
+    remove: (endpoint) => link.remove(token, endpoint),
   }));
   const { state, busy, message, turnOn, turnOff } = useReminders(api);
-  if (state === "checking" || state === "install" || state === "unsupported") return null;
+  if (state === "checking") return null;
+  if (state === "install" || state === "unsupported") return fallback;
   return (
     <div className="space-y-2">
       {state === "off" && <button type="button" className={`${buttonStyles.secondary} w-full`} disabled={busy} onClick={turnOn}>{busy ? "Ativando…" : "Me avisar neste celular"}</button>}
       {state === "on" && (
         <p className="text-sm text-muted">
-          Avisos ativados: chegam na véspera de cada escala sua.{" "}
+          {link.on}{" "}
           <button type="button" className="min-h-10 font-medium text-brand underline" disabled={busy} onClick={turnOff}>Desativar</button>
         </p>
       )}
-      {state === "blocked" && <p className="text-sm text-muted">Os avisos deste site estão bloqueados no seu navegador.</p>}
+      {state === "blocked" && <><p className="text-sm text-muted">Os avisos deste site estão bloqueados no seu navegador.</p>{fallback}</>}
       {message && <p role="alert" className="text-sm text-expense">{message}</p>}
     </div>
   );

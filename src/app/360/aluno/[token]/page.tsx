@@ -1,4 +1,4 @@
-import { getPortal, PRIVATE } from "./data";
+import { getPortal, privateMetadata } from "./data";
 import { JoinCourse } from "./forms";
 import { ChurchPage } from "@/components/church-page";
 import { LessonList } from "@/components/lesson";
@@ -6,7 +6,7 @@ import { buttonStyles } from "@/components/ui";
 import { formatGrade, lessonsLabel } from "@/lib/courses";
 import { env } from "@/lib/env";
 
-export const metadata = PRIVATE;
+export const generateMetadata = privateMetadata;
 
 /** Portal do aluno: aulas, andamento e notas. O link é pessoal e dispensa senha. */
 export default async function AlunoPage({ params, searchParams }: { params: Promise<{ token: string }>; searchParams: Promise<{ novo?: string }> }) {

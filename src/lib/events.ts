@@ -1,3 +1,5 @@
+import { firstName, say, type Voice } from "./messages.ts";
+
 /** O que o site mostra de um evento, sem login. Vem pronto do banco (app.public_event). */
 export type PublicEvent = {
   slug: string;
@@ -42,7 +44,17 @@ export function shareText(e: Pick<PublicEvent, "title" | "starts_at" | "ends_at"
 }
 
 /** Para falar com quem se inscreveu; muda quando o evento foi cancelado. */
-export function attendeeText(name: string, from: string, title: string, cancelled: boolean): string {
-  const hi = `Olá, ${name.trim().split(/\s+/)[0]}! Aqui é ${from.trim().split(/[\s@]/)[0]}, da Comunidade Proclamai.`;
-  return cancelled ? `${hi} Passando para avisar que o evento "${title}" foi cancelado.` : `${hi} É sobre a sua inscrição em "${title}".`;
+export function attendeeText(voice: Voice, name: string, from: string, title: string, cancelled: boolean): string {
+  return say(voice, cancelled ? "evento_cancelado" : "evento_inscrito", { nome: firstName(name), quem: firstName(from), evento: title });
+}
+
+/** "123.456.789-01" para CPF. O RG varia por estado e fica como foi escrito; o escondido também. */
+export function formatDocument(type: "cpf" | "rg", doc: string): string {
+  return type === "cpf" && /^\d{11}$/.test(doc) ? doc.replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/, "$1.$2.$3-$4") : doc;
+}
+
+/** Lista em CSV, para abrir no Excel. Um texto que começa com sinal de conta não vira fórmula. */
+export function toCsv(rows: string[][]): string {
+  const cell = (v: string) => `"${(/^[=+\-@\t\r]/.test(v) ? `'${v}` : v).replace(/"/g, '""')}"`;
+  return `\uFEFF${rows.map((r) => r.map(cell).join(";")).join("\r\n")}`;
 }

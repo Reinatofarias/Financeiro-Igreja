@@ -11,6 +11,8 @@
   --brand-ink: #ffffff;
   --brand-soft: #f8eced;
   --brand-deep: #45070f;
+  --glow: #a0181f;       /* fundo das páginas da igreja */
+  --glow-mid: #7a0c12;
   --gold: #ca9631;    /* dourado das barras da logo */
   --income: #1b7a43;
   --expense: #b3261e;
@@ -35,6 +37,8 @@
   --color-warn-bg: var(--warn-bg);
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
+
+@utility bg-brand-glow { background-image: radial-gradient(ellipse 90% 80% at 75% 20%, var(--glow), var(--glow-mid) 45%, var(--brand-deep)); }
 
 html { color-scheme: light; -webkit-tap-highlight-color: transparent; }
 body { background: var(--bg); color: var(--ink); font-family: var(--font-sans); font-feature-settings: "cv11", "ss01"; }

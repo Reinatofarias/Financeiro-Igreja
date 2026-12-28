@@ -1,3 +1,4 @@
+import { churchTitle } from "@/lib/church-server";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -12,7 +13,7 @@ type Props = { params: Promise<{ slug: string; aula: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug, aula } = await params;
   const lesson = (await getPublicCourse(slug))?.list.find((l) => l.id === aula);
-  return { title: { absolute: `${lesson?.title ?? "Aula"} | Ensinai, Comunidade Proclamai` } };
+  return { title: await churchTitle(`${lesson?.title ?? "Aula"}, Ensinai`) };
 }
 
 /** Aula de um curso aberto: qualquer pessoa assiste. */

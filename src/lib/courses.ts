@@ -1,3 +1,5 @@
+import { firstName, say, type Voice } from "./messages.ts";
+
 /** O que o site mostra de um curso, sem login. Vem pronto do banco (app.public_course). */
 export type PublicCourse = { slug: string; title: string; description: string | null; teacher: string | null; enrollment: boolean; open: boolean; lessons: number };
 /** Sem `body`, `video`, `material` e `seen` quando a aula está fechada para quem pediu. */
@@ -32,12 +34,10 @@ export function parseGrade(text: string): number | null | undefined {
 export const formatGrade = (n: number) => n.toLocaleString("pt-BR", { maximumFractionDigits: 2 });
 export const lessonsLabel = (n: number) => (n === 1 ? "1 aula" : `${n} aulas`);
 
-const first = (name: string) => name.trim().split(/\s+/)[0];
-
 /** Vai para o aluno com o link pessoal do portal. */
-export function portalMessage(name: string, course: string, url: string): string {
-  return `Olá, ${first(name)}! Aqui é do Ensinai, da Comunidade Proclamai. Este é o seu link para assistir às aulas de "${course}" e ver as suas notas: ${url}\n\nEle é só seu. Guarde esta mensagem.`;
+export function portalMessage(voice: Voice, name: string, course: string, url: string): string {
+  return say(voice, "ensinai_link", { nome: firstName(name), curso: course, link: url });
 }
-export function courseShareText(c: Pick<PublicCourse, "title" | "enrollment">, url: string): string {
-  return `*${c.title}*\nEnsinai, Comunidade Proclamai\n\n${c.enrollment ? "Inscreva-se" : "Assista"}: ${url}`;
+export function courseShareText(church: string, c: Pick<PublicCourse, "title" | "enrollment">, url: string): string {
+  return `*${c.title}*\nEnsinai, ${church}\n\n${c.enrollment ? "Inscreva-se" : "Assista"}: ${url}`;
 }

@@ -2,6 +2,7 @@ import "server-only";
 import type { Metadata } from "next";
 import { cache } from "react";
 import { z } from "zod";
+import { churchTitle } from "@/lib/church-server";
 import type { Portal } from "@/lib/courses";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -13,9 +14,9 @@ export const getPortal = cache(async (token: string): Promise<Portal | null> => 
 });
 
 // Nada pessoal no título, que aparece na prévia da conversa.
-export const PRIVATE: Metadata = {
-  title: { absolute: "Portal do aluno | Comunidade Proclamai" },
+export const privateMetadata = async (): Promise<Metadata> => ({
+  title: await churchTitle("Portal do aluno"),
   description: "Suas aulas e notas no Ensinai.",
   robots: { index: false, follow: false },
   referrer: "no-referrer",
-};
+});

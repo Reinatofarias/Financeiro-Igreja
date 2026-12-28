@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireChurch } from "@/lib/auth/church";
 import { friendlyError, type ActionState } from "@/lib/errors";
+import { mailReady, sendTickets } from "@/lib/mail";
 import { createClient } from "@/lib/supabase/server";
 
 const optional = <T extends z.ZodType>(s: T) => z.preprocess((v) => (v === "" || v === undefined ? null : v), s.nullable());
@@ -71,4 +72,17 @@ export async function removeRegistration(_: ActionState, form: FormData): Promis
   if (error) return { ok: false, message: friendlyError(error) };
   revalidatePath("/360", "layout");
   return { ok: true, message: "" };
+}
+
+/** Manda de novo os ingressos por e-mail. */
+export async function resendTickets(_: ActionState, form: FormData): Promise<ActionState> {
+  const me = await requireChurch();
+  const group = z.uuid().safeParse(form.get("group"));
+  if (!me.oversees || !group.success) return { ok: false, message: "Só administradores e pastores reenviam ingressos." };
+  const { data } = await (await createClient()).from("event_registrations").select("id").eq("group_id", group.data).limit(1);
+  if (!data?.length) return { ok: false, message: "Inscrição não encontrada." };
+  if (!mailReady()) return { ok: false, message: "O envio de e-mails do sistema ainda não foi ligado." };
+  if (!(await sendTickets(group.data))) return { ok: false, message: "O e-mail não foi enviado. Tente de novo em alguns minutos." };
+  revalidatePath("/360", "layout");
+  return { ok: true, message: "E-mail enviado." };
 }

@@ -2,8 +2,11 @@
 
 import { useActionState, type ReactNode } from "react";
 import { createRecord, setFundOpening, updateRecord } from "./actions";
+import { DeleteItem } from "@/components/delete-item";
 import { FormMessage, SubmitButton } from "@/components/form";
 import { Field, Input, MoneyInput } from "@/components/ui";
+
+export type FinanceTable = "categories" | "ministries" | "projects" | "funds" | "cost_centers" | "payment_methods" | "contacts";
 
 export function CreateForm({ table, children, submit = "Cadastrar" }: { table: string; children: ReactNode; submit?: string }) {
   const [state, action] = useActionState(createRecord, null);
@@ -17,7 +20,7 @@ export function CreateForm({ table, children, submit = "Cadastrar" }: { table: s
   );
 }
 
-export function RowActions({ table, id, name, active }: { table: string; id: string; name: string; active: boolean }) {
+export function RowActions({ table, id, name, active }: { table: FinanceTable; id: string; name: string; active: boolean }) {
   const [state, action] = useActionState(updateRecord, null);
   const [state2, action2] = useActionState(updateRecord, null);
   return (
@@ -34,6 +37,7 @@ export function RowActions({ table, id, name, active }: { table: string; id: str
         <input type="hidden" name="is_active" value={String(!active)} />
         <SubmitButton variant="ghost">{active ? "Desativar" : "Reativar"}</SubmitButton>
       </form>
+      <DeleteItem type={table} id={id} name={name} confirm={`Excluir ${name}? Só funciona se ainda não foi usado. Não dá para desfazer.`} />
       <FormMessage state={state?.ok === false ? state : state2?.ok === false ? state2 : null} />
     </div>
   );

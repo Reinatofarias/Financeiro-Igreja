@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { formatGrade, parseGrade, portalMessage, youtubeId } from "../src/lib/courses.ts";
 
+const voice = { name: "Igreja Teste", messages: {} };
 test("acha o vídeo em qualquer endereço do YouTube", () => {
   const id = "dQw4w9WgXcQ";
   for (const u of [`https://www.youtube.com/watch?v=${id}&t=30s`, `https://youtu.be/${id}?si=abc`, `youtube.com/shorts/${id}`, `https://m.youtube.com/live/${id}`, ` https://www.youtube.com/embed/${id} `]) assert.equal(youtubeId(u), id, u);
@@ -18,5 +19,5 @@ test("nota com vírgula, em branco ou inválida", () => {
 });
 
 test("a mensagem do portal leva só o primeiro nome e o link", () => {
-  assert.match(portalMessage("Ana Souza", "Rota", "https://x/1"), /^Olá, Ana! [\s\S]*https:\/\/x\/1/);
+  assert.match(portalMessage(voice, "Ana Souza", "Rota", "https://x/1"), /^Olá, Ana! [\s\S]*https:\/\/x\/1/);
 });

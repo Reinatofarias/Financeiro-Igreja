@@ -1,3 +1,4 @@
+import { churchTitle } from "@/lib/church-server";
 import type { Metadata } from "next";
 import { cache } from "react";
 import { RegistrationForm } from "./form";
@@ -15,8 +16,8 @@ type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const e = await getEvent((await params).slug);
-  if (!e) return { title: { absolute: "Evento | Comunidade Proclamai" }, robots: { index: false } };
-  const title = `${e.title} | Comunidade Proclamai`;
+  if (!e) return { title: await churchTitle("Evento"), robots: { index: false } };
+  const title = (await churchTitle(e.title)).absolute;
   const description = [whenLabel(e.starts_at, e.ends_at), e.location].filter(Boolean).join(". ");
   return { title: { absolute: title }, description, openGraph: { title, description, locale: "pt_BR", type: "website" } };
 }

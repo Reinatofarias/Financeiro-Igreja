@@ -1,0 +1,75 @@
+-- Kids: número do dia, link da família, avisos no celular e telão.
+begin;
+grant usage on schema tests to service_role;
+grant execute on all functions in schema tests to service_role;
+do $$
+declare v_org uuid; sl uuid; a uuid; b uuid; o uuid; ja jsonb; jb jsonb; jo jsonb; f uuid; s uuid; d date; ep text := 'https://fcm.googleapis.com/x';
+begin
+  perform tests.new_user(x) from unnest(array['p@kf.test','l@kf.test']) x;
+  perform tests.login('p@kf.test');
+  v_org := public.create_organization('Familia Teste');
+  d := app.org_today(v_org);
+  select id into sl from public.sectors where organization_id = v_org and slug = 'adorai';
+  perform public.grant_access(v_org, tests.user_id('l@kf.test'), 'Lu', null, 'lider_setor', sl, null);
+  a := public.save_kid(null, v_org, 'Ana Lima', d - 1500, null, 'Marta Lima', '81999990000', null, false, true);
+  b := public.save_kid(null, v_org, 'Beto Lima', d - 2500, null, 'Marta Lima', '81999990000', null, false, true);
+  o := public.save_kid(null, v_org, 'Davi Souza', d - 1500, null, 'Caio Souza', '81999990001', null, false, true);
+  ja := public.kid_enter(a); jb := public.kid_enter(b); jo := public.kid_enter(o);
+  perform tests.eq((ja ->> 'number') || (jb ->> 'number') || (jo ->> 'number'), '123', 'números do dia');
+  perform tests.eq(ja ->> 'family', jb ->> 'family', 'irmãos têm o mesmo link');
+  perform tests.eq(ja ->> 'family' <> jo ->> 'family', true, 'outra família, outro link');
+  f := (ja ->> 'family')::uuid;
+  s := public.kid_screen_link(v_org);
+  perform tests.eq(public.kid_screen_link(v_org), s, 'telão com link fixo');
+  perform tests.throws(format('select public.kid_family(%L)', f), 'denied', 'só pelo servidor');
+  perform tests.throws('select token from public.kid_families', 'denied', 'ninguém lê os links');
+  perform tests.eq((select count(*) from public.kid_links(v_org) where notified), 0::bigint, 'sem avisos ainda');
+
+  set local role service_role;
+  perform tests.eq(public.kid_family(f) ->> 'guardian', 'Marta', 'primeiro nome');
+  perform tests.eq((select string_agg(k ->> 'name', ',') from jsonb_array_elements(public.kid_family(f) -> 'kids') k), 'Beto,Ana', 'só os filhos dela');
+  perform tests.eq(public.kid_family(f) -> 'kids' -> 0 ->> 'code', ja ->> 'code', 'código na sala');
+  perform tests.eq(public.kid_family(gen_random_uuid()), null::jsonb, 'link errado');
+  perform tests.throws(format('select public.save_kid_device(gen_random_uuid(),%L,%L,%L)', ep, repeat('a', 87), repeat('b', 22)), 'não vale mais', 'celular sem família');
+  perform tests.throws(format('select public.save_kid_device(%L,%L,%L,%L)', f, 'https://mau.test/x', repeat('a', 87), repeat('b', 22)), 'check', 'só serviços de aviso');
+  perform public.save_kid_device(f, ep, repeat('a', 87), repeat('b', 22));
+  perform public.save_kid_device(f, ep, repeat('a', 87), repeat('b', 22));
+  perform tests.eq((select count(*) || ':' || max(number) from public.kid_devices_of((ja ->> 'id')::uuid)), '1:1', 'celular da família');
+  perform tests.eq((select count(*) from public.kid_devices_of((jo ->> 'id')::uuid)), 0::bigint, 'não o de outra');
+  perform tests.eq(public.has_kid_device(f, ep), true, 'ligado');
+  perform tests.eq(public.kid_screen(s), '{"numbers":[]}'::jsonb, 'telão vazio');
+  reset role;
+
+  perform tests.login('l@kf.test');
+  perform tests.throws(format('select public.kid_call(%L)', ja ->> 'id'), 'não cuida', 'outro setor não chama');
+  perform tests.throws(format('select public.kid_enter(%L)', a), 'não cuida', 'nem registra entrada');
+  perform tests.throws(format('select public.kid_screen_link(%L)', v_org), 'não cuida', 'nem abre o telão');
+  perform tests.eq((select count(*) from public.kid_links(v_org)), 0::bigint, 'nem vê os links');
+  perform tests.login('p@kf.test');
+  perform tests.eq((select count(*) from public.kid_links(v_org) where notified), 2::bigint, 'avisos ligados nos dois irmãos');
+  perform public.kid_call((ja ->> 'id')::uuid);
+  set local role service_role;
+  perform tests.eq(public.kid_screen(s), '{"numbers":[1]}'::jsonb, 'telão chama');
+  perform tests.eq((public.kid_family(f) -> 'kids' -> 1 ->> 'called')::boolean, true, 'página chama');
+  reset role;
+  perform tests.login('p@kf.test');
+  perform public.kid_check_out((ja ->> 'id')::uuid, ja ->> 'code', null);
+  perform tests.throws(format('select public.kid_call(%L)', ja ->> 'id'), 'já saiu', 'não chama quem saiu');
+  set local role service_role;
+  perform tests.eq(public.kid_screen(s), '{"numbers":[]}'::jsonb, 'sai do telão');
+  perform tests.eq(public.kid_family(f) -> 'kids' -> 1 ->> 'code', null::text, 'código some na saída');
+  reset role;
+  -- trocar o telefone ou apagar encerra o link antigo
+  perform tests.login('p@kf.test');
+  perform public.save_kid(o, null, 'Davi Souza', d - 1500, null, 'Caio Souza', '81999990002', null, false, false);
+  set local role service_role;
+  perform tests.eq(public.kid_family((jo ->> 'family')::uuid), null::jsonb, 'link antigo encerrado');
+  reset role;
+  perform tests.login('p@kf.test');
+  perform public.kid_check_out((jb ->> 'id')::uuid, jb ->> 'code', null);
+  perform public.delete_kid(a); perform public.delete_kid(b);
+  set local role service_role;
+  perform tests.eq(public.has_kid_device(f, ep), false, 'celulares apagados junto');
+  reset role;
+end $$;
+rollback;

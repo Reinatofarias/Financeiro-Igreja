@@ -7,6 +7,7 @@ import { parseFilters } from "@/lib/finance/filters";
 import { ACCOUNT_KIND_LABEL, PROVIDER_LABEL } from "@/lib/finance/lookups";
 import { ENTRY_KIND_LABEL } from "@/lib/finance/labels";
 import { formatDateBR, formatDateTimeBR, periodLabel } from "@/lib/dates";
+import { DeleteItem } from "@/components/delete-item";
 import { Badge, Card, EmptyState, Input, Money, PageHeader, Table, buttonStyles } from "@/components/ui";
 import { IntegrationForm, OpeningBalanceForm, ToggleAccountForm } from "../account-forms";
 import { hasToken } from "@/lib/integrations/sync";
@@ -78,7 +79,7 @@ export default async function AccountPage({ params, searchParams }: { params: Pr
       {ctx.can.manage && (
         <div className="grid gap-4 lg:grid-cols-2">
           <Card title="Saldo inicial"><OpeningBalanceForm accountId={acc.id} openingDate={acc.opening_date} /></Card>
-          <Card title="Situação"><ToggleAccountForm accountId={acc.id} active={acc.is_active} /></Card>
+          <Card title="Situação"><ToggleAccountForm accountId={acc.id} active={acc.is_active} /><div className="mt-3 border-t border-line pt-3"><DeleteItem type="financial_accounts" id={acc.id} name="conta" to="/financeiro/contas" label="Excluir conta" confirm={`Excluir ${acc.name}? Só funciona se ela ainda não tem saldo inicial, extrato nem lançamento. Não dá para desfazer.`} /></div></Card>
         </div>
       )}
       {isMp && (ctx.can.manage || integ) && (

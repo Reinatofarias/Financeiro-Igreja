@@ -1,10 +1,14 @@
 import type { ReactNode } from "react";
 import { signOut } from "@/app/auth-actions";
+import { ChurchVoice } from "@/components/church";
 import { InstallListener } from "@/components/install-tip";
+import { brandStyle } from "@/lib/church";
+import { getChurchInfo } from "@/lib/church-server";
 import { MobileNav, NavLinks, type NavGroup } from "@/components/nav-links";
 
 /** Moldura das telas: menu lateral no computador, topo e barra de baixo no celular. */
-export function Shell({ area, groups, userName, userRole, children }: { area: string; groups: NavGroup[]; userName: string; userRole: string; children: ReactNode }) {
+export async function Shell({ area, groups, userName, userRole, children }: { area: string; groups: NavGroup[]; userName: string; userRole: string; children: ReactNode }) {
+  const church = await getChurchInfo();
   const menu: NavGroup[] = [...groups, { label: "Você", items: [{ href: "/360/conta", label: "Minha conta", icon: "user" }] }];
   const initials = userName
     .split(/[\s@.]+/)
@@ -13,7 +17,7 @@ export function Shell({ area, groups, userName, userRole, children }: { area: st
     .map((w) => w[0]?.toUpperCase())
     .join("");
   return (
-    <div className="min-h-screen lg:flex">
+    <div className="min-h-screen lg:flex" style={brandStyle(church.color)}>
       <header className="no-print sticky top-0 z-30 flex items-center justify-between gap-3 bg-gradient-to-r from-brand to-brand-deep px-4 pb-3 pt-[calc(0.75rem+env(safe-area-inset-top))] text-white lg:hidden">
         <Logo className="h-8" />
         <p className="truncate text-xs font-medium text-white/75">{area}</p>
@@ -39,7 +43,7 @@ export function Shell({ area, groups, userName, userRole, children }: { area: st
       </aside>
 
       <main className="min-w-0 flex-1 px-4 pb-[calc(96px+env(safe-area-inset-bottom))] pt-5 sm:px-6 lg:px-10 lg:py-8">
-        <div className="mx-auto max-w-6xl space-y-5">{children}</div>
+        <div className="mx-auto max-w-6xl space-y-5"><ChurchVoice name={church.name} messages={church.messages}>{children}</ChurchVoice></div>
       </main>
 
       <InstallListener />

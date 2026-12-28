@@ -1,9 +1,11 @@
+import { getChurchInfo } from "@/lib/church-server";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { listArks, myArks } from "../../data";
 import { getJourney, listEvents, listOwners, managesVisitors } from "../data";
 import { ArkForm, OwnerForm, StepForm } from "../forms";
+import { DeleteItem } from "@/components/delete-item";
 import { buttonStyles, Card, cx, PageHeader } from "@/components/ui";
 import { requireChurch } from "@/lib/auth/church";
 import { formatDateBR, formatDateTimeBR, todayIn } from "@/lib/dates";
@@ -14,6 +16,7 @@ export const metadata = { title: "Visitante" };
 
 export default async function VisitantePage({ params }: { params: Promise<{ id: string }> }) {
   const me = await requireChurch();
+  const voice = await getChurchInfo();
   if (!me.ready) return null;
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
@@ -39,7 +42,7 @@ export default async function VisitantePage({ params }: { params: Promise<{ id: 
       <PageHeader
         title={j.person.full_name}
         description={open ? `${TRAIL[step].todo}${j.due_on ? `, ${j.due_on < today ? "atrasado desde" : "até"} ${formatDateBR(j.due_on).slice(0, 5)}` : ""}.` : `${STEP_LABEL[step]}.`}
-        actions={j.person.phone && <a href={whatsappUrl(j.person.phone, open ? stepMessage(step, j.person.full_name, me.name) : undefined)} target="_blank" rel="noreferrer" className={buttonStyles.primary}>Mandar mensagem</a>}
+        actions={j.person.phone && <a href={whatsappUrl(j.person.phone, open ? stepMessage(voice, step, j.person.full_name, me.name) : undefined)} target="_blank" rel="noreferrer" className={buttonStyles.primary}>Mandar mensagem</a>}
       />
       {open && (
         <ol className="grid grid-cols-3 gap-2" aria-label="Passos da jornada">
@@ -77,6 +80,12 @@ export default async function VisitantePage({ params }: { params: Promise<{ id: 
           </Card>
           {open && manager && <Card><OwnerForm id={j.id} owner={j.owner_id} owners={owners} /></Card>}
           {open && !j.ark_id && mine.length > 0 && <Card><ArkForm person={j.person_id} arks={mine.map(({ id, name }) => ({ id, name }))} /></Card>}
+          {manager && (
+            <Card title="Excluir">
+              <p className="mb-3 text-sm text-muted">Apaga este acompanhamento e o histórico dele. O cadastro da pessoa continua em Pessoas.</p>
+              <DeleteItem type="visitante" id={j.id} name="acompanhamento" to="/360/visitantes" label="Excluir acompanhamento" confirm={`Excluir o acompanhamento de ${j.person.full_name}? Não dá para desfazer.`} />
+            </Card>
+          )}
         </div>
       </div>
     </>

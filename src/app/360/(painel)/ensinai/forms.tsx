@@ -1,5 +1,6 @@
 "use client";
 
+import { useVoice } from "@/components/church";
 import { startTransition, useActionState, useEffect, useRef, useState, type ReactNode } from "react";
 import { addStudent, deleteAssessment, deleteCourse, deleteLesson, moveLesson, publishCourse, removeStudent, renewLink, saveAssessment, saveCourse, saveGrades, saveLesson } from "./actions";
 import type { Assessment, Course, Lesson, Student } from "./data";
@@ -120,6 +121,7 @@ export function LessonEditor({ course, lessons, today }: { course: string; lesso
 const plain = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 
 export function StudentList({ course, title, students, lessons, base }: { course: string; title: string; students: Student[]; lessons: number; base: string }) {
+  const voice = useVoice();
   const [search, setSearch] = useState("");
   const words = plain(search).split(/\s+/).filter(Boolean);
   const shown = students.filter((s) => words.every((w) => plain(s.full_name).includes(w) || s.phone.includes(w)));
@@ -134,7 +136,7 @@ export function StudentList({ course, title, students, lessons, base }: { course
                 <p className="font-medium">{s.full_name}</p>
                 <p className="text-xs text-muted">{lessons > 0 && s.seen >= lessons ? "Assistiu a todas as aulas" : `Assistiu a ${s.seen} de ${lessons}`}</p>
               </div>
-              <a href={whatsappUrl(s.phone, portalMessage(s.full_name, title, `${base}/${s.token}`))} target="_blank" rel="noreferrer" className={buttonStyles.secondary} aria-label={`Mandar o link para ${s.full_name}`}>Mandar o link</a>
+              <a href={whatsappUrl(s.phone, portalMessage(voice, s.full_name, title, `${base}/${s.token}`))} target="_blank" rel="noreferrer" className={buttonStyles.secondary} aria-label={`Mandar o link para ${s.full_name}`}>Mandar o link</a>
               <details className="basis-full sm:basis-auto">
                 <summary className="flex min-h-10 cursor-pointer items-center text-sm text-muted">Mais<span className="sr-only"> sobre {s.full_name}</span></summary>
                 <div className="flex flex-wrap gap-2 pt-1">
