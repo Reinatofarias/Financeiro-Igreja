@@ -20,6 +20,8 @@ const nextConfig: NextConfig = {
       // Endereços do site anterior.
       { source: "/Proclamai", destination: "/", permanent: true },
       { source: "/localizacao", destination: "/visita#onde", permanent: true },
+      // Endereço curto do QR code de cadastro do visitante.
+      { source: "/visitante", destination: "/360/cadastro", permanent: false },
       { source: "/portal", destination: "/360", permanent: false },
       { source: "/agenda", destination: "/eventos", permanent: false },
     ];

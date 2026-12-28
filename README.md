@@ -20,6 +20,7 @@ O site encaminha `/360/...`, `/financeiro` e `/360-static` (JS e CSS do sistema,
 - **Níveis**: o administrador é o mesmo do financeiro (`memberships`). Líder de setor, líder de arca e supervisor de arcas ficam em `access_grants` e **não** entram em `memberships`, por isso não enxergam nada do financeiro. A mesma pessoa pode ter vários acessos.
 - **Usuários** (`/360/usuarios`): o administrador cria qualquer nível; a senha provisória aparece uma vez, com a mensagem pronta para o WhatsApp.
 - **Lembretes no celular**: todo dia às 9h (12h UTC) a Vercel chama `/360/api/cron/lembretes`, protegida por `CRON_SECRET`. O líder da arca que ativou os lembretes recebe um aviso no dia do encontro e outro no dia seguinte. As chaves dos avisos nascem no primeiro uso e ficam em `push_keys`, que só o servidor lê. O texto leva só quantidades, nunca nomes nem pedidos.
+- **Visitantes**: o QR code abre `comunidadeproclamai.com.br/visitante` (redireciona para `/360/cadastro`, sem login). Quem entra como visitante, pelo QR code ou por uma arca, segue a trilha boas-vindas, conversa e arca, com prazo e responsável. Administradores e líderes da Consolidação veem todos e escolhem quem cuida; os outros líderes veem só os seus. As regras estão em `supabase/tests/97_visitantes.sql`.
 - **Pedidos de oração**: ficam na página da arca, só para quem cuida dela e para os administradores. O texto não vai para a auditoria.
 - **Pessoas, setores e arcas**: cada líder vê e organiza só quem é do grupo dele. Quem garante é o RLS (`supabase/tests/70_proclamai360.sql`).
 - Quem é só do financeiro entra direto em `/financeiro`.
@@ -123,7 +124,7 @@ Se a pessoa já tiver login (por exemplo, criada antes no Supabase), o cadastro 
 
 ### Atualizar um banco já instalado
 
-Cada fase nova traz um arquivo em `supabase/migrations/`. Rode no **SQL Editor** só os arquivos novos, na ordem (a Fase 2 é `20261026000700_conciliacao.sql` e `20261026000800_desfazer_importacao.sql`; a integração com o Mercado Pago é `20261026000900_integracao_mercado_pago.sql`; o Proclamai360 é `20261227001200_proclamai360_base.sql`, as escalas são `20261228001300_proclamai360_escalas.sql` as arcas, `20261228001600_proclamai360_arcas.sql`, e os lembretes e pedidos de oração, `20261228001700_proclamai360_lembretes_e_oracao.sql`). Para instalar do zero, `supabase/instalar.sql` já tem tudo.
+Cada fase nova traz um arquivo em `supabase/migrations/`. Rode no **SQL Editor** só os arquivos novos, na ordem (a Fase 2 é `20261026000700_conciliacao.sql` e `20261026000800_desfazer_importacao.sql`; a integração com o Mercado Pago é `20261026000900_integracao_mercado_pago.sql`; o Proclamai360 é `20261227001200_proclamai360_base.sql`, as escalas são `20261228001300_proclamai360_escalas.sql` as arcas, `20261228001600_proclamai360_arcas.sql`, os lembretes e pedidos de oração, `20261228001700_proclamai360_lembretes_e_oracao.sql`, e a jornada do visitante, `20261228001800_proclamai360_visitantes.sql`). Para instalar do zero, `supabase/instalar.sql` já tem tudo.
 
 ### 3. Primeiro acesso
 
