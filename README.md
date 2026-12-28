@@ -42,7 +42,7 @@ O site encaminha `/360/...`, `/financeiro` e `/360-static` (JS e CSS do sistema,
 Em **Conciliação**, importe o extrato e resolva cada movimento:
 
 - **Mercado Pago**: Seu negócio › Relatórios › **Extrato da conta** (CSV). Este é o recomendado, porque traz saldo inicial e final do período e mostra se o saldo do sistema bate com o do banco. O relatório de **liberações** também é aceito.
-- **Cora e PagBank**: extrato em **OFX**.
+- **Outros bancos** (Cora, PagBank e outros): extrato em **OFX** ou **CSV**. No CSV, o sistema reconhece as colunas de data, descrição e valor pelo título. Use sempre o mesmo formato para a mesma conta.
 - Importar o mesmo período de novo não duplica nada: o extrato e o relatório de liberações usam a mesma identificação do pagamento.
 - Importou o arquivo errado ou na conta errada? Em **Últimas importações**, clique em **Desfazer**. Só funciona enquanto nenhum movimento daquele arquivo foi lançado, casado ou ignorado; fica registrado na auditoria.
 
@@ -92,7 +92,7 @@ Se a pessoa já tiver login (por exemplo, criada antes no Supabase), o cadastro 
 
 ## O que ainda NÃO existe
 
-- Integração automática da Cora e do PagBank (por enquanto, extrato em OFX).
+- Integração automática da Cora e do PagBank (por enquanto, extrato em OFX ou CSV).
 - Exportação em XLSX e pacote para o contador.
 - Prestação de contas pública (Fase 5).
 

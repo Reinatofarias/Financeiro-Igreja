@@ -11,7 +11,7 @@ export const TRAIL: Record<OpenStep, { label: string; todo: string; done: string
   arca: { label: "Arca", todo: "Acompanhar até a pessoa fazer parte de uma arca", done: "Já faz parte da igreja", next: "integrado" },
 };
 export const STEP_LABEL: Record<Step, string> = { boas_vindas: TRAIL.boas_vindas.label, conversa: TRAIL.conversa.label, arca: TRAIL.arca.label, integrado: "Faz parte da igreja", encerrado: "Não quis seguir" };
-export const SOURCE_LABEL = { qr: "Cadastro pelo QR code", arca: "Visitou uma arca", cadastro: "Cadastro da igreja" } as const;
+export const SOURCE_LABEL = { qr: "Cadastro pelo QR code", arca: "Visitou uma arca", cadastro: "Cadastro da igreja", evento: "Veio em um evento" } as const;
 export const HOW_LABEL = { convite: "Convite de alguém", redes: "Redes sociais", passando: "Passei em frente", evento: "Um evento", outro: "Outro jeito" } as const;
 
 export const isOpen = (step: Step): step is OpenStep => step in TRAIL;
