@@ -3,6 +3,7 @@ import { Care } from "./care";
 import { countPeople, listLeaders, meetingLabel, myArks, mySectors } from "../data";
 import { countOpenPrayers } from "../arcas/data";
 import { listRosters } from "../escalas/data";
+import { countWaiting } from "../setores/data";
 import { RosterList } from "../escalas/roster-list";
 import { InstallTip } from "@/components/install-tip";
 import { ButtonLink, Card, PageHeader, Stat } from "@/components/ui";
@@ -22,10 +23,11 @@ export default async function PainelPage() {
     listLeaders(me.org.id),
     supabase.from("people").select("id", { count: "exact", head: true }).eq("organization_id", me.org.id).eq("is_active", true),
   ]);
-  const [bySector, byArk, rosters, prayers] = await Promise.all([
+  const [bySector, byArk, rosters, prayers, waiting] = await Promise.all([
     countPeople("sector_people", sectors.map((s) => s.id)), countPeople("ark_people", arks.map((a) => a.id)),
     listRosters(sectors.map((s) => s.id), todayIn(me.org.timezone), false, 5),
     countOpenPrayers(me.org.id),
+    countWaiting(sectors.map((s) => s.id)),
   ]);
   const missing = me.oversees
     ? sectors.filter((s) => !leaders.some((l) => l.sector_id === s.id && !l.is_helper))
@@ -44,6 +46,15 @@ export default async function PainelPage() {
         </div>
       )}
       {supervises && <Care me={me} arks={arks} leaders={leaders} prayers={prayers} />}
+      {me.oversees && waiting.size > 0 && (
+        <Card title="Esperando atendimento nos setores">
+          <ul className="flex flex-wrap gap-2">
+            {sectors.filter((s) => waiting.has(s.id)).map((s) => (
+              <li key={s.id}><Link href={`/360/setores/${s.slug}`} className="block rounded-full border border-line px-3 py-1.5 text-sm font-medium hover:border-brand/40">{s.name}: {waiting.get(s.id)}</Link></li>
+            ))}
+          </ul>
+        </Card>
+      )}
       {rosters && rosters.length > 0 && (
         <section className="space-y-3">
           <div className="flex items-center justify-between gap-3">
@@ -60,7 +71,7 @@ export default async function PainelPage() {
       )}
       {!me.oversees && (
         <div className="grid gap-3 sm:grid-cols-2">
-          {sectors.map((s) => <GroupLink key={s.id} href={`/360/setores/${s.slug}`} kind="Setor" name={s.name} detail={peopleLabel(bySector.get(s.id))} />)}
+          {sectors.map((s) => <GroupLink key={s.id} href={`/360/setores/${s.slug}`} kind="Setor" name={s.name} detail={[peopleLabel(bySector.get(s.id)), waitingLabel(waiting.get(s.id))].filter(Boolean).join(" · ")} />)}
           {/* Quem acompanha todas já viu as arcas no cartão de cuidado. */}
           {!supervises && arks.map((a) => <GroupLink key={a.id} href={`/360/arcas/${a.slug}`} kind="Arca" name={a.name} detail={[peopleLabel(byArk.get(a.id)), meetingLabel(a), prayerLabel(prayers.get(a.id))].filter(Boolean).join(" · ")} color={a.color} />)}
         </div>
@@ -70,6 +81,7 @@ export default async function PainelPage() {
 }
 
 const peopleLabel = (n = 0) => (n === 1 ? "1 pessoa" : `${n} pessoas`);
+const waitingLabel = (n = 0) => (n ? `${n} esperando atendimento` : "");
 const prayerLabel = (n = 0) => (n ? `${n} ${n === 1 ? "pedido de oração" : "pedidos de oração"}` : "");
 
 function GroupLink({ href, kind, name, detail, color }: { href: string; kind: string; name: string; detail: string; color?: string }) {
