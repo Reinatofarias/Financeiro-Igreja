@@ -92,7 +92,7 @@ export default async function ReconciliationPage({ searchParams }: { searchParam
           const active = a.id === account.id;
           return (
             <Link key={a.id} href={`/financeiro/conciliacao?conta=${a.id}`} aria-current={active ? "page" : undefined}
-              className={cx("rounded-md border px-3 py-2 text-sm", active ? "border-brand bg-brand text-brand-ink" : "border-line bg-surface hover:bg-bg")}>
+              className={cx("inline-flex min-h-10 items-center rounded-lg border px-3 text-sm", active ? "border-brand bg-brand text-brand-ink" : "border-line bg-surface hover:bg-bg")}>
               <span className="font-medium">{a.name}</span>
               <span className={cx("ml-2", active ? "opacity-90" : "text-muted")}>{s?.pending ? `${s.pending} pendente(s)` : s?.last_import_at ? "em dia" : "sem extrato"}</span>
             </Link>
@@ -144,13 +144,13 @@ export default async function ReconciliationPage({ searchParams }: { searchParam
       <div className="mb-3 flex flex-wrap gap-4 border-b border-line text-sm">
         {(Object.keys(STATUSES) as Status[]).map((s) => (
           <Link key={s} href={tab(s)} aria-current={s === status ? "page" : undefined}
-            className={cx("-mb-px border-b-2 px-1 pb-2", s === status ? "border-brand font-semibold text-brand" : "border-transparent text-muted hover:text-ink")}>
+            className={cx("-mb-px inline-flex min-h-11 items-center border-b-2 px-1", s === status ? "border-brand font-semibold text-brand" : "border-transparent text-muted hover:text-ink")}>
             {STATUSES[s]}
           </Link>
         ))}
       </div>
 
-      {lines.length === LIMIT && <div className="inline-flex min-h-11 items-center mb-3"><Notice>Mostrando os primeiros {LIMIT} movimentos. Resolva estes para ver os próximos.</Notice></div>}
+      {lines.length === LIMIT && <div className="mb-3"><Notice>Mostrando os primeiros {LIMIT} movimentos. Resolva estes para ver os próximos.</Notice></div>}
 
       {lines.length === 0 ? (
         <EmptyState title={status === "pendente" ? "Nenhum movimento pendente" : `Nenhum movimento ${STATUSES[status].toLowerCase()}`}>
