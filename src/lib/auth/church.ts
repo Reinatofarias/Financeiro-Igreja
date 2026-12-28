@@ -4,9 +4,10 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getClaims, getContext, getMfaPending, type Organization, type Role } from "@/lib/auth/context";
 
-export type GrantLevel = "supervisor_arcas" | "lider_arca" | "lider_setor";
+export type GrantLevel = "pastor" | "supervisor_arcas" | "lider_arca" | "lider_setor";
 
 export const LEVEL_LABEL: Record<GrantLevel, string> = {
+  pastor: "Pastor(a)",
   supervisor_arcas: "Supervisor de arcas",
   lider_arca: "Líder de arca",
   lider_setor: "Líder de setor",
@@ -22,6 +23,8 @@ export type ChurchContext = {
   financeRole: Role | null;
   /** Administrador com a verificação em duas etapas em dia. */
   isAdmin: boolean;
+  /** Cuida da igreja inteira: administrador ou pastor. */
+  oversees: boolean;
   /** Falta o código das duas etapas: o banco recusa ler e gravar pessoas. */
   needsMfa: boolean;
   grants: Grant[];
@@ -53,6 +56,7 @@ export const getChurch = cache(async (): Promise<ChurchContext | null> => {
 
   const grants = rows.map(({ level, sector_id, ark_id }) => ({ level, sector_id, ark_id }));
   const isAdmin = finance?.can.admin ?? false;
+  const oversees = isAdmin || (!needsMfa && grants.some((g) => g.level === "pastor"));
   const supervisor = grants.some((g) => g.level === "supervisor_arcas");
   return {
     userId: claims.sub,
@@ -60,11 +64,12 @@ export const getChurch = cache(async (): Promise<ChurchContext | null> => {
     org,
     financeRole: finance?.role ?? null,
     isAdmin,
+    oversees,
     needsMfa,
     grants,
     isLeader: grants.length > 0,
-    leadsSector: (id) => isAdmin || grants.some((g) => g.sector_id === id),
-    leadsArk: (id) => isAdmin || supervisor || grants.some((g) => g.ark_id === id),
+    leadsSector: (id) => oversees || grants.some((g) => g.sector_id === id),
+    leadsArk: (id) => oversees || supervisor || grants.some((g) => g.ark_id === id),
     ready: !error,
   };
 });

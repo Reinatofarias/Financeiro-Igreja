@@ -172,6 +172,7 @@ export function ArkForm({ ark, weekdays }: { ark: Ark; weekdays: string[] }) {
 const LEVELS = [
   { value: "lider_setor", label: "Líder de setor", help: "Vê e organiza só as pessoas do setor dele. Não vê o financeiro." },
   { value: "lider_arca", label: "Líder de arca", help: "Vê e organiza só as pessoas da arca dele. Não vê o financeiro." },
+  { value: "pastor", label: "Pastor(a)", help: "Cuida de todas as pessoas, arcas, setores e visitantes. Não cria usuários nem vê o financeiro." },
   { value: "supervisor_arcas", label: "Supervisor de arcas", help: "Acompanha todas as arcas. Não vê o financeiro." },
   { value: "tesoureiro", label: "Tesoureiro", help: "Cuida de todo o financeiro." },
   { value: "operador", label: "Operador financeiro", help: "Registra lançamentos no financeiro." },

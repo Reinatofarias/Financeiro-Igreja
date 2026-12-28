@@ -46,7 +46,7 @@ function PrayerForm({ ark, people, close }: { ark: string; people: { id: string;
           {people.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
         </Select>
       </Field>
-      <Field label="Pedido" htmlFor="pr-text" hint="Só quem cuida desta arca e os administradores leem.">
+      <Field label="Pedido" htmlFor="pr-text" hint="Só quem cuida desta arca e os pastores leem.">
         <Textarea id="pr-text" name="request" rows={3} required minLength={3} maxLength={600} />
       </Field>
       <div className="flex flex-wrap items-center gap-2">

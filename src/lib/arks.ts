@@ -67,3 +67,14 @@ export type NewVisitor = { name: string; phone: string };
 export function readVisitors(names: FormDataEntryValue[], phones: FormDataEntryValue[]): NewVisitor[] {
   return names.map((n, i) => ({ name: String(n).trim(), phone: String(phones[i] ?? "").trim() })).filter((v) => v.name || v.phone);
 }
+
+/** O que chama a atenção em uma arca, para quem acompanha várias. Vazio quando está tudo em dia. */
+export function arkAlerts({ today, last, leader, missing, prayers }: { today: string; last?: string; leader: boolean; missing: number; prayers: number }): { text: string; urgent: boolean }[] {
+  const days = last ? Math.round((Date.parse(today) - Date.parse(last)) / 86_400_000) : null;
+  return [
+    !leader && { text: "Sem líder", urgent: true },
+    days === null ? { text: "Nenhum encontro registrado", urgent: true } : days > 14 && { text: `Sem encontro registrado há ${days} dias`, urgent: true },
+    missing > 0 && { text: missing === 1 ? "1 pessoa faltando" : `${missing} pessoas faltando`, urgent: true },
+    prayers > 0 && { text: prayers === 1 ? "1 pedido de oração" : `${prayers} pedidos de oração`, urgent: false },
+  ].filter((a) => a !== false);
+}

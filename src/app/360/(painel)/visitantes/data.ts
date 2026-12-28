@@ -22,9 +22,9 @@ export type Journey = {
 };
 const COLUMNS = "id, person_id, source, step, due_on, owner_id, ark_id, wants_ark, neighborhood, how_found, prayer, created_at, closed_at, person:people(full_name, phone)";
 
-/** Quem organiza os visitantes: administradores e líderes da Consolidação. O banco confere de novo. */
+/** Quem organiza os visitantes: administradores, pastores e líderes da Consolidação. O banco confere de novo. */
 export async function managesVisitors(me: ChurchContext): Promise<boolean> {
-  if (me.isAdmin) return true;
+  if (me.oversees) return true;
   const { data } = await (await createClient()).from("sectors").select("id").eq("organization_id", me.org.id).eq("slug", "consolidacao").maybeSingle();
   return !!data && me.leadsSector(data.id);
 }

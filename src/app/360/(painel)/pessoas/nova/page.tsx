@@ -13,7 +13,7 @@ export default async function NovaPessoaPage({ searchParams }: { searchParams: P
   const sector = setor ? (await mySectors(me)).find((s) => s.slug === setor) : undefined;
   const ark = !sector && arca ? (await myArks(me)).find((a) => a.slug === arca) : undefined;
   const group = sector ?? ark;
-  if (!group && !me.isAdmin) notFound();
+  if (!group && !me.oversees) notFound();
   const back = sector ? `/360/setores/${sector.slug}` : ark ? `/360/arcas/${ark.slug}` : undefined;
   return (
     <>

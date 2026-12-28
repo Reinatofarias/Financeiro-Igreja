@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { absenceStreaks, inviteDay, lastMeetingDate, readVisitors, reminderText, visitorMessage } from "../src/lib/arks.ts";
+import { arkAlerts, absenceStreaks, inviteDay, lastMeetingDate, readVisitors, reminderText, visitorMessage } from "../src/lib/arks.ts";
 
 test("sugere o último dia de encontro", () => {
   // 28/12/2026 é segunda-feira
@@ -47,4 +47,13 @@ test("o lembrete leva só quantidades e abre a tela certa", () => {
   assert.deepEqual(reminderText({ ...base, kind: "antes", visitors: 1, prayers: 2 }), { title: "Hoje tem arca Monte Sinai, às 19:30", body: "Chame 1 visitante pelo WhatsApp. Há 2 pedidos de oração em aberto.", url: "/360/arcas/sinai" });
   assert.equal(reminderText({ ...base, kind: "depois", registered: false }).url, "/360/arcas/sinai/encontros/novo");
   assert.match(reminderText({ ...base, kind: "depois", visitors: 3 }).body, /^3 visitantes vieram à arca Monte Sinai ontem/);
+});
+
+test("arca em dia não chama a atenção", () => {
+  assert.deepEqual(arkAlerts({ today: "2026-12-28", last: "2026-12-14", leader: true, missing: 0, prayers: 0 }), []);
+});
+test("arca parada, sem líder e com gente faltando aparece", () => {
+  const texts = arkAlerts({ today: "2026-12-28", last: "2026-12-07", leader: false, missing: 1, prayers: 2 }).map((a) => a.text);
+  assert.deepEqual(texts, ["Sem líder", "Sem encontro registrado há 21 dias", "1 pessoa faltando", "2 pedidos de oração"]);
+  assert.equal(arkAlerts({ today: "2026-12-28", leader: true, missing: 0, prayers: 0 })[0].text, "Nenhum encontro registrado");
 });
