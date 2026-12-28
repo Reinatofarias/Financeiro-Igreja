@@ -43,7 +43,7 @@ export type AppContext = {
     seeAudit: boolean;
     seeStatements: boolean; // linhas do extrato trazem o nome de quem fez o Pix
   };
-  /** Falta a verificação em duas etapas que a organização exige de todos: o banco recusa a escrita. */
+  /** Falta o código das duas etapas: o banco recusa a escrita. */
   needsMfa: boolean;
 };
 
@@ -54,6 +54,19 @@ export const getClaims = cache(async () => {
   return data?.claims ?? null;
 });
 
+/**
+ * Falta o código das duas etapas? Vale para quem ativou o autenticador e para o administrador, que é obrigado a ativar.
+ * Quem responde é o banco, com a mesma regra que protege os dados. Na dúvida, pede o código.
+ */
+export const getMfaPending = cache(async (): Promise<boolean> => {
+  const claims = await getClaims();
+  if (claims?.aal === "aal2") return false;
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("my_mfa_pending");
+  if (error) console.error("consulta das duas etapas falhou", error.code);
+  return error ? true : Boolean(data);
+});
+
 /** Sessão + vínculo de quem está usando. Lê o JWT e o banco a cada requisição (sem cache entre requisições). */
 export const getContext = cache(async (): Promise<AppContext | null> => {
   const claims = await getClaims();
@@ -61,7 +74,7 @@ export const getContext = cache(async (): Promise<AppContext | null> => {
 
   // Vínculo e perfil em paralelo: uma ida ao banco em vez de duas em sequência.
   const supabase = await createClient();
-  const [{ data: membership }, { data: profile }] = await Promise.all([
+  const [{ data: membership }, { data: profile }, needsMfa] = await Promise.all([
     supabase
       .from("memberships")
       .select("role, organization:organizations(id, name, legal_name, document, timezone, logo_path, require_mfa, is_demo, approval_threshold_cents)")
@@ -70,6 +83,7 @@ export const getContext = cache(async (): Promise<AppContext | null> => {
       .limit(1)
       .maybeSingle(),
     supabase.from("profiles").select("full_name").eq("id", claims.sub).maybeSingle(),
+    getMfaPending(),
   ]);
 
   if (!membership?.organization) return null;
@@ -77,7 +91,6 @@ export const getContext = cache(async (): Promise<AppContext | null> => {
   const role = membership.role as Role;
 
   const aal = (claims.aal === "aal2" ? "aal2" : "aal1") as "aal1" | "aal2";
-  const needsMfa = org.require_mfa && aal !== "aal2";
   const is = (...roles: Role[]) => roles.includes(role);
 
   return {

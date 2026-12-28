@@ -165,7 +165,7 @@ Integridade: FKs compostas com `organization_id` impedem misturar organizações
 | Convidar e mudar papéis | ✅ (nunca o próprio) | ❌ | ❌ | ❌ | ❌ | ❌ |
 | Publicar prestação de contas (Fase 5) | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ |
 
-Todos os usuários precisam de **MFA (TOTP)** quando a organização exige (padrão: exige): no primeiro acesso a pessoa cria a senha e em seguida ativa o autenticador. O banco confere `aal2` no JWT, não só a tela.
+A entrada é com e-mail e senha. O **MFA (TOTP)** é opção de cada pessoa em Minha conta e obrigatório só para o administrador, quando a organização exige (padrão: exige); quem ativou sempre precisa do código. São no máximo dois administradores por igreja. O banco confere `aal2` no JWT, não só a tela.
 
 ## 9. Fases e critérios de conclusão
 

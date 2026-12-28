@@ -25,7 +25,7 @@ O site encaminha `/360/...`, `/financeiro` e `/360-static` (JS e CSS do sistema,
 
 ## O que já funciona (Fases 1 a 4)
 
-- Login com e-mail e senha, recuperação de senha, verificação em duas etapas (TOTP, obrigatória para administrador e tesoureiro).
+- Login com e-mail e senha, recuperação de senha, verificação em duas etapas (TOTP, opcional em Minha conta, obrigatória para o administrador).
 - Perfis: administrador, tesoureiro, operador financeiro, aprovador, conselho fiscal/auditor e liderança. Convites por e-mail.
 - Contas financeiras com saldo inicial, categorias (com subcategorias), fundos, ministérios, projetos, centros de custo, formas de pagamento, fornecedores e doadores (dados restritos).
 - Receitas (com tarifa), despesas com rateio, transferências entre contas (com opção "em trânsito"), estorno em vez de edição, comprovantes privados.

@@ -31,12 +31,36 @@ begin
   perform tests.throws(format('select public.user_for_access(%L, %L)', v_org, 'a@a.test'), 'MFA', 'criar acesso exige MFA');
 
   -- líder do louvor
+  -- duas etapas: opcionais para o líder, mas quem ativou precisa do código
+  perform tests.logout();
+  insert into auth.mfa_factors (user_id, status) values (tests.user_id('louvor@p.test'), 'verified'), (tests.user_id('pao@p.test'), 'unverified');
   perform tests.login('louvor@p.test', 'aal1');
-  perform tests.eq((select count(*) from public.people where user_id is distinct from auth.uid()), 0::bigint, 'líder sem duas etapas não vê pessoas');
-  perform tests.eq((select count(*) from public.church_leaders(v_org)), 0::bigint, 'líder sem duas etapas não vê a liderança');
-  perform tests.eq((select require_mfa from public.organizations where id = v_org), true, 'líder sem duas etapas sabe que precisa ativar');
-  perform tests.throws(format('select * from public.find_people(%L, %L)', v_org, 'ana'), 'permissão', 'líder sem duas etapas não busca pessoas');
-  perform tests.throws(format('select public.add_to_group(%L,%L,null)', p_beto, s_louvor), 'não cuida', 'líder sem duas etapas não altera o setor');
+  perform tests.eq(public.my_mfa_pending(), true, 'quem ativou precisa do código');
+  perform tests.eq((select count(*) from public.people where user_id is distinct from auth.uid()), 0::bigint, 'com autenticador e sem código não vê pessoas');
+  perform tests.eq((select count(*) from public.church_leaders(v_org)), 0::bigint, 'com autenticador e sem código não vê a liderança');
+  perform tests.throws(format('select * from public.find_people(%L, %L)', v_org, 'ana'), 'permissão', 'com autenticador e sem código não busca pessoas');
+  perform tests.throws(format('select public.add_to_group(%L,%L,null)', p_beto, s_louvor), 'não cuida', 'com autenticador e sem código não altera o setor');
+  perform tests.login('louvor@p.test');
+  perform tests.eq(public.my_mfa_pending(), false, 'com o código, segue');
+  perform tests.login('pao@p.test', 'aal1');
+  perform tests.eq(public.my_mfa_pending(), false, 'sem autenticador ativo, entra só com a senha');
+  perform tests.login('pastor@p.test', 'aal1');
+  perform tests.eq(public.my_mfa_pending(), true, 'administrador sempre precisa do código');
+
+  -- só duas pessoas administram
+  perform tests.login('pastor@p.test');
+  perform public.invite_member(v_org, 'segundo@p.test', 'admin');
+  perform tests.throws(format('select public.invite_member(%L,%L,%L)', v_org, 'terceiro@p.test', 'admin'), 'dois administradores', 'não convida um terceiro administrador');
+  perform tests.new_user('segundo@p.test'); perform tests.new_user('terceiro@p.test');
+  perform tests.login('segundo@p.test'); perform public.accept_my_invitations();
+  perform tests.login('pastor@p.test');
+  perform public.invite_member(v_org, 'terceiro@p.test', 'operador');
+  perform tests.login('terceiro@p.test'); perform public.accept_my_invitations();
+  perform tests.login('pastor@p.test');
+  perform tests.throws(format('select public.update_member(%L,%L,true)', (select id from public.memberships where user_id = tests.user_id('terceiro@p.test')), 'admin'), 'dois administradores', 'não promove um terceiro administrador');
+  perform public.update_member((select id from public.memberships where user_id = tests.user_id('segundo@p.test')), 'auditor', true);
+  perform public.update_member((select id from public.memberships where user_id = tests.user_id('terceiro@p.test')), 'admin', true);
+
   perform tests.login('louvor@p.test');
   perform tests.eq((select string_agg(full_name, ',' order by full_name) from public.people), 'Ana Souza,Lia Louvor', 'líder de setor vê só o seu setor');
   perform tests.eq((select count(*) from public.financial_accounts), 0::bigint, 'líder não vê contas do financeiro');
@@ -56,7 +80,7 @@ begin
   perform tests.throws('update public.people set full_name = ''x''', 'denied', 'ninguém altera pessoa direto');
 
   -- líder de arca e supervisor
-  perform tests.login('pao@p.test');
+  perform tests.login('pao@p.test', 'aal1');
   perform tests.eq((select count(*) from public.people), 1::bigint, 'líder de arca vê só a sua arca');
   perform tests.throws(format('select public.save_person(%L,%L,%L,null,null,null,%L,null,null,true)', v_org, p_ana, 'Trocado', 'membro'), 'permissão', 'não altera pessoa de fora');
   perform public.update_ark(a_pao, 'Rua Nova, 1', null, 3::smallint, '19:30');
