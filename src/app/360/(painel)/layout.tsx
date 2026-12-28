@@ -6,7 +6,7 @@ import { Notice } from "@/components/ui";
 
 export default async function GestaoLayout({ children }: { children: React.ReactNode }) {
   const me = await requireChurch();
-  const has = (...levels: string[]) => me.isAdmin || me.grants.some((g) => levels.includes(g.level));
+  const has = (...levels: string[]) => me.oversees || me.grants.some((g) => levels.includes(g.level));
   const [leadsSector, leadsArk] = [has("lider_setor"), has("lider_arca", "supervisor_arcas")];
   const groups: NavGroup[] = [
     {

@@ -141,7 +141,7 @@ export async function createAccess(_: NewAccessState, form: FormData): Promise<N
       name: z.string().trim().min(2, "Informe o nome.").max(120),
       email: z.string().trim().toLowerCase().email("E-mail inválido."),
       phone,
-      level: z.enum([...FINANCE, "supervisor_arcas", "lider_arca", "lider_setor"]),
+      level: z.enum([...FINANCE, "pastor", "supervisor_arcas", "lider_arca", "lider_setor"]),
       sector: z.uuid().optional(),
       ark: z.uuid().optional(),
       helper: z.enum(["sim", "nao"]).optional(),
@@ -163,7 +163,7 @@ export async function createAccess(_: NewAccessState, form: FormData): Promise<N
   }
 
   // Confere antes de criar o login: sem isto, a pessoa ficaria com um login sem acesso.
-  const helper = !isFinance && level !== "supervisor_arcas" && parsed.data.helper === "sim";
+  const helper = !isFinance && (level === "lider_setor" || level === "lider_arca") && parsed.data.helper === "sim";
   if ((level === "lider_setor" || level === "lider_arca") && !helper) {
     const { data: leaders } = await supabase.rpc("church_leaders", { p_org: me.org.id });
     const current = ((leaders ?? []) as Leader[]).find((l) => !l.is_helper && (level === "lider_setor" ? l.sector_id === sector : l.ark_id === ark));

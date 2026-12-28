@@ -1,7 +1,8 @@
 -- Proclamai360: cada líder vê só a sua parte, e ninguém da liderança enxerga o financeiro.
 begin;
 do $$
-declare v_org uuid; s_louvor uuid; s_midia uuid; a_pao uuid; a_sinai uuid; p_ana uuid; p_beto uuid; g uuid;
+declare
+  v_all bigint; v_org uuid; s_louvor uuid; s_midia uuid; a_pao uuid; a_sinai uuid; p_ana uuid; p_beto uuid; g uuid;
 begin
   perform tests.new_user(e) from unnest(array['pastor@p.test','tes@p.test','louvor@p.test','pao@p.test','sup@p.test','fora@p.test']) e;
   perform tests.login('pastor@p.test');
@@ -112,6 +113,26 @@ begin
   perform tests.login('pastor@p.test');
   perform public.make_leader(g);
   perform tests.eq((select string_agg(full_name || ' ' || is_helper, ', ') from public.church_leaders(v_org) where sector_id = s_louvor), 'Davi Auxiliar false, Lia Louvor true', 'troca o líder e mantém o anterior como auxiliar');
+
+  -- pastor: cuida da igreja inteira, sem criar usuários nem ver o financeiro
+  perform tests.new_user('pr2@p.test'); perform tests.new_user('pr3@p.test');
+  perform tests.login('pastor@p.test');
+  perform public.grant_access(v_org, tests.user_id('pr2@p.test'), 'Pastor Dois', null, 'pastor');
+  perform public.grant_access(v_org, tests.user_id('pr3@p.test'), 'Pastor Três', null, 'pastor');
+  perform tests.eq((select count(*) from public.church_leaders(v_org) where level = 'pastor'), 2::bigint, 'pode haver vários pastores');
+  perform tests.throws(format('select public.grant_access(%L,%L,%L,null,%L,%L)', v_org, tests.user_id('pr2@p.test'), 'x', 'pastor', s_louvor), null, 'pastor não é de um setor só');
+  select count(*) into v_all from public.people;
+  perform tests.login('pr2@p.test', 'aal1');
+  perform tests.eq((select count(*) from public.people), v_all, 'pastor vê todas as pessoas');
+  perform tests.eq(app.leads_sector(s_louvor) and app.leads_sector(s_midia) and app.leads_ark(a_pao) and app.leads_ark(a_sinai) and app.manages_visitors(v_org), true, 'pastor cuida de setores, arcas e visitantes');
+  perform tests.eq(public.save_person(v_org, null, 'Nova Ovelha', null, null, null, 'membro', null, null, true) is not null, true, 'pastor cadastra pessoa sem grupo');
+  perform tests.eq((select count(*) from public.financial_accounts) + (select count(*) from public.memberships) + (select count(*) from public.audit_log), 0::bigint, 'pastor não vê o financeiro nem a auditoria');
+  perform tests.throws(format('select public.grant_access(%L,%L,%L,null,%L)', v_org, tests.user_id('pr2@p.test'), 'x', 'supervisor_arcas'), 'permissão', 'pastor não cria usuários');
+  perform tests.throws(format('select public.invite_member(%L,%L,%L)', v_org, 'x@p.test', 'operador'), 'permissão', 'pastor não convida para o financeiro');
+  perform tests.login('pastor@p.test');
+  perform public.revoke_access((select id from public.access_grants where user_id = tests.user_id('pr2@p.test')));
+  perform tests.login('pr2@p.test');
+  perform tests.eq((select count(*) from public.people), 1::bigint, 'pastor sem acesso vê só a si mesmo');
 
   -- revogar
   perform tests.login('pastor@p.test');
