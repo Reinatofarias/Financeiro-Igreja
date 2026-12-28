@@ -18,6 +18,7 @@ export type NavIcon =
   | "calendar"
   | "ticket"
   | "smile"
+  | "book"
   | "target"
   | "lock"
   | "grid"
@@ -55,6 +56,7 @@ const PATHS: Record<NavIcon, string> = {
   calendar: "M4 6h16v15H4zM4 10h16M8 3v4M16 3v4",
   ticket: "M3 7h18v3.500a1.500 1.500 0 0 0 0 3V17H3v-3.500a1.500 1.500 0 0 0 0-3V7ZM14 7v2M14 11v2M14 15v2",
   smile: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM8.500 14.500c1 1.200 2.200 1.800 3.500 1.800s2.500-.6 3.500-1.800M9 9.500h.01M15 9.500h.01",
+  book: "M12 6.500C10 5 7 4.500 3 4.500v14c4 0 7 .5 9 2 2-1.500 5-2 9-2v-14c-4 0-7 .5-9 2ZM12 6.500v14",
   target: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10ZM12 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z",
   lock: "M6 11h12v10H6zM8 11V7a4 4 0 1 1 8 0v4",
   grid: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z",

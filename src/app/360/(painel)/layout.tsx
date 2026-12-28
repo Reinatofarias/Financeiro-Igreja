@@ -1,3 +1,4 @@
+import { teaches } from "./ensinai/data";
 import { servesKids } from "./kids/data";
 import { LEVEL_LABEL, requireChurch } from "@/lib/auth/church";
 import { ROLE_LABEL } from "@/lib/auth/context";
@@ -9,7 +10,7 @@ export default async function GestaoLayout({ children }: { children: React.React
   const me = await requireChurch();
   const has = (...levels: string[]) => me.oversees || me.grants.some((g) => levels.includes(g.level));
   const [leadsSector, leadsArk] = [has("lider_setor"), has("lider_arca", "supervisor_arcas")];
-  const kids = me.ready && (await servesKids(me));
+  const [kids, ensinai] = me.ready ? await Promise.all([servesKids(me), teaches(me)]) : [false, false];
   const groups: NavGroup[] = [
     {
       label: "Igreja",
@@ -20,6 +21,7 @@ export default async function GestaoLayout({ children }: { children: React.React
         { href: "/360/visitantes", label: "Visitantes", icon: "heart" },
         ...(leadsSector ? [{ href: "/360/eventos", label: "Eventos", icon: "ticket" as const }] : []),
         ...(kids ? [{ href: "/360/kids", label: "Kids", icon: "smile" as const }] : []),
+        ...(ensinai ? [{ href: "/360/ensinai", label: "Ensinai", icon: "book" as const }] : []),
         // No celular cabem cinco itens embaixo: quem cuida de setor e de arca acha Setores em "Mais".
         ...(leadsSector ? [{ href: "/360/setores", label: "Setores", icon: "grid" as const, tab: leadsArk ? undefined : "Setores" }] : []),
         ...(leadsArk ? [{ href: "/360/arcas", label: "Arcas", icon: "ark" as const, tab: "Arcas" }] : []),
