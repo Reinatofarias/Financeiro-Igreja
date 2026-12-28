@@ -102,8 +102,8 @@ Se a pessoa já tiver login (por exemplo, criada antes no Supabase), o cadastro 
 3. Em **Authentication > Sign In / Providers**, desative **Allow new users to sign up**. As pessoas entram só por convite.
 4. Em **Authentication > Multi-Factor**, deixe **TOTP** ativado.
 5. Em **Authentication > URL Configuration**:
-   - Site URL: o endereço do sistema na Vercel (ex.: `https://financeiro-igreja.vercel.app`).
-   - Redirect URLs: o mesmo endereço seguido de `/**`.
+   - Site URL: o endereço do site da igreja com `/360` no fim (hoje, `https://comunidadeproclamai.vercel.app/360`).
+   - Redirect URLs: o endereço do site e o do sistema, os dois terminando em `/**` (hoje, `https://comunidadeproclamai.vercel.app/**` e `https://proclamaifinance.vercel.app/**`).
 6. Em **Authentication > Emails**, troque os modelos:
    - **Invite user**: assunto "Convite para o financeiro da igreja", corpo de [`supabase/templates/convite.html`](supabase/templates/convite.html).
    - **Reset password**: assunto "Criar nova senha", corpo de [`supabase/templates/recuperar-senha.html`](supabase/templates/recuperar-senha.html).
