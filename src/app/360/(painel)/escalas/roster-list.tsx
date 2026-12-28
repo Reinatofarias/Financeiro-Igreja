@@ -17,8 +17,8 @@ export function RosterList({ rosters, sectorName }: { rosters: RosterSummary[]; 
                 <span className="mt-1 block text-xs text-muted">{longDate(r.on_date).slice(0, 3)}</span>
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate font-medium">{r.title}</span>
-                <span className="block truncate text-xs text-muted">
+                <span className="block font-medium">{r.title}</span>
+                <span className="block text-xs text-muted">
                   {[sectorName(r.sector_id), `${longDate(r.on_date)}, ${r.starts_at.slice(0, 5)}`].filter(Boolean).join(" · ")}
                 </span>
               </span>

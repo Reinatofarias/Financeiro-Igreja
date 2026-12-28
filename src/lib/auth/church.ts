@@ -74,13 +74,20 @@ export const getChurch = cache(async (): Promise<ChurchContext | null> => {
   };
 });
 
-export async function requireChurch(): Promise<ChurchContext> {
+/** Qualquer pessoa com acesso, inclusive quem é só do financeiro. */
+export async function requireMember(): Promise<ChurchContext> {
   const claims = await getClaims();
   if (!claims) redirect("/360/login");
   if (claims.user_metadata?.must_change_password) redirect("/360/redefinir-senha");
   const church = await getChurch();
   if (!church) redirect("/360/inicio");
   if (church.needsMfa) redirect("/360/mfa");
+  return church;
+}
+
+/** Quem cuida de pessoas: líder, pastor ou administrador. */
+export async function requireChurch(): Promise<ChurchContext> {
+  const church = await requireMember();
   // Quem é só do financeiro não tem o que fazer aqui.
   if (!church.isLeader && church.financeRole !== "admin") redirect("/financeiro");
   return church;

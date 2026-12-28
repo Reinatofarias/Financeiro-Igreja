@@ -66,7 +66,7 @@ export default async function ArcaPage({ params }: { params: Promise<{ slug: str
                 {care.map((p) => (
                   <li key={p.id} className="flex items-center gap-3 py-2.5">
                     <div className="min-w-0 flex-1">
-                      <Link href={`/360/pessoas/${p.id}`} className="block truncate font-medium hover:text-brand hover:underline">{p.full_name}</Link>
+                      <Link href={`/360/pessoas/${p.id}`} className="-my-2 block truncate py-2 font-medium hover:text-brand hover:underline">{p.full_name}</Link>
                       <p className="text-xs text-muted">{p.why}{!p.phone && ", sem WhatsApp no cadastro"}</p>
                     </div>
                     {p.phone && <a href={whatsappUrl(p.phone, p.text)} target="_blank" rel="noreferrer" aria-label={`Mandar mensagem para ${p.full_name}`} className={buttonStyles.secondary}>Mandar mensagem</a>}

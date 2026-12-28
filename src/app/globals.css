@@ -59,6 +59,17 @@ body { background: var(--bg); color: var(--ink); font-family: var(--font-sans); 
   .skeleton::after, .nav-progress, .animate-subir { animation: none; }
 }
 
+/* Tela de toque: o iPhone e o iPad aproximam a tela em campos com letra menor que 16px. */
+@media (pointer: coarse) {
+  input, select, textarea { font-size: 1rem; }
+}
+@layer base {
+  @media (pointer: coarse) {
+    summary { padding-block: 0.625rem; }
+    label:has(> input[type="checkbox"], > input[type="radio"]) { min-height: 2.75rem; }
+  }
+}
+
 .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 :focus-visible { outline: 3px solid #ca9631; outline-offset: 2px; }

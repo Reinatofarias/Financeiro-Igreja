@@ -45,7 +45,7 @@ export default async function ClosingPage({ searchParams }: { searchParams: Prom
     <>
       <PageHeader title="Fechamento mensal" description="Confira o mês, feche e ele fica protegido: nada entra nem sai com data nele sem reabertura justificada." />
 
-      <nav className="flex gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none]" aria-label="Meses">
+      <nav className="relative flex gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none]" aria-label="Meses">
         {months.map((m) => {
           const p = byMonth.get(m);
           return (
@@ -53,7 +53,7 @@ export default async function ClosingPage({ searchParams }: { searchParams: Prom
               key={m}
               href={`/financeiro/fechamento?mes=${m.slice(0, 7)}`}
               aria-current={m === month ? "page" : undefined}
-              className="flex shrink-0 items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 text-sm text-muted transition aria-[current=page]:border-brand aria-[current=page]:bg-brand-soft aria-[current=page]:font-medium aria-[current=page]:text-brand"
+              className="flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 text-sm text-muted transition aria-[current=page]:border-brand aria-[current=page]:bg-brand-soft aria-[current=page]:font-medium aria-[current=page]:text-brand"
             >
               <span aria-hidden className={cx("h-2 w-2 rounded-full", p?.status === "fechado" ? "bg-income" : "bg-line")} />
               {monthLabel(m)}

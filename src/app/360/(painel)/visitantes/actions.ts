@@ -2,9 +2,12 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { z } from "zod";
 import { requireChurch } from "@/lib/auth/church";
 import { friendlyError, type ActionState } from "@/lib/errors";
+import { sendPush, type Device } from "@/lib/push";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
 const moveSchema = z.object({
@@ -26,12 +29,13 @@ export async function moveJourney(_: ActionState, form: FormData): Promise<Actio
 }
 
 export async function assignJourney(_: ActionState, form: FormData): Promise<ActionState> {
-  await requireChurch();
+  const me = await requireChurch();
   const p = z.object({ id: z.uuid(), owner: z.uuid().nullable() }).safeParse({ id: form.get("id"), owner: form.get("owner") || null });
   if (!p.success) return { ok: false, message: "Escolha quem vai cuidar." };
   const { error } = await (await createClient()).rpc("assign_journey", { p_id: p.data.id, p_owner: p.data.owner });
   if (error) return { ok: false, message: friendlyError(error) };
   revalidatePath("/360", "layout");
+  if (p.data.owner && p.data.owner !== me.userId) after(() => notifyOwner(p.data.id));
   return { ok: true, message: p.data.owner ? "Responsável escolhido." : "Visitante sem responsável." };
 }
 
@@ -43,4 +47,16 @@ export async function placeInArk(_: ActionState, form: FormData): Promise<Action
   if (error) return { ok: false, message: friendlyError(error) };
   revalidatePath("/360", "layout");
   return { ok: true, message: "A pessoa já está na arca." };
+}
+
+// Sem o nome da pessoa: o aviso aparece com o celular bloqueado.
+async function notifyOwner(journey: string) {
+  try {
+    const { data, error } = await createAdminClient().rpc("journey_owner_devices", { p_id: journey });
+    if (error) throw new Error(error.code);
+    const message = { title: "Um visitante espera por você", body: "Abra para ver quem é e mandar a mensagem.", url: `/360/visitantes/${journey}` };
+    await sendPush((data as Device[]).map(({ endpoint, p256dh, auth }) => ({ device: { endpoint, p256dh, auth }, message })));
+  } catch (e) {
+    console.error("visitante: aviso não enviado", (e as Error).message);
+  }
 }

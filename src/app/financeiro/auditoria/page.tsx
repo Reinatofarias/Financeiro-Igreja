@@ -10,7 +10,12 @@ const TABLE_LABEL: Record<string, string> = {
   journal_entries: "Lançamento", financial_accounts: "Conta", categories: "Categoria", funds: "Fundo", ministries: "Ministério",
   projects: "Projeto", cost_centers: "Centro de custo", contacts: "Fornecedor", donors: "Doador", payment_methods: "Forma de pagamento",
   memberships: "Acesso", invitations: "Convite", organizations: "Igreja", units: "Unidade", cash_sessions: "Caixa",
-  accounting_periods: "Período", attachments: "Comprovante",
+  accounting_periods: "Período", attachments: "Comprovante", bills: "Conta a pagar ou receber", budgets: "Orçamento", statement_imports: "Importação de extrato",
+  statement_lines: "Linha do extrato", integrations: "Integração", people: "Pessoa", sectors: "Setor", sector_people: "Pessoa no setor",
+  arks: "Arca", ark_people: "Pessoa na arca", ark_meetings: "Encontro da arca", access_grants: "Acesso de líder", duty_roles: "Função da escala",
+  rosters: "Escala", roster_people: "Pessoa na escala", prayer_requests: "Pedido de oração", visitor_journeys: "Jornada do visitante",
+  sector_referrals: "Encaminhamento", events: "Evento", event_registrations: "Inscrição", kids: "Criança", kid_checkins: "Entrada no Kids",
+  courses: "Curso", lessons: "Aula", students: "Aluno", course_students: "Aluno no curso", assessments: "Avaliação", grades: "Nota",
 };
 const ACTION_LABEL: Record<string, string> = { insert: "criou", update: "alterou", delete: "removeu" };
 const PAGE = 100;
@@ -32,13 +37,25 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
     const d = r.new_data ?? r.old_data ?? {};
     const changed = r.new_data && r.old_data ? Object.keys(r.new_data).filter((k) => JSON.stringify(r.new_data![k]) !== JSON.stringify(r.old_data![k])) : [];
     const label = (d.description ?? d.name ?? d.email ?? "") as string;
-    return `${label}${changed.length ? ` (campos: ${changed.join(", ")})` : ""}`;
+    return `${label}${changed.length ? ` (campos: ${changed.join(", ")})` : ""}`.trim();
   };
   const pages = Math.max(1, Math.ceil((count ?? 0) / PAGE));
 
   return (
     <>
       <PageHeader title="Auditoria" description="Registro permanente de quem criou ou alterou cada informação. Ninguém edita ou apaga este histórico." />
+      {/* No celular, uma linha do tempo no lugar da tabela larga. */}
+      <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface sm:hidden">
+        {(data ?? []).map((r) => (
+          <li key={r.id} className="px-4 py-3 text-sm">
+            <p><span className="font-medium">{who(r.actor_id)}</span> {ACTION_LABEL[r.action] ?? r.action} {(TABLE_LABEL[r.table_name] ?? r.table_name).toLowerCase()}</p>
+            {describe(r) && <p className="mt-0.5 break-words text-muted">{describe(r)}</p>}
+            {r.reason && <p className="mt-0.5 break-words">Motivo: {r.reason}</p>}
+            <p className="num mt-0.5 text-xs text-muted">{formatDateTimeBR(r.occurred_at, ctx.org.timezone)}</p>
+          </li>
+        ))}
+      </ul>
+      <div className="hidden sm:block">
       <Table>
         <thead><tr><th>Quando</th><th>Quem</th><th>O quê</th><th>Detalhe</th><th>Motivo</th></tr></thead>
         <tbody>
@@ -53,6 +70,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
           ))}
         </tbody>
       </Table>
+      </div>
       {pages > 1 && (
         <div className="flex gap-2">
           {page > 1 && <a className={buttonStyles.secondary} href={`/financeiro/auditoria?pagina=${page - 1}`}>Anterior</a>}

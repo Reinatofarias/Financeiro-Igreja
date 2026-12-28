@@ -60,14 +60,14 @@ export default async function AccountPage({ params, searchParams }: { params: Pr
         <EmptyState title="Nenhum movimento no período" />
       ) : (
         <Table>
-          <thead><tr><th>Data</th><th>Nº</th><th>Descrição</th><th>Tipo</th><th className="text-right">Valor</th><th className="text-right">Saldo</th></tr></thead>
+          <thead><tr><th>Data</th><th className="max-sm:hidden">Nº</th><th>Descrição</th><th className="max-sm:hidden">Tipo</th><th className="text-right">Valor</th><th className="text-right">Saldo</th></tr></thead>
           <tbody>
             {rows.map((r, i) => (
               <tr key={`${r.entry_id}-${i}`}>
                 <td className="num">{formatDateBR(r.cash_date)}</td>
-                <td className="num">{r.number}</td>
+                <td className="num max-sm:hidden">{r.number}</td>
                 <td><Link className="text-brand underline" href={`/financeiro/lancamentos/${r.entry_id}`}>{r.description}</Link></td>
-                <td>{ENTRY_KIND_LABEL[r.kind]}{r.status === "estornado" ? " (estornado)" : ""}</td>
+                <td className="max-sm:hidden">{ENTRY_KIND_LABEL[r.kind]}{r.status === "estornado" ? " (estornado)" : ""}</td>
                 <td className="text-right"><Money cents={r.amount_cents} colored /></td>
                 <td className="text-right"><Money cents={r.balance_cents} /></td>
               </tr>

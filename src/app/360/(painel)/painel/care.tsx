@@ -50,7 +50,7 @@ export async function Care({ me, arks, leaders, prayers }: { me: ChurchContext; 
             {missing.slice(0, SHOWN).map((p) => (
               <li key={`${p.ark}-${p.id}`} className="flex items-center gap-3 py-2.5">
                 <div className="min-w-0 flex-1">
-                  <Link href={`/360/pessoas/${p.id}`} className="block truncate font-medium hover:text-brand hover:underline">{p.full_name}</Link>
+                  <Link href={`/360/pessoas/${p.id}`} className="-my-2 block truncate py-2 font-medium hover:text-brand hover:underline">{p.full_name}</Link>
                   <p className="text-xs text-muted">{p.ark}: faltou aos últimos {p.times} encontros{!p.phone && ", sem WhatsApp no cadastro"}</p>
                 </div>
                 {p.phone && <a href={whatsappUrl(p.phone, missedMessage(p.full_name, p.ark))} target="_blank" rel="noreferrer" aria-label={`Mandar mensagem para ${p.full_name}`} className={buttonStyles.secondary}>Mandar mensagem</a>}

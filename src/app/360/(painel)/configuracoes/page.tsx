@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
-import { PageHeader } from "@/components/ui";
+import { InstallApp } from "@/components/install-tip";
+import { Reminders } from "@/components/reminders";
+import { Card, PageHeader } from "@/components/ui";
 import { requireChurch } from "@/lib/auth/church";
 
 export const metadata = { title: "Configurações" };
@@ -9,15 +10,25 @@ const AREAS = [
   { href: "/360/configuracoes/acessos", name: "Quem vê o quê", detail: "O que cada nível enxerga no sistema e quem está em cada um." },
   { href: "/360/usuarios", name: "Usuários", detail: "Criar um acesso, recriar a entrada de alguém ou retirar." },
   { href: "/360/configuracoes/arcas-e-setores", name: "Arcas e setores", detail: "Criar, renomear, desativar ou reativar." },
+  { href: "/360/configuracoes/avisos", name: "Avisos do sistema", detail: "Escolher quais avisos a igreja manda, e a quem." },
   { href: "/financeiro/configuracoes", name: "Dados da igreja e financeiro", detail: "Nome, CNPJ, perfis do financeiro e aprovação de despesas." },
 ];
 
 export default async function ConfiguracoesPage() {
   const me = await requireChurch();
-  if (!me.isAdmin) notFound();
   return (
     <>
-      <PageHeader title="Configurações" description="Só os administradores abrem esta área." />
+      <PageHeader title="Configurações" description="O aplicativo e os lembretes são de cada aparelho." />
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Card title="Aplicativo"><InstallApp /></Card>
+        <Card title="Lembretes neste aparelho"><Reminders /></Card>
+      </div>
+      {me.isAdmin && (
+        <section className="space-y-3">
+          <div>
+            <h2 className="text-base font-semibold">Configurações da igreja</h2>
+            <p className="text-sm text-muted">Só os administradores veem esta parte.</p>
+          </div>
       <ul className="grid gap-3 sm:grid-cols-2">
         {AREAS.map((a) => (
           <li key={a.href}>
@@ -28,6 +39,8 @@ export default async function ConfiguracoesPage() {
           </li>
         ))}
       </ul>
+        </section>
+      )}
     </>
   );
 }
