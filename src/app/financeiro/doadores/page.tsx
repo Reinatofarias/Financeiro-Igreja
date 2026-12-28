@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { requireContext } from "@/lib/auth/context";
 import { createClient } from "@/lib/supabase/server";
 import { Card, EmptyState, Notice, PageHeader, Table } from "@/components/ui";
+import { DeleteItem } from "@/components/delete-item";
 import { DonorForm } from "./donor-form";
 
 export const metadata: Metadata = { title: "Doadores" };
@@ -27,12 +28,12 @@ export default async function DonorsPage() {
         <Card title="Novo doador"><DonorForm /></Card>
       )}
       <Table>
-        <thead><tr><th>Nome</th><th>CPF</th><th>Consentimento</th></tr></thead>
+        <thead><tr><th>Nome</th><th>CPF</th><th>Consentimento</th>{ctx.can.manage && <th>Ações</th>}</tr></thead>
         <tbody>
           {(data ?? []).map((d) => (
-            <tr key={d.id}><td>{d.name}</td><td className="num">{mask(d.document)}</td><td>{d.consent_at ? "Registrado" : "Não registrado"}</td></tr>
+            <tr key={d.id}><td>{d.name}</td><td className="num">{mask(d.document)}</td><td>{d.consent_at ? "Registrado" : "Não registrado"}</td>{ctx.can.manage && <td><DeleteItem type="donors" id={d.id} name={d.name} confirm={`Excluir ${d.name}? Só funciona se ainda não há contribuição registrada no nome da pessoa. Não dá para desfazer.`} /></td>}</tr>
           ))}
-          {(data ?? []).length === 0 && <tr><td colSpan={3} className="text-muted">Nenhum doador cadastrado.</td></tr>}
+          {(data ?? []).length === 0 && <tr><td colSpan={4} className="text-muted">Nenhum doador cadastrado.</td></tr>}
         </tbody>
       </Table>
     </>

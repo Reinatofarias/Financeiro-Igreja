@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useActionState, useState } from "react";
 import { moveReferral, referPerson } from "./actions";
 import type { Referral } from "./data";
+import { DeleteItem } from "@/components/delete-item";
 import { FormMessage, SubmitButton } from "@/components/form";
 import { Badge, buttonStyles, Card, Field, Select, Textarea } from "@/components/ui";
 import { formatDateBR, todayIn } from "@/lib/dates";
@@ -43,6 +44,7 @@ function SectorItem({ referral: r, names, me, timezone }: { referral: Referral; 
         {r.status === "aberto" && <button name="status" value="atendendo" disabled={pending} className={buttonStyles.secondary}>Já atendi</button>}
         <button name="status" value="concluido" disabled={pending} className={buttonStyles.ghost} onClick={(e) => { if (!window.confirm("Concluir? A pessoa sai desta lista.")) e.preventDefault(); }}>Concluir</button>
       </form>
+      <DeleteItem type="encaminhamento" id={r.id} name="encaminhamento" confirm="Excluir este encaminhamento? Use quando foi feito por engano. Não dá para desfazer." />
       <FormMessage state={state} />
     </li>
   );

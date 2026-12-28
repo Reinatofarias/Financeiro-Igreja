@@ -4,6 +4,7 @@ import { z } from "zod";
 import { listArks, myArks } from "../../data";
 import { getJourney, listEvents, listOwners, managesVisitors } from "../data";
 import { ArkForm, OwnerForm, StepForm } from "../forms";
+import { DeleteItem } from "@/components/delete-item";
 import { buttonStyles, Card, cx, PageHeader } from "@/components/ui";
 import { requireChurch } from "@/lib/auth/church";
 import { formatDateBR, formatDateTimeBR, todayIn } from "@/lib/dates";
@@ -77,6 +78,12 @@ export default async function VisitantePage({ params }: { params: Promise<{ id: 
           </Card>
           {open && manager && <Card><OwnerForm id={j.id} owner={j.owner_id} owners={owners} /></Card>}
           {open && !j.ark_id && mine.length > 0 && <Card><ArkForm person={j.person_id} arks={mine.map(({ id, name }) => ({ id, name }))} /></Card>}
+          {manager && (
+            <Card title="Excluir">
+              <p className="mb-3 text-sm text-muted">Apaga este acompanhamento e o histórico dele. O cadastro da pessoa continua em Pessoas.</p>
+              <DeleteItem type="visitante" id={j.id} name="acompanhamento" to="/360/visitantes" label="Excluir acompanhamento" confirm={`Excluir o acompanhamento de ${j.person.full_name}? Não dá para desfazer.`} />
+            </Card>
+          )}
         </div>
       </div>
     </>

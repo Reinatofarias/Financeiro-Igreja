@@ -5,6 +5,7 @@ import { DeleteKid, FamilyLink, KidForm } from "../forms";
 import { ButtonLink, Card, PageHeader } from "@/components/ui";
 import { requireChurch } from "@/lib/auth/church";
 import { formatDateBR, todayIn } from "@/lib/dates";
+import { DeleteItem } from "@/components/delete-item";
 import { env } from "@/lib/env";
 import { ageLabel } from "@/lib/kids";
 
@@ -31,9 +32,12 @@ export default async function CriancaPage({ params }: { params: Promise<{ id: st
             {history.length ? (
               <ul className="-my-2 divide-y divide-line text-sm">
                 {history.map((c) => (
-                  <li key={c.id} className="py-2">
+                  <li key={c.id} className="flex items-start justify-between gap-3 py-2">
+                    <div>
                     <p><strong className="font-medium">{formatDateBR(c.on_date)}</strong>, {hour(c.in_at)}{c.out_at ? (c.on_date === todayIn(me.org.timezone, new Date(c.out_at)) ? ` às ${hour(c.out_at)}` : "") : ", ainda na sala"}</p>
                     {c.out_note && <p className="text-muted">{c.out_note}</p>}
+                    </div>
+                    <DeleteItem type="entrada_kids" id={c.id} name={`vinda de ${formatDateBR(c.on_date)}`} confirm={c.out_at ? "Excluir esta vinda do histórico? Não dá para desfazer." : "Excluir esta entrada? A criança sai da lista da sala, sem registrar quem buscou. Use só se ela entrou por engano."} />
                   </li>
                 ))}
               </ul>
