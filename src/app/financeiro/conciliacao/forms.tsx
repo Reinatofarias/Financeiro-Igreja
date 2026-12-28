@@ -122,7 +122,7 @@ export function PendingWorkbench({
                 <tr key={l.id} className={cx(selected.has(l.id) && "bg-rose-50/60")}>
                   {canOperate && (
                     <td>
-                      <input type="checkbox" aria-label={`Selecionar movimento de ${formatDateBR(l.posted_date)}`} checked={selected.has(l.id)} onChange={() => toggle(l.id)} />
+                      <input type="checkbox" className="h-5 w-5 accent-[var(--brand)]" aria-label={`Selecionar movimento de ${formatDateBR(l.posted_date)}`} checked={selected.has(l.id)} onChange={() => toggle(l.id)} />
                     </td>
                   )}
                   <td className="whitespace-nowrap">{formatDateBR(l.posted_date)}</td>

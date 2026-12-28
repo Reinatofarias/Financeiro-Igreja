@@ -52,14 +52,14 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         <>
           <FilterBar filters={filters} lookups={lookups} action="/financeiro" />
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
             <Stat featured label="Saldo consolidado" value={<Money cents={report.summary.total_cents} />} help="Soma dos saldos de todas as contas, incluindo valores em trânsito." href="/financeiro/contas" />
             <Stat label="Recursos livres" value={<Money cents={report.summary.free_cents} />} help="Saldo consolidado menos os fundos vinculados." />
             <Stat label="Recursos vinculados" value={<Money cents={report.summary.restricted_cents} />} help="Saldos positivos dos fundos com destino definido." />
             <Stat label="Em trânsito" value={<Money cents={report.summary.in_transit_cents} />} help="Transferências enviadas e ainda não confirmadas no destino." />
           </div>
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
             <Stat label="Receitas do período" tone="income" value={<Money cents={report.totals.income_cents} />} help="Valor bruto, líquido de estornos. Sem transferências nem saldo inicial." href={`/financeiro/lancamentos?${q}&tipo=receita`} />
             <Stat label="Despesas do período" tone="expense" value={<Money cents={report.totals.expense_cents} />} help="Despesas e tarifas, líquidas de estornos. Sem transferências." href={`/financeiro/lancamentos?${q}&tipo=despesa`} />
             <Stat
@@ -73,7 +73,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           </div>
 
           {bills && (
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
               <Stat
                 label="Contas vencidas"
                 tone={bills.overdue_pay_count > 0 ? "expense" : undefined}

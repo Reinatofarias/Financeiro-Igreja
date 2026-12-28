@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireChurch } from "@/lib/auth/church";
 import { friendlyError, type ActionState } from "@/lib/errors";
+import { NOTICE_KINDS } from "@/lib/notices";
 import { createClient } from "@/lib/supabase/server";
 
 const type = z.enum(["setor", "arca"]);
@@ -43,4 +44,15 @@ export async function setGroupActive(_: ActionState, form: FormData): Promise<Ac
   if (error) return { ok: false, message: friendlyError(error) };
   revalidatePath("/360", "layout");
   return { ok: true, message: p.data.active === "sim" ? "Reativado." : "Desativado. O histórico continua guardado." };
+}
+
+export async function setNotice(kind: string, on: boolean): Promise<ActionState> {
+  const me = await requireChurch();
+  if (!me.isAdmin) return { ok: false, message: "Só o administrador muda as configurações." };
+  const p = z.object({ kind: z.enum(NOTICE_KINDS as [string, ...string[]]), on: z.boolean() }).safeParse({ kind, on });
+  if (!p.success) return { ok: false, message: "Aviso inválido." };
+  const { error } = await (await createClient()).rpc("set_notice", { p_org: me.org.id, p_kind: p.data.kind, p_on: p.data.on });
+  if (error) return { ok: false, message: friendlyError(error) };
+  revalidatePath("/360/configuracoes/avisos");
+  return null;
 }

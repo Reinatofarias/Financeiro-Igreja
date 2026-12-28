@@ -56,7 +56,7 @@ export default async function RegistryPage({ searchParams }: { searchParams: Pro
       <nav className="flex flex-wrap gap-2" aria-label="Cadastros">
         {TABS.map(([k, label]) => (
           <Link key={k} href={`/financeiro/cadastros?aba=${k}`} aria-current={k === tab ? "page" : undefined}
-            className={cx("rounded-md border px-3 py-1.5 text-sm", k === tab ? "border-brand bg-brand text-brand-ink" : "border-line bg-surface")}>{label}</Link>
+            className={cx("inline-flex min-h-10 items-center rounded-lg border px-3 text-sm", k === tab ? "border-brand bg-brand text-brand-ink" : "border-line bg-surface")}>{label}</Link>
         ))}
       </nav>
 

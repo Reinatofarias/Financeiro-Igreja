@@ -23,7 +23,7 @@ type Api = {
 async function current(api: Api): Promise<State> {
   if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
     // No iPhone, os avisos só existem para o aplicativo instalado na tela de início.
-    return /iPhone|iPad/.test(navigator.userAgent) ? "install" : "unsupported";
+    return /iPhone|iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1) ? "install" : "unsupported";
   }
   if (Notification.permission === "denied") return "blocked";
   const subscription = await (await navigator.serviceWorker.getRegistration(SCOPE))?.pushManager.getSubscription();
@@ -98,10 +98,10 @@ export function Reminders({ quiet = false }: { quiet?: boolean }) {
   const { state, busy, message, turnOn, turnOff } = useReminders(ACCOUNT);
   if (state === "checking" || (quiet && (state === "on" || state === "unsupported"))) return null;
   const text: Record<Exclude<State, "checking">, string> = {
-    off: "O Proclamai360 avisa neste aparelho quando for hora de falar com um visitante. Quem lidera arca também é avisado no dia do encontro e no dia seguinte.",
-    on: "Ativados neste aparelho. Os avisos chegam de manhã, quando há algo para fazer.",
+    off: "O Proclamai360 avisa neste aparelho quando houver algo para você fazer: um visitante, a sua arca, uma escala, um evento ou uma conta a pagar.",
+    on: "Ativados neste aparelho. A maioria dos avisos chega de manhã, e alguns chegam na hora.",
     blocked: "Os avisos estão bloqueados neste aparelho. Libere as notificações deste site nas configurações do navegador e volte aqui.",
-    install: "No iPhone, primeiro instale o aplicativo: no Safari, toque em Compartilhar e em Adicionar à Tela de Início. Depois abra por lá e ative os lembretes.",
+    install: "No iPhone e no iPad, primeiro instale o aplicativo: no Safari, toque em Compartilhar e em Adicionar à Tela de Início. Depois abra por lá e ative os lembretes.",
     unsupported: "Este navegador não recebe lembretes. Tente pelo Chrome ou pelo Safari do celular.",
   };
   const body = (

@@ -13,7 +13,7 @@ export function PageHeader({ title, description, actions }: { title: string; des
         <h1 className="text-2xl font-semibold tracking-tight sm:text-[28px]">{title}</h1>
         {description && <p className="mt-1 max-w-3xl text-sm text-muted">{description}</p>}
       </div>
-      {actions && <div className="no-print -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0 [&>*]:shrink-0">{actions}</div>}
+      {actions && <div className="no-print -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:shrink-0 sm:overflow-visible sm:px-0 sm:pb-0 [&>*]:shrink-0">{actions}</div>}
     </div>
   );
 }
@@ -136,12 +136,12 @@ export function Stat({ label, value, help, tone, href, featured }: { label: stri
   const body = (
     <>
       <p className={cx("text-xs font-medium uppercase tracking-wide", featured ? "text-white/70" : "text-muted")}>{label}</p>
-      <p className={cx("mt-1.5 font-semibold tracking-tight", featured ? "text-3xl text-white" : cx("text-2xl", color))}>{value}</p>
+      <p className={cx("mt-1.5 font-semibold tracking-tight", featured ? "text-lg text-white sm:text-3xl" : cx("text-lg sm:text-2xl", color))}>{value}</p>
       {help && <p className={cx("mt-1.5 text-xs leading-relaxed", featured ? "text-white/70" : "text-muted")}>{help}</p>}
     </>
   );
   const cls = cx(
-    "block rounded-xl border p-4 transition sm:p-5",
+    "block min-w-0 rounded-xl border p-3.5 transition sm:p-5",
     featured ? "border-transparent bg-gradient-to-br from-brand to-brand-deep shadow-md" : "border-line bg-surface shadow-[0_1px_2px_rgb(31_26_28/0.04)]",
     href && !featured && "hover:border-brand/40 hover:shadow-sm",
     href && featured && "hover:shadow-lg",

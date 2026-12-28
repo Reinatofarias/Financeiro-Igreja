@@ -79,7 +79,7 @@ export default async function EscalaPage({ params }: { params: Promise<{ id: str
                       return (
                         <div key={a.id} className="flex flex-wrap items-center gap-x-3 gap-y-1">
                           <div className="min-w-0 flex-1 basis-40">
-                            <Link href={`/360/pessoas/${a.person_id}`} className="block truncate font-medium hover:text-brand hover:underline">{name(a)}</Link>
+                            <Link href={`/360/pessoas/${a.person_id}`} className="-my-2 block truncate py-2 font-medium hover:text-brand hover:underline">{name(a)}</Link>
                             <span className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted">
                               <Badge tone={TONE[a.status]}>{a.status === "pendente" && !a.sent_at ? "Não enviado" : STATUS_LABEL[a.status]}</Badge>
                               {a.note && <span>“{a.note}”</span>}

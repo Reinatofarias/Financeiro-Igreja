@@ -96,7 +96,7 @@ export default async function BillsPage({ searchParams }: { searchParams: Promis
             key={k}
             href={tab(k)}
             aria-current={kind === k ? "page" : undefined}
-            className="rounded-lg px-4 py-2 text-sm font-medium text-muted transition aria-[current=page]:bg-brand aria-[current=page]:text-white"
+            className="rounded-lg px-4 py-2.5 text-sm font-medium text-muted transition aria-[current=page]:bg-brand aria-[current=page]:text-white"
           >
             {label}
           </Link>
@@ -144,7 +144,7 @@ export default async function BillsPage({ searchParams }: { searchParams: Promis
             key={v}
             href={viewHref(v)}
             aria-current={view === v ? "page" : undefined}
-            className="shrink-0 rounded-full border border-line bg-surface px-3 py-1.5 text-sm text-muted transition aria-[current=page]:border-brand aria-[current=page]:bg-brand-soft aria-[current=page]:font-medium aria-[current=page]:text-brand"
+            className="inline-flex min-h-10 shrink-0 items-center rounded-full border border-line bg-surface px-3 text-sm text-muted transition aria-[current=page]:border-brand aria-[current=page]:bg-brand-soft aria-[current=page]:font-medium aria-[current=page]:text-brand"
           >
             {label}
           </Link>

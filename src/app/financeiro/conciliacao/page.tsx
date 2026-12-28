@@ -150,7 +150,7 @@ export default async function ReconciliationPage({ searchParams }: { searchParam
         ))}
       </div>
 
-      {lines.length === LIMIT && <div className="mb-3"><Notice>Mostrando os primeiros {LIMIT} movimentos. Resolva estes para ver os próximos.</Notice></div>}
+      {lines.length === LIMIT && <div className="inline-flex min-h-11 items-center mb-3"><Notice>Mostrando os primeiros {LIMIT} movimentos. Resolva estes para ver os próximos.</Notice></div>}
 
       {lines.length === 0 ? (
         <EmptyState title={status === "pendente" ? "Nenhum movimento pendente" : `Nenhum movimento ${STATUSES[status].toLowerCase()}`}>

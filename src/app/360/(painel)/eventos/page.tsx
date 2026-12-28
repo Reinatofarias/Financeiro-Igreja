@@ -40,8 +40,8 @@ export default async function EventosPage({ searchParams }: { searchParams: Prom
                     <span className="mt-1 block text-xs text-muted">{new Intl.DateTimeFormat("pt-BR", { month: "short", timeZone: "UTC" }).format(new Date(`${date}T00:00:00Z`)).replace(".", "")}</span>
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate font-medium">{e.title}</span>
-                    <span className="block truncate text-xs text-muted">{whenLabel(e.starts_at, e.ends_at, me.org.timezone)}</span>
+                    <span className="block font-medium">{e.title}</span>
+                    <span className="block text-xs text-muted">{whenLabel(e.starts_at, e.ends_at, me.org.timezone)}</span>
                   </span>
                   {e.status === "rascunho" ? <Badge tone="warn">Fora do site</Badge> : e.status === "cancelado" ? <Badge tone="bad">Cancelado</Badge>
                     : e.registration ? <Badge tone="good">{past ? `${t?.arrived ?? 0} vieram` : `${t?.people ?? 0}${e.capacity ? ` de ${e.capacity}` : ""} inscritos`}</Badge> : <Badge>Aberto a todos</Badge>}

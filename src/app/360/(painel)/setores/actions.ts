@@ -38,7 +38,7 @@ export async function moveReferral(_: ActionState, form: FormData): Promise<Acti
 // Sem o nome da pessoa: o aviso aparece com o celular bloqueado.
 async function notifySector(sector: { id: string; slug: string; name: string }) {
   try {
-    const { data, error } = await createAdminClient().rpc("push_devices_of_sector", { p_sector: sector.id });
+    const { data, error } = await createAdminClient().rpc("sector_notice_devices", { p_sector: sector.id, p_kind: "encaminhamento" });
     if (error) throw new Error(error.code);
     const message = { title: `Nova pessoa para ${sector.name}`, body: "Abra para ver quem foi encaminhado.", url: `/360/setores/${sector.slug}` };
     await sendPush((data as Device[]).map((device) => ({ device, message })));

@@ -23,7 +23,7 @@ export default async function EnsinaiPage() {
             <li key={c.id}>
               <Link href={`/360/ensinai/${c.id}`} className="flex items-center gap-4 px-4 py-3.5 transition hover:bg-bg">
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate font-medium">{c.title}</span>
+                  <span className="block font-medium">{c.title}</span>
                   <span className="block truncate text-xs text-muted">{lessonsLabel(c.lessons)}, {c.students === 1 ? "1 aluno" : `${c.students} alunos`}</span>
                 </span>
                 {c.published ? <Badge tone="good">No site</Badge> : <Badge tone="warn">Fora do site</Badge>}

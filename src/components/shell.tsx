@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { signOut } from "@/app/auth-actions";
+import { InstallListener } from "@/components/install-tip";
 import { MobileNav, NavLinks, type NavGroup } from "@/components/nav-links";
 
 /** Moldura das telas: menu lateral no computador, topo e barra de baixo no celular. */
@@ -32,7 +33,7 @@ export function Shell({ area, groups, userName, userRole, children }: { area: st
             <p className="truncate text-xs text-white/60">{userRole}</p>
           </div>
           <form action={signOut}>
-            <button className="rounded-md px-2 py-1 text-xs text-white/80 hover:bg-white/10">Sair</button>
+            <button className="min-h-10 rounded-md px-2 text-xs text-white/80 hover:bg-white/10">Sair</button>
           </form>
         </div>
       </aside>
@@ -41,6 +42,7 @@ export function Shell({ area, groups, userName, userRole, children }: { area: st
         <div className="mx-auto max-w-6xl space-y-5">{children}</div>
       </main>
 
+      <InstallListener />
       <MobileNav groups={menu} signOut={signOut} />
     </div>
   );

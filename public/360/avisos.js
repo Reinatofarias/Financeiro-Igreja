@@ -14,10 +14,10 @@ self.addEventListener("notificationclick", (event) => {
   event.notification.close();
   // Só abre páginas do próprio sistema.
   const asked = new URL(event.notification.data?.url || "/360/painel", self.location.origin);
-  const url = asked.origin === self.location.origin && asked.pathname.startsWith("/360/") ? asked.href : `${self.location.origin}/360/painel`;
+  const url = asked.origin === self.location.origin && /^\/(360|financeiro)(\/|$)/.test(asked.pathname) ? asked.href : `${self.location.origin}/360/painel`;
   event.waitUntil((async () => {
     const tabs = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
-    const tab = tabs.find((t) => new URL(t.url).pathname.startsWith("/360/"));
+    const tab = tabs.find((t) => /^\/(360|financeiro)(\/|$)/.test(new URL(t.url).pathname));
     if (tab) {
       await tab.focus();
       if ("navigate" in tab) try { await tab.navigate(url); return; } catch {}
