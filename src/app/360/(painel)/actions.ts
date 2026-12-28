@@ -128,8 +128,8 @@ export async function updateArk(_: ActionState, form: FormData): Promise<ActionS
 }
 
 // ---------------------------------------------------------------- usuários (só administrador)
-// Administrador não entra aqui: são só duas pessoas, e a troca é feita em Configurações (o banco confere o limite).
-const FINANCE = ["tesoureiro", "operador", "aprovador", "auditor", "lideranca"] as const;
+const FINANCE = ["admin", "tesoureiro", "operador", "aprovador", "auditor", "lideranca"] as const;
+const ALL_LEVELS = [...FINANCE, "pastor", "supervisor_arcas", "lider_arca", "lider_setor"] as const;
 
 export type NewAccessState = (NonNullable<ActionState> & { login?: { name: string; email: string; password: string; phone: string; emailed: boolean } }) | null;
 
@@ -141,7 +141,7 @@ export async function createAccess(_: NewAccessState, form: FormData): Promise<N
       name: z.string().trim().min(2, "Informe o nome.").max(120),
       email: z.string().trim().toLowerCase().email("E-mail inválido."),
       phone,
-      level: z.enum([...FINANCE, "pastor", "supervisor_arcas", "lider_arca", "lider_setor"]),
+      level: z.enum(ALL_LEVELS),
       sector: z.uuid().optional(),
       ark: z.uuid().optional(),
       helper: z.enum(["sim", "nao"]).optional(),
@@ -198,6 +198,50 @@ export async function createAccess(_: NewAccessState, form: FormData): Promise<N
   if (!password) return { ok: true, message: "Acesso liberado. A pessoa entra com o e-mail e a senha que já usa." };
   const emailed = await emailAccess(email);
   return { ok: true, message: "Usuário criado.", login: { name, email, password, phone: parsed.data.phone.replace(/\D/g, ""), emailed } };
+}
+
+/** Troca o nível de quem já entra no sistema. O banco faz a troca inteira ou nada, e confere quem pediu. */
+export async function changeAccess(_: ActionState, form: FormData): Promise<ActionState> {
+  const me = await requireChurch();
+  if (!me.isAdmin) return { ok: false, message: "Só o administrador muda o nível de alguém." };
+  const p = z
+    .object({
+      user: z.uuid().optional(),
+      email: z.email().optional(),
+      grant: z.uuid().optional(),
+      level: z.enum(ALL_LEVELS),
+      sector: z.uuid().optional(),
+      ark: z.uuid().optional(),
+      helper: z.enum(["sim", "nao"]).optional(),
+      keep: z.literal("on").optional(),
+    })
+    .safeParse(Object.fromEntries([...form].filter(([k]) => !k.startsWith("$"))));
+  if (!p.success) return { ok: false, message: "Confira os dados." };
+  const { level, sector, ark } = p.data;
+  if (level === "lider_setor" && !sector) return { ok: false, message: "Escolha o setor." };
+  if (level === "lider_arca" && !ark) return { ok: false, message: "Escolha a arca." };
+  const supabase = await createClient();
+  // Quem ainda não entrou pela primeira vez aparece só pelo e-mail.
+  let user = p.data.user ?? null;
+  if (!user && p.data.email) {
+    const { data, error } = await supabase.rpc("user_for_access", { p_org: me.org.id, p_email: p.data.email });
+    if (error) return { ok: false, message: friendlyError(error) };
+    user = data as string | null;
+  }
+  if (!user) return { ok: false, message: "Esta pessoa ainda não tem login. Crie de novo em Novo usuário, com o mesmo e-mail." };
+  const { error } = await supabase.rpc("change_access", {
+    p_org: me.org.id,
+    p_user: user,
+    p_grant: p.data.grant ?? null,
+    p_level: level,
+    p_sector: level === "lider_setor" ? sector : null,
+    p_ark: level === "lider_arca" ? ark : null,
+    p_helper: (level === "lider_setor" || level === "lider_arca") && p.data.helper === "sim",
+    p_keep: p.data.keep === "on",
+  });
+  if (error) return { ok: false, message: error.code === "23505" ? "Esta pessoa já tem este acesso." : friendlyError(error) };
+  refresh();
+  return { ok: true, message: "Nível alterado." };
 }
 
 export async function makeLeader(_: ActionState, form: FormData): Promise<ActionState> {

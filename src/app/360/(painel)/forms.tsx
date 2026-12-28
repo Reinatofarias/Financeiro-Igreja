@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useActionState, useEffect, useRef, useState, useTransition } from "react";
-import { addToGroup, createAccess, deletePerson, findPeople, removeFromGroup, resetAccess, makeLeader, revokeAccess, savePerson, updateArk, type FoundPerson, type NewAccessState } from "./actions";
+import { addToGroup, changeAccess, createAccess, deletePerson, findPeople, removeFromGroup, resetAccess, makeLeader, revokeAccess, savePerson, updateArk, type FoundPerson, type NewAccessState } from "./actions";
 import type { Ark, Person } from "./data";
 import { FormMessage, SubmitButton } from "@/components/form";
 import { buttonStyles, Field, Input, Select } from "@/components/ui";
@@ -179,7 +179,32 @@ const LEVELS = [
   { value: "aprovador", label: "Aprovador", help: "Aprova pagamentos no financeiro." },
   { value: "auditor", label: "Conselho fiscal", help: "Consulta o financeiro sem alterar nada." },
   { value: "lideranca", label: "Liderança (resumo financeiro)", help: "Vê só os totais do financeiro." },
+  { value: "admin", label: "Administrador", help: "Vê e altera tudo, inclusive usuários e financeiro. No próximo acesso, o sistema pede para ativar as duas etapas." },
 ];
+const ADMIN_CONFIRM = "Administrador vê e altera tudo, inclusive usuários e financeiro. Confirmar?";
+
+/** Nível e, quando for liderança, onde e em que função. O prefixo separa os campos quando há mais de um formulário na tela. */
+function LevelFields({ prefix, label, level, onLevel, sectors, arks, sector, ark, helper }: { prefix: string; label: string; level: string; onLevel: (v: string) => void; sectors: Option[]; arks: Option[]; sector?: string; ark?: string; helper?: boolean }) {
+  return (
+    <>
+      <Field label={label} htmlFor={`${prefix}-level`} hint={LEVELS.find((l) => l.value === level)?.help}>
+        <Select id={`${prefix}-level`} name="level" value={level} onChange={(e) => onLevel(e.target.value)}>
+          {LEVELS.map((l) => <option key={l.value} value={l.value}>{l.label}</option>)}
+        </Select>
+      </Field>
+      {level === "lider_setor" && <GroupSelect prefix={prefix} name="sector" label="Qual setor" options={sectors} chosen={sector} />}
+      {level === "lider_arca" && <GroupSelect prefix={prefix} name="ark" label="Qual arca" options={arks} chosen={ark} />}
+      {(level === "lider_setor" || level === "lider_arca") && (
+        <Field label="Função" htmlFor={`${prefix}-helper`} hint="Um líder por área. Auxiliares são opcionais e veem o mesmo que o líder.">
+          <Select id={`${prefix}-helper`} name="helper" defaultValue={helper ? "sim" : "nao"}>
+            <option value="nao">Líder</option>
+            <option value="sim">Auxiliar</option>
+          </Select>
+        </Field>
+      )}
+    </>
+  );
+}
 
 export function NewAccessForm({ sectors, arks, entryUrl, sector, ark, helper }: { sectors: Option[]; arks: Option[]; entryUrl: string; sector?: string; ark?: string; helper?: boolean }) {
   const [state, action] = useActionState(createAccess, null);
@@ -192,38 +217,53 @@ export function NewAccessForm({ sectors, arks, entryUrl, sector, ark, helper }: 
           <Field label="Nome completo" htmlFor="u-name"><Input id="u-name" name="name" required minLength={2} maxLength={120} autoComplete="off" /></Field>
           <Field label="E-mail" htmlFor="u-email" hint="É com ele que a pessoa vai entrar."><Input id="u-email" name="email" type="email" required autoComplete="off" /></Field>
           <Field label="WhatsApp (opcional)" htmlFor="u-phone"><Input id="u-phone" name="phone" type="tel" maxLength={20} autoComplete="off" /></Field>
-          <Field label="Nível de acesso" htmlFor="u-level" hint={LEVELS.find((l) => l.value === level)?.help}>
-            <Select id="u-level" name="level" value={level} onChange={(e) => setLevel(e.target.value)}>
-              {LEVELS.map((l) => <option key={l.value} value={l.value}>{l.label}</option>)}
-            </Select>
-          </Field>
-          {level === "lider_setor" && <GroupSelect name="sector" label="Qual setor" options={sectors} chosen={sector} />}
-          {level === "lider_arca" && <GroupSelect name="ark" label="Qual arca" options={arks} chosen={ark} />}
-          {(level === "lider_setor" || level === "lider_arca") && (
-            <Field label="Função" htmlFor="u-helper" hint="Um líder por área. Auxiliares são opcionais e veem o mesmo que o líder.">
-              <Select id="u-helper" name="helper" defaultValue={helper ? "sim" : "nao"}>
-                <option value="nao">Líder</option>
-                <option value="sim">Auxiliar</option>
-              </Select>
-            </Field>
-          )}
+          <LevelFields prefix="u" label="Nível de acesso" level={level} onLevel={setLevel} sectors={sectors} arks={arks} sector={sector} ark={ark} helper={helper} />
         </div>
         {!login && <FormMessage state={state} />}
-        <SubmitButton>Criar usuário</SubmitButton>
+        <SubmitButton confirm={level === "admin" ? ADMIN_CONFIRM : undefined}>Criar usuário</SubmitButton>
       </FormKeep>
       {login && <LoginBox key={login.password} login={login} entryUrl={entryUrl} title="Usuário criado" />}
     </div>
   );
 }
 
-function GroupSelect({ name, label, options, chosen = "" }: { name: string; label: string; options: Option[]; chosen?: string }) {
+function GroupSelect({ prefix, name, label, options, chosen = "" }: { prefix: string; name: string; label: string; options: Option[]; chosen?: string }) {
   return (
-    <Field label={label} htmlFor={`u-${name}`}>
-      <Select id={`u-${name}`} name={name} required defaultValue={chosen}>
+    <Field label={label} htmlFor={`${prefix}-${name}`}>
+      <Select id={`${prefix}-${name}`} name={name} required defaultValue={chosen}>
         <option value="" disabled>Escolha</option>
         {options.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
       </Select>
     </Field>
+  );
+}
+
+/** O acesso atual sai e o novo entra. Sem `grant`, o que muda é o perfil de administração ou do financeiro. */
+export function ChangeLevelForm({ id, user, email, grant, name, current, level: now, sector, ark, helper, sectors, arks }: { id: string; user?: string; email?: string; grant?: string; name: string; current: string; level: string; sector?: string; ark?: string; helper?: boolean; sectors: Option[]; arks: Option[] }) {
+  const [state, action] = useActionState(changeAccess, null);
+  const [open, setOpen] = useState(false);
+  const [level, setLevel] = useState(now);
+  const leads = (l: string) => ["lider_setor", "lider_arca", "supervisor_arcas", "pastor"].includes(l);
+  if (!open) return <button type="button" className={buttonStyles.ghost} aria-label={`Mudar o nível de ${name}`} onClick={() => setOpen(true)}>Mudar nível</button>;
+  return (
+    <form action={action} className="order-last basis-full space-y-4 rounded-lg border border-line p-4">
+      {user && <input type="hidden" name="user" value={user} />}
+      {email && <input type="hidden" name="email" value={email} />}
+      {grant && <input type="hidden" name="grant" value={grant} />}
+      <div className="grid gap-4 sm:grid-cols-2">
+        <LevelFields prefix={`c-${id}`} label={`Novo nível de ${name}`} level={level} onLevel={setLevel} sectors={sectors} arks={arks} sector={sector} ark={ark} helper={helper} />
+      </div>
+      {(leads(level) || leads(now)) && (
+        <label className="flex min-h-11 items-center gap-2 text-sm">
+          <input type="checkbox" name="keep" className="h-5 w-5 accent-[var(--brand)]" /> Manter também o acesso atual ({current})
+        </label>
+      )}
+      <FormMessage state={state} />
+      <div className="flex flex-wrap gap-2">
+        <SubmitButton confirm={level === "admin" ? `${name}: ${ADMIN_CONFIRM}` : `Mudar o nível de ${name}?`}>Salvar nível</SubmitButton>
+        <button type="button" className={buttonStyles.ghost} onClick={() => setOpen(false)}>Cancelar</button>
+      </div>
+    </form>
   );
 }
 

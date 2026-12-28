@@ -45,10 +45,10 @@ export default async function AcessosPage() {
   const inRole = (role: Role) => (members.data ?? []).filter((m) => m.role === role).map((m) => { const p = profiles.data?.find((x) => x.id === m.user_id); return p?.full_name || p?.email || "Sem nome"; });
   return (
     <>
-      <PageHeader title="Quem vê o quê" description={<><Link href="/360/configuracoes" className="text-brand underline">Configurações</Link>. Cada pessoa abre só o que o nível dela permite. Para mudar, crie ou retire o acesso em <Link href="/360/usuarios" className="text-brand underline">Usuários</Link>.</>} />
+      <PageHeader title="Quem vê o quê" description={<><Link href="/360/configuracoes" className="text-brand underline">Configurações</Link>. Cada pessoa abre só o que o nível dela permite. Para mudar o nível de alguém, vá em <Link href="/360/usuarios" className="text-brand underline">Usuários</Link>.</>} />
       <div className="grid gap-4 md:grid-cols-2">
         <Card title="Administrador" className="md:col-span-2">
-          <p className="text-sm text-muted">Vê e altera tudo, inclusive usuários, configurações e financeiro. São no máximo duas pessoas, e a verificação em duas etapas é obrigatória.</p>
+          <p className="text-sm text-muted">Vê e altera tudo, inclusive usuários, configurações e financeiro. A verificação em duas etapas é obrigatória.</p>
           <div className="mt-3"><People names={inRole("admin")} /></div>
         </Card>
         {LEVELS.map((l) => (
