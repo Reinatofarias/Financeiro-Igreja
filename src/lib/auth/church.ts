@@ -17,12 +17,12 @@ export type Grant = { level: GrantLevel; sector_id: string | null; ark_id: strin
 export type ChurchContext = {
   userId: string;
   name: string;
-  org: Pick<Organization, "id" | "name" | "timezone">;
+  org: Pick<Organization, "id" | "name" | "timezone" | "require_mfa">;
   /** Perfil no financeiro, quando a pessoa tem um. */
   financeRole: Role | null;
   /** Administrador com a verificação em duas etapas em dia. */
   isAdmin: boolean;
-  /** Administrador que ainda não ativou a verificação: o banco recusa ler e gravar pessoas. */
+  /** Falta a verificação em duas etapas: o banco recusa ler e gravar pessoas. */
   needsMfa: boolean;
   grants: Grant[];
   isLeader: boolean;
@@ -41,7 +41,7 @@ export const getChurch = cache(async (): Promise<ChurchContext | null> => {
     getContext(),
     supabase
       .from("access_grants")
-      .select("level, sector_id, ark_id, organization:organizations(id, name, timezone), person:people(full_name)")
+      .select("level, sector_id, ark_id, organization:organizations(id, name, timezone, require_mfa), person:people(full_name)")
       .eq("user_id", claims.sub)
       .is("revoked_at", null),
   ]);
@@ -59,7 +59,7 @@ export const getChurch = cache(async (): Promise<ChurchContext | null> => {
     org,
     financeRole: finance?.role ?? null,
     isAdmin,
-    needsMfa: finance?.role === "admin" && finance.needsMfa,
+    needsMfa: org.require_mfa && claims.aal !== "aal2",
     grants,
     isLeader: grants.length > 0,
     leadsSector: (id) => isAdmin || grants.some((g) => g.sector_id === id),
@@ -74,8 +74,8 @@ export async function requireChurch(): Promise<ChurchContext> {
   if (claims.user_metadata?.must_change_password) redirect("/360/redefinir-senha");
   const church = await getChurch();
   if (!church) redirect("/360/inicio");
+  if (church.needsMfa) redirect("/360/mfa");
   // Quem é só do financeiro não tem o que fazer aqui.
   if (!church.isLeader && church.financeRole !== "admin") redirect("/financeiro");
-  if (church.needsMfa) redirect("/360/mfa");
   return church;
 }

@@ -43,7 +43,7 @@ export type AppContext = {
     seeAudit: boolean;
     seeStatements: boolean; // linhas do extrato trazem o nome de quem fez o Pix
   };
-  /** Perfil privilegiado sem MFA quando a organização exige: escrita será recusada pelo banco. */
+  /** Falta a verificação em duas etapas que a organização exige de todos: o banco recusa a escrita. */
   needsMfa: boolean;
 };
 
@@ -77,8 +77,7 @@ export const getContext = cache(async (): Promise<AppContext | null> => {
   const role = membership.role as Role;
 
   const aal = (claims.aal === "aal2" ? "aal2" : "aal1") as "aal1" | "aal2";
-  const privileged = role === "admin" || role === "tesoureiro";
-  const needsMfa = privileged && org.require_mfa && aal !== "aal2";
+  const needsMfa = org.require_mfa && aal !== "aal2";
   const is = (...roles: Role[]) => roles.includes(role);
 
   return {
@@ -109,5 +108,6 @@ export async function requireContext(): Promise<AppContext> {
   if (claims.user_metadata?.must_change_password) redirect("/360/redefinir-senha");
   const ctx = await getContext();
   if (!ctx) redirect("/360/inicio");
+  if (ctx.needsMfa) redirect("/360/mfa");
   return ctx;
 }

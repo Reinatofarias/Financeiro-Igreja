@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useActionState, useEffect, useRef, useState, useTransition } from "react";
-import { addToGroup, createAccess, deletePerson, findPeople, removeFromGroup, revokeAccess, savePerson, updateArk, type FoundPerson } from "./actions";
+import { addToGroup, createAccess, deletePerson, findPeople, removeFromGroup, resetAccess, revokeAccess, savePerson, updateArk, type FoundPerson, type NewAccessState } from "./actions";
 import type { Ark, Person } from "./data";
 import { FormMessage, SubmitButton } from "@/components/form";
 import { buttonStyles, Field, Input, Select } from "@/components/ui";
@@ -173,27 +173,21 @@ const LEVELS = [
   { value: "lider_setor", label: "Líder de setor", help: "Vê e organiza só as pessoas do setor dele. Não vê o financeiro." },
   { value: "lider_arca", label: "Líder de arca", help: "Vê e organiza só as pessoas da arca dele. Não vê o financeiro." },
   { value: "supervisor_arcas", label: "Supervisor de arcas", help: "Acompanha todas as arcas. Não vê o financeiro." },
-  { value: "tesoureiro", label: "Tesoureiro", help: "Cuida de todo o financeiro. Precisa da verificação em duas etapas." },
+  { value: "tesoureiro", label: "Tesoureiro", help: "Cuida de todo o financeiro." },
   { value: "operador", label: "Operador financeiro", help: "Registra lançamentos no financeiro." },
   { value: "aprovador", label: "Aprovador", help: "Aprova pagamentos no financeiro." },
   { value: "auditor", label: "Conselho fiscal", help: "Consulta o financeiro sem alterar nada." },
   { value: "lideranca", label: "Liderança (resumo financeiro)", help: "Vê só os totais do financeiro." },
-  { value: "admin", label: "Administrador", help: "Acesso a tudo, inclusive criar usuários. Precisa da verificação em duas etapas." },
+  { value: "admin", label: "Administrador", help: "Acesso a tudo, inclusive criar usuários." },
 ];
 
 export function NewAccessForm({ sectors, arks, entryUrl }: { sectors: Option[]; arks: Option[]; entryUrl: string }) {
   const [state, action] = useActionState(createAccess, null);
   const [level, setLevel] = useState("lider_setor");
-  const [copied, setCopied] = useState(false);
-  const box = useRef<HTMLDivElement>(null);
   const login = state?.login;
-  useEffect(() => {
-    if (login) box.current?.focus();
-  }, [login]);
-  const message = login && `Olá, ${login.name.split(" ")[0]}! Seu acesso ao Proclamai360 está pronto.\n\nEndereço: ${entryUrl}\nE-mail: ${login.email}\nSenha provisória: ${login.password}\n\nNo primeiro acesso o sistema pede para você criar a sua senha.`;
   return (
     <div className="space-y-4">
-      <FormKeep action={(f) => { setCopied(false); action(f); }} className="space-y-4">
+      <FormKeep action={action} className="space-y-4">
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Nome completo" htmlFor="u-name"><Input id="u-name" name="name" required minLength={2} maxLength={120} autoComplete="off" /></Field>
           <Field label="E-mail" htmlFor="u-email" hint="É com ele que a pessoa vai entrar."><Input id="u-email" name="email" type="email" required autoComplete="off" /></Field>
@@ -209,21 +203,7 @@ export function NewAccessForm({ sectors, arks, entryUrl }: { sectors: Option[]; 
         {!login && <FormMessage state={state} />}
         <SubmitButton>Criar usuário</SubmitButton>
       </FormKeep>
-      {login && message && (
-        <div ref={box} tabIndex={-1} role="status" className="rounded-xl border border-income/30 bg-income/5 p-4 text-sm outline-none">
-          <p className="font-medium text-income">Usuário criado. Envie estes dados para {login.name}:</p>
-          <dl className="mt-2 grid gap-1 sm:grid-cols-[auto_1fr] sm:gap-x-3">
-            <dt className="text-muted">Endereço</dt><dd className="break-all font-medium">{entryUrl}</dd>
-            <dt className="text-muted">E-mail</dt><dd className="break-all font-medium">{login.email}</dd>
-            <dt className="text-muted">Senha provisória</dt><dd className="font-mono text-base font-semibold tracking-wide">{login.password}</dd>
-          </dl>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {login.phone && <a href={whatsappUrl(login.phone, message)} target="_blank" rel="noreferrer" className={buttonStyles.primary}>Enviar pelo WhatsApp</a>}
-            <button type="button" className={buttonStyles.secondary} onClick={() => navigator.clipboard.writeText(message).then(() => setCopied(true), () => setCopied(false))}>{copied ? "Copiado" : "Copiar mensagem"}</button>
-          </div>
-          <p className="mt-2 text-xs text-muted">A senha aparece só agora.</p>
-        </div>
-      )}
+      {login && <LoginBox key={login.password} login={login} entryUrl={entryUrl} title="Usuário criado" />}
     </div>
   );
 }
@@ -246,6 +226,43 @@ export function RevokeAccessForm({ id, name }: { id: string; name: string }) {
       <input type="hidden" name="id" value={id} />
       <SubmitButton variant="ghost" confirm={`Retirar este acesso de ${name}?`}>Retirar acesso</SubmitButton>
       {!state?.ok && <FormMessage state={state} />}
+    </form>
+  );
+}
+
+type Login = NonNullable<NonNullable<NewAccessState>["login"]>;
+
+/** Dados do primeiro acesso, para o administrador repassar. A senha provisória aparece uma única vez. */
+function LoginBox({ login, entryUrl, title }: { login: Login; entryUrl: string; title: string }) {
+  const [copied, setCopied] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => box.current?.focus(), []);
+  const message = `Olá, ${login.name.split(" ")[0]}! Seu acesso ao Proclamai360 está pronto.\n\nEndereço: ${entryUrl}\nE-mail: ${login.email}\nSenha provisória: ${login.password}\n\nNo primeiro acesso você cria a sua senha e ativa a verificação em duas etapas. Antes de entrar, instale no celular o Google Authenticator ou o Microsoft Authenticator.`;
+  return (
+    <div ref={box} tabIndex={-1} role="status" className="w-full rounded-xl border border-income/30 bg-income/5 p-4 text-sm outline-none">
+      <p className="font-medium text-income">{title}. Envie estes dados para {login.name}:</p>
+      <dl className="mt-2 grid gap-1 sm:grid-cols-[auto_1fr] sm:gap-x-3">
+        <dt className="text-muted">Endereço</dt><dd className="break-all font-medium">{entryUrl}</dd>
+        <dt className="text-muted">E-mail</dt><dd className="break-all font-medium">{login.email}</dd>
+        <dt className="text-muted">Senha provisória</dt><dd className="font-mono text-base font-semibold tracking-wide">{login.password}</dd>
+      </dl>
+      <div className="mt-3 flex flex-wrap gap-2">
+        {login.phone && <a href={whatsappUrl(login.phone, message)} target="_blank" rel="noreferrer" className={buttonStyles.primary}>Enviar pelo WhatsApp</a>}
+        <button type="button" className={buttonStyles.secondary} onClick={() => navigator.clipboard.writeText(message).then(() => setCopied(true), () => setCopied(false))}>{copied ? "Copiado" : "Copiar mensagem"}</button>
+      </div>
+      <p className="mt-2 text-xs text-muted">A senha aparece só agora.</p>
+    </div>
+  );
+}
+
+export function ResetAccessForm({ user, name, entryUrl }: { user: string; name: string; entryUrl: string }) {
+  const [state, action] = useActionState(resetAccess, null);
+  if (state?.login) return <LoginBox login={state.login} entryUrl={entryUrl} title="Entrada recriada" />;
+  return (
+    <form action={action}>
+      <input type="hidden" name="user" value={user} />
+      <SubmitButton variant="ghost" confirm={`Recriar a entrada de ${name}? A senha e o autenticador atuais deixam de valer.`}>Recriar entrada</SubmitButton>
+      <FormMessage state={state} />
     </form>
   );
 }

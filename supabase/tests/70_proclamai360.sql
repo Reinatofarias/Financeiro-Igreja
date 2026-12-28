@@ -32,6 +32,12 @@ begin
 
   -- líder do louvor
   perform tests.login('louvor@p.test', 'aal1');
+  perform tests.eq((select count(*) from public.people where user_id is distinct from auth.uid()), 0::bigint, 'líder sem duas etapas não vê pessoas');
+  perform tests.eq((select count(*) from public.church_leaders(v_org)), 0::bigint, 'líder sem duas etapas não vê a liderança');
+  perform tests.eq((select require_mfa from public.organizations where id = v_org), true, 'líder sem duas etapas sabe que precisa ativar');
+  perform tests.throws(format('select * from public.find_people(%L, %L)', v_org, 'ana'), 'permissão', 'líder sem duas etapas não busca pessoas');
+  perform tests.throws(format('select public.add_to_group(%L,%L,null)', p_beto, s_louvor), 'não cuida', 'líder sem duas etapas não altera o setor');
+  perform tests.login('louvor@p.test');
   perform tests.eq((select string_agg(full_name, ',' order by full_name) from public.people), 'Ana Souza,Lia Louvor', 'líder de setor vê só o seu setor');
   perform tests.eq((select count(*) from public.financial_accounts), 0::bigint, 'líder não vê contas do financeiro');
   perform tests.eq((select count(*) from public.categories), 0::bigint, 'líder não vê categorias');
@@ -50,12 +56,12 @@ begin
   perform tests.throws('update public.people set full_name = ''x''', 'denied', 'ninguém altera pessoa direto');
 
   -- líder de arca e supervisor
-  perform tests.login('pao@p.test', 'aal1');
+  perform tests.login('pao@p.test');
   perform tests.eq((select count(*) from public.people), 1::bigint, 'líder de arca vê só a sua arca');
   perform tests.throws(format('select public.save_person(%L,%L,%L,null,null,null,%L,null,null,true)', v_org, p_ana, 'Trocado', 'membro'), 'permissão', 'não altera pessoa de fora');
   perform public.update_ark(a_pao, 'Rua Nova, 1', null, 3::smallint, '19:30');
   perform tests.throws(format('select public.update_ark(%L,null,null,null,null)', a_sinai), 'não cuida', 'não altera outra arca');
-  perform tests.login('sup@p.test', 'aal1');
+  perform tests.login('sup@p.test');
   perform tests.eq((select count(*) from public.people), 3::bigint, 'supervisor vê as pessoas de todas as arcas');
 
   -- tesoureiro: financeiro sim, pessoas não

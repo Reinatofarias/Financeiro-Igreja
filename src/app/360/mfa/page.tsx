@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { getContext } from "@/lib/auth/context";
+import { getChurch } from "@/lib/auth/church";
 import { createClient } from "@/lib/supabase/server";
 import { AuthCard } from "@/components/auth-card";
 import { MfaEnroll, MfaVerify } from "./mfa-forms";
@@ -14,15 +14,14 @@ export default async function MfaPage() {
   if (!data?.claims) redirect("/360/login");
   // Login criado pelo administrador com senha provisória: a pessoa cria a própria senha antes de tudo.
   if (data.claims.user_metadata?.must_change_password) redirect("/360/redefinir-senha");
-  const ctx = await getContext();
-  if (!ctx) redirect("/360/inicio");
-  if (ctx.aal === "aal2") redirect("/360/painel");
+  const church = await getChurch();
+  if (!church) redirect("/360/inicio");
+  if (data.claims.aal === "aal2") redirect("/360/painel");
 
-  const privileged = ctx.role === "admin" || ctx.role === "tesoureiro";
   const { data: factors } = await supabase.auth.mfa.listFactors();
   const verified = (factors?.totp ?? []).find((f) => f.status === "verified");
 
-  if (!verified && !(privileged && ctx.org.require_mfa)) redirect("/360/painel");
+  if (!verified && !church.org.require_mfa) redirect("/360/painel");
 
   return (
     <AuthCard
@@ -30,7 +29,7 @@ export default async function MfaPage() {
       subtitle={
         verified
           ? "Digite o código de 6 números do seu aplicativo autenticador."
-          : "Seu perfil acessa dados da igreja que precisam de proteção. Ative um aplicativo autenticador (Google Authenticator, Microsoft Authenticator ou similar) para continuar."
+          : "Falta só este passo. Instale no celular um aplicativo autenticador, como o Google Authenticator ou o Microsoft Authenticator. A cada entrada, ele mostra um código que só você tem, e isso protege os dados da igreja."
       }
     >
       {verified ? <MfaVerify factorId={verified.id} /> : <MfaEnroll />}
