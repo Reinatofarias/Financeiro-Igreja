@@ -239,7 +239,8 @@ function LoginBox({ login, entryUrl, title }: { login: Login; entryUrl: string; 
   const message = `Olá, ${login.name.split(" ")[0]}! Seu acesso ao Proclamai360 está pronto.\n\nEndereço: ${entryUrl}\nE-mail: ${login.email}\nSenha provisória: ${login.password}\n\nNo primeiro acesso o sistema pede para você criar a sua senha.`;
   return (
     <div ref={box} tabIndex={-1} role="status" className="w-full rounded-xl border border-income/30 bg-income/5 p-4 text-sm outline-none">
-      <p className="font-medium text-income">{title}. Envie estes dados para {login.name}:</p>
+      <p className="font-medium text-income">{title}. {login.emailed ? `Enviamos um e-mail para ${login.email}.` : `Envie estes dados para ${login.name}:`}</p>
+      {login.emailed && <p className="mt-1">{login.name.split(" ")[0]} cria a senha pelo link do e-mail, que vale por 24 horas. Se o e-mail não chegar, envie estes dados:</p>}
       <dl className="mt-2 grid gap-1 sm:grid-cols-[auto_1fr] sm:gap-x-3">
         <dt className="text-muted">Endereço</dt><dd className="break-all font-medium">{entryUrl}</dd>
         <dt className="text-muted">E-mail</dt><dd className="break-all font-medium">{login.email}</dd>

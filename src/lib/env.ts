@@ -19,9 +19,9 @@ export const env: Record<"supabaseUrl" | "supabaseAnonKey" | "supabaseServiceRol
     return `${url.replace(/\/+$/, "").replace(/\/(financeiro|360)$/, "")}/360`;
   },
   /**
-   * Endereço que vai nas mensagens para a igreja: o do site, que encaminha /360 para cá.
-   * O siteUrl continua nos e-mails do Supabase, que só aceitam endereços cadastrados lá.
+   * Endereço que vai nas mensagens e nos e-mails: o do site da igreja, que encaminha /360 para cá.
+   * Precisa estar nas Redirect URLs do Supabase.
    */
   churchUrl: () =>
-    process.env.VERCEL_ENV === "production" ? `${(process.env.CHURCH_SITE_URL ?? "https://comunidadeproclamai.vercel.app").replace(/\/+$/, "")}/360` : env.siteUrl(),
+    process.env.VERCEL_ENV === "production" ? `${(process.env.CHURCH_SITE_URL ?? "https://comunidadeproclamai.com.br").replace(/\/+$/, "")}/360` : env.siteUrl(),
 };

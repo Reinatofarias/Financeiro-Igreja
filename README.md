@@ -102,13 +102,15 @@ Se a pessoa já tiver login (por exemplo, criada antes no Supabase), o cadastro 
 3. Em **Authentication > Sign In / Providers**, desative **Allow new users to sign up**. As pessoas entram só por convite.
 4. Em **Authentication > Multi-Factor**, deixe **TOTP** ativado.
 5. Em **Authentication > URL Configuration**:
-   - Site URL: o endereço do site da igreja com `/360` no fim (hoje, `https://comunidadeproclamai.vercel.app/360`).
-   - Redirect URLs: o endereço do site e o do sistema, os dois terminando em `/**` (hoje, `https://comunidadeproclamai.vercel.app/**` e `https://proclamaifinance.vercel.app/**`).
+   - Site URL: o endereço do site da igreja com `/360` no fim (hoje, `https://comunidadeproclamai.com.br/360`).
+   - Redirect URLs: o endereço do site e o do sistema, os dois terminando em `/**` (hoje, `https://comunidadeproclamai.com.br/**` e `https://proclamaifinance.vercel.app/**`).
 6. Em **Authentication > Emails**, troque os modelos:
    - **Invite user**: assunto "Convite para o financeiro da igreja", corpo de [`supabase/templates/convite.html`](supabase/templates/convite.html).
-   - **Reset password**: assunto "Criar nova senha", corpo de [`supabase/templates/recuperar-senha.html`](supabase/templates/recuperar-senha.html).
+   - **Reset password**: assunto `{{ if .Data.must_change_password }}Seu acesso ao Proclamai360{{ else }}Criar nova senha no Proclamai360{{ end }}`, corpo de [`supabase/templates/recuperar-senha.html`](supabase/templates/recuperar-senha.html). É o mesmo modelo para o usuário novo e para quem esqueceu a senha.
 
    Os dois apontam para `/auth/confirm`, que é o caminho que o sistema usa para validar o link.
+7. Em **Authentication > Emails > SMTP Settings**, ligue o SMTP do Resend (servidor `smtp.resend.com`, porta `465`, usuário `resend`, senha: uma chave de API do Resend só com permissão de envio). Sem isso o Supabase só entrega e-mail à equipe do projeto.
+8. Em **Authentication > Sign In / Providers > Email**, deixe a validade do link (Email OTP Expiration) em `86400` segundos, as 24 horas que o e-mail promete.
 
 ### 2. Vercel
 

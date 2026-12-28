@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireChurch } from "@/lib/auth/church";
-import { createLogin, resetLogin } from "@/lib/auth/new-login";
+import { createLogin, emailAccess, resetLogin } from "@/lib/auth/new-login";
 import { friendlyError, type ActionState } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/server";
 
@@ -130,7 +130,7 @@ export async function updateArk(_: ActionState, form: FormData): Promise<ActionS
 // Administrador não entra aqui: são só duas pessoas, e a troca é feita em Configurações (o banco confere o limite).
 const FINANCE = ["tesoureiro", "operador", "aprovador", "auditor", "lideranca"] as const;
 
-export type NewAccessState = (NonNullable<ActionState> & { login?: { name: string; email: string; password: string; phone: string } }) | null;
+export type NewAccessState = (NonNullable<ActionState> & { login?: { name: string; email: string; password: string; phone: string; emailed: boolean } }) | null;
 
 export async function createAccess(_: NewAccessState, form: FormData): Promise<NewAccessState> {
   const me = await requireChurch();
@@ -185,7 +185,8 @@ export async function createAccess(_: NewAccessState, form: FormData): Promise<N
   }
   refresh();
   if (!password) return { ok: true, message: "Acesso liberado. A pessoa entra com o e-mail e a senha que já usa." };
-  return { ok: true, message: "Usuário criado.", login: { name, email, password, phone: parsed.data.phone.replace(/\D/g, "") } };
+  const emailed = await emailAccess(email);
+  return { ok: true, message: "Usuário criado.", login: { name, email, password, phone: parsed.data.phone.replace(/\D/g, ""), emailed } };
 }
 
 export async function revokeAccess(_: ActionState, form: FormData): Promise<ActionState> {
@@ -219,5 +220,6 @@ export async function resetAccess(_: NewAccessState, form: FormData): Promise<Ne
 
   const login = await resetLogin(id.data);
   if ("error" in login) return { ok: false, message: login.error };
-  return { ok: true, message: "Entrada recriada.", login: { ...login, name: person?.full_name || profile?.full_name || login.email, phone: person?.phone ?? "" } };
+  const emailed = await emailAccess(login.email);
+  return { ok: true, message: "Entrada recriada.", login: { ...login, emailed, name: person?.full_name || profile?.full_name || login.email, phone: person?.phone ?? "" } };
 }

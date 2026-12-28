@@ -38,7 +38,7 @@ export async function requestPasswordReset(_: ActionState, form: FormData): Prom
   const email = z.string().trim().toLowerCase().email().safeParse(form.get("email"));
   if (!email.success) return { ok: false, message: "Informe um e-mail válido." };
   const supabase = await createClient();
-  await supabase.auth.resetPasswordForEmail(email.data, { redirectTo: `${env.siteUrl()}/auth/confirm?next=/redefinir-senha` });
+  await supabase.auth.resetPasswordForEmail(email.data, { redirectTo: `${env.churchUrl()}/auth/confirm?next=/redefinir-senha` });
   // Mesma resposta exista ou não a conta, para não revelar quem tem cadastro.
   return { ok: true, message: "Se este e-mail estiver cadastrado, você vai receber um link para criar uma nova senha." };
 }
