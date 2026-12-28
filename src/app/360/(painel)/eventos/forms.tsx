@@ -1,12 +1,12 @@
 "use client";
 
 import { startTransition, useActionState, useState } from "react";
-import { checkIn, deleteEvent, removeRegistration, saveEvent, setEventStatus } from "./actions";
+import { checkIn, deleteEvent, removeRegistration, resendTickets, saveEvent, setEventStatus } from "./actions";
 import type { ChurchEvent, Registration } from "./data";
 import { FormMessage, SubmitButton } from "@/components/form";
 import { Badge, buttonStyles, cx, Field, Input, Select, Textarea } from "@/components/ui";
-import { attendeeText, localParts, peopleLabel } from "@/lib/events";
-import { whatsappUrl } from "@/lib/phone";
+import { attendeeText, formatDocument, localParts, peopleLabel, toCsv } from "@/lib/events";
+import { formatPhone, whatsappUrl } from "@/lib/phone";
 
 export function EventForm({ event, sectors, date, timeZone }: { event?: ChurchEvent; sectors: { id: string; name: string }[]; date: string; timeZone: string }) {
   const [state, action, pending] = useActionState(saveEvent, null);
@@ -40,9 +40,10 @@ export function EventForm({ event, sectors, date, timeZone }: { event?: ChurchEv
 }
 
 /** Publicar, tirar do site, cancelar ou apagar, conforme a situação. */
-export function StatusForms({ id, status, hasPeople }: { id: string; status: ChurchEvent["status"]; hasPeople: boolean }) {
+export function StatusForms({ id, status, people }: { id: string; status: ChurchEvent["status"]; people: number }) {
   const [state, action] = useActionState(setEventStatus, null);
   const [removed, remove] = useActionState(deleteEvent, null);
+  const hasPeople = people > 0;
   const button = (to: ChurchEvent["status"], label: string, variant: keyof typeof buttonStyles, confirm?: string) => (
     <form action={action}><input type="hidden" name="id" value={id} /><input type="hidden" name="status" value={to} /><SubmitButton variant={variant} confirm={confirm}>{label}</SubmitButton></form>
   );
@@ -53,7 +54,7 @@ export function StatusForms({ id, status, hasPeople }: { id: string; status: Chu
         {status === "cancelado" && button("publicado", "Reabrir evento", "secondary")}
         {status === "publicado" && !hasPeople && button("rascunho", "Tirar do site", "secondary")}
         {status === "publicado" && hasPeople && button("cancelado", "Cancelar evento", "secondary", "Cancelar o evento? Ele sai do site e o ingresso de quem se inscreveu passa a avisar do cancelamento.")}
-        {!hasPeople && <form action={remove}><input type="hidden" name="id" value={id} /><SubmitButton variant="danger" confirm="Apagar este evento?">Apagar</SubmitButton></form>}
+        <form action={remove}><input type="hidden" name="id" value={id} /><SubmitButton variant="danger" confirm={hasPeople ? `Apagar o evento e ${people === 1 ? "a inscrição de 1 pessoa" : `as inscrições de ${people} pessoas`}? Os ingressos deixam de valer e não dá para desfazer. Para avisar quem se inscreveu, cancele o evento em vez de apagar.` : "Apagar este evento? Não dá para desfazer."}>Apagar</SubmitButton></form>
       </div>
       <FormMessage state={state?.ok === false ? state : removed} />
     </div>
@@ -84,6 +85,30 @@ function RemoveRegistration({ id, name }: { id: string; name: string }) {
   );
 }
 
+function ResendTickets({ group, name, sent }: { group: string; name: string; sent: boolean }) {
+  const [state, action] = useActionState(resendTickets, null);
+  return (
+    <form action={action}>
+      <input type="hidden" name="group" value={group} />
+      <SubmitButton variant="ghost">{sent ? "Reenviar e-mail" : "Enviar por e-mail"}<span className="sr-only"> de {name}</span></SubmitButton>
+      <FormMessage state={state} />
+    </form>
+  );
+}
+
+/** Baixa a lista completa, com documento. Só aparece para quem organiza. */
+export function DownloadList({ registrations, file, timeZone }: { registrations: Registration[]; file: string; timeZone: string }) {
+  const save = () => {
+    const hour = new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short", timeZone });
+    const rows = registrations.map((r) => [r.full_name, formatPhone(r.phone), r.city ?? "", r.document_type?.toUpperCase() ?? "", r.document && r.document_type ? formatDocument(r.document_type, r.document) : "", r.email ?? "", String(r.people), r.first_visit ? "Sim" : "Não", r.checked_in_at ? hour.format(new Date(r.checked_in_at)) : ""]);
+    const url = URL.createObjectURL(new Blob([toCsv([["Nome", "Telefone", "Cidade", "Documento", "Número", "E-mail", "Pessoas", "Primeira vez", "Chegada"], ...rows])], { type: "text/csv;charset=utf-8" }));
+    const a = Object.assign(document.createElement("a"), { href: url, download: `inscritos-${file}.csv` });
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+  return <button type="button" onClick={save} className={buttonStyles.secondary}>Baixar lista</button>;
+}
+
 const plain = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 
 /** Lista da porta: procura pelo nome ou telefone e marca quem chegou. */
@@ -91,11 +116,11 @@ export function DoorList({ registrations, title, from, status, manages }: { regi
   const [search, setSearch] = useState("");
   const [waiting, setWaiting] = useState(false);
   const words = plain(search).split(/\s+/).filter(Boolean);
-  const shown = registrations.filter((r) => (!waiting || !r.checked_in_at) && words.every((w) => plain(r.full_name).includes(w) || r.phone.includes(w)));
+  const shown = registrations.filter((r) => (!waiting || !r.checked_in_at) && words.every((w) => plain(r.full_name).includes(w) || r.phone.includes(w) || !!r.document?.toLowerCase().includes(w)));
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-        <div className="min-w-0 flex-1 basis-60"><Input type="search" aria-label="Procurar inscrito" placeholder="Procurar por nome ou telefone" value={search} onChange={(e) => setSearch(e.target.value)} /></div>
+        <div className="min-w-0 flex-1 basis-60"><Input type="search" aria-label="Procurar inscrito" placeholder="Procurar por nome, telefone ou documento" value={search} onChange={(e) => setSearch(e.target.value)} /></div>
         <label className="flex min-h-10 items-center gap-2 text-sm"><input type="checkbox" checked={waiting} onChange={(e) => setWaiting(e.target.checked)} className="h-5 w-5 accent-[var(--brand)]" />Só quem falta chegar</label>
       </div>
       {shown.length ? (
@@ -104,10 +129,11 @@ export function DoorList({ registrations, title, from, status, manages }: { regi
             <li key={r.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3">
               <div className="min-w-0 flex-1 basis-48">
                 <p className="font-medium">{r.full_name}</p>
-                <p className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-muted">{peopleLabel(r.people)}{r.first_visit && <Badge tone="info">Primeira vez</Badge>}{r.checked_in_at && <Badge tone="good">Chegou</Badge>}</p>
+                <p className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-muted">{r.people > 1 && <span>{peopleLabel(r.people)}</span>}{r.city && <span>{r.city}</span>}{r.document && r.document_type && <span>{r.document_type.toUpperCase()} {formatDocument(r.document_type, r.document)}</span>}{r.first_visit && <Badge tone="info">Primeira vez</Badge>}{r.checked_in_at && <Badge tone="good">Chegou</Badge>}</p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 {manages && <RemoveRegistration id={r.id} name={r.full_name} />}
+                {manages && r.email && status === "publicado" && !r.checked_in_at && <ResendTickets group={r.group_id} name={r.full_name} sent={!!r.emailed_at} />}
                 <a href={whatsappUrl(r.phone, attendeeText(r.full_name, from, title, status === "cancelado"))} target="_blank" rel="noreferrer" className={buttonStyles.secondary} aria-label={`WhatsApp de ${r.full_name}`}>WhatsApp</a>
                 {status === "publicado" && <CheckIn id={r.id} name={r.full_name} arrived={!!r.checked_in_at} />}
               </div>

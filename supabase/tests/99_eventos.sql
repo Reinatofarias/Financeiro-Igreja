@@ -84,7 +84,6 @@ begin
   -- cuidados ao mudar
   perform tests.throws(format('select public.save_event(%L,null,%L,null,null,%L,%L,null,null,null,true,3)', e, 'Conferência', d, '19:00'), '4 pessoas', 'vagas abaixo dos inscritos');
   perform tests.throws(format('select public.set_event_status(%L,%L)', e, 'rascunho'), 'inscritas', 'não some com inscritos');
-  perform tests.throws(format('select public.delete_event(%L)', e), 'inscritas', 'não apaga com inscritos');
   perform public.save_event(e, null, 'Conferência', null, null, d, '20:00', null, null, sd, true, 10);
   perform tests.eq((select title || ':' || slug from public.events where id = e), 'Conferência:conferencia-de-mulheres', 'o endereço não muda');
   perform public.delete_event(e2);
