@@ -48,19 +48,17 @@ begin
   perform tests.login('pastor@p.test', 'aal1');
   perform tests.eq(public.my_mfa_pending(), true, 'administrador sempre precisa do código');
 
-  -- só duas pessoas administram
+  -- quem administra escolhe quantas pessoas administram
   perform tests.login('pastor@p.test');
   perform public.invite_member(v_org, 'segundo@p.test', 'admin');
-  perform tests.throws(format('select public.invite_member(%L,%L,%L)', v_org, 'terceiro@p.test', 'admin'), 'dois administradores', 'não convida um terceiro administrador');
+  perform public.invite_member(v_org, 'terceiro@p.test', 'operador');
   perform tests.new_user('segundo@p.test'); perform tests.new_user('terceiro@p.test');
   perform tests.login('segundo@p.test'); perform public.accept_my_invitations();
-  perform tests.login('pastor@p.test');
-  perform public.invite_member(v_org, 'terceiro@p.test', 'operador');
   perform tests.login('terceiro@p.test'); perform public.accept_my_invitations();
   perform tests.login('pastor@p.test');
-  perform tests.throws(format('select public.update_member(%L,%L,true)', (select id from public.memberships where user_id = tests.user_id('terceiro@p.test')), 'admin'), 'dois administradores', 'não promove um terceiro administrador');
-  perform public.update_member((select id from public.memberships where user_id = tests.user_id('segundo@p.test')), 'auditor', true);
   perform public.update_member((select id from public.memberships where user_id = tests.user_id('terceiro@p.test')), 'admin', true);
+  perform tests.eq((select count(*) from public.memberships where role = 'admin' and is_active), 3::bigint, 'aceita um terceiro administrador');
+  perform public.update_member((select id from public.memberships where user_id = tests.user_id('segundo@p.test')), 'auditor', true);
 
   perform tests.login('louvor@p.test');
   perform tests.eq((select string_agg(full_name, ',' order by full_name) from public.people), 'Ana Souza,Lia Louvor', 'líder de setor vê só o seu setor');

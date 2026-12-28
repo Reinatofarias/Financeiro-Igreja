@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { listArks, listSectors } from "../data";
-import { MakeLeaderForm, NewAccessForm, ResetAccessForm, RevokeAccessForm } from "../forms";
+import { ChangeLevelForm, MakeLeaderForm, NewAccessForm, ResetAccessForm, RevokeAccessForm } from "../forms";
 import { Badge, Card, PageHeader } from "@/components/ui";
 import { LEVEL_LABEL, requireChurch, type GrantLevel } from "@/lib/auth/church";
 import { ROLE_LABEL, type Role } from "@/lib/auth/context";
@@ -29,9 +29,10 @@ export default async function UsuariosPage({ searchParams }: { searchParams: Pro
   const leaders = (grants.data ?? []) as unknown as GrantRow[];
   const finance = (members.data ?? []).map((m) => ({ id: m.id, userId: m.user_id, role: m.role as Role, profile: profiles.data?.find((p) => p.id === m.user_id) }));
   const place = (g: GrantRow) => sectors.find((s) => s.id === g.sector_id)?.name ?? arks.find((a) => a.id === g.ark_id)?.name;
+  const label = (g: GrantRow) => [g.is_helper ? "Auxiliar" : LEVEL_LABEL[g.level], place(g)].filter(Boolean).join(": ");
   return (
     <>
-      <PageHeader title="Usuários" description="Quem entra no sistema e o que cada um pode ver. A mesma pessoa pode ter mais de um acesso: crie de novo com o mesmo e-mail. Se alguém perder o celular ou a senha, use Recriar entrada." />
+      <PageHeader title="Usuários" description="Quem entra no sistema e o que cada um pode ver. Para promover ou trocar alguém de função, use Mudar nível. Se alguém perder o celular ou a senha, use Recriar entrada." />
       <Card title="Novo usuário"><NewAccessForm sectors={sectors} arks={arks} entryUrl={env.churchUrl()} sector={sectors.find((s) => s.slug === setor)?.id} ark={arks.find((a) => a.slug === arca)?.id} helper={auxiliar === "1"} /></Card>
       <Card title="Líderes e auxiliares">
         {leaders.length ? (
@@ -42,7 +43,8 @@ export default async function UsuariosPage({ searchParams }: { searchParams: Pro
                   <p className="truncate font-medium">{g.person?.full_name}</p>
                   <p className="truncate text-xs text-muted">{g.person?.email}</p>
                 </div>
-                <Badge tone="info">{[g.is_helper ? "Auxiliar" : LEVEL_LABEL[g.level], place(g)].filter(Boolean).join(": ")}</Badge>
+                <Badge tone="info">{label(g)}</Badge>
+                {g.user_id !== me.userId && <ChangeLevelForm key={`${g.level}${g.sector_id}${g.ark_id}${g.is_helper}`} id={g.id} user={g.user_id} grant={g.id} name={g.person?.full_name ?? "esta pessoa"} current={label(g)} level={g.level} sector={g.sector_id ?? undefined} ark={g.ark_id ?? undefined} helper={g.is_helper} sectors={sectors} arks={arks} />}
                 {g.user_id !== me.userId && <ResetAccessForm user={g.user_id} name={g.person?.full_name ?? "esta pessoa"} entryUrl={env.churchUrl()} />}
                 {g.is_helper && <MakeLeaderForm id={g.id} name={g.person?.full_name ?? "Esta pessoa"} />}
                 <RevokeAccessForm id={g.id} name={g.person?.full_name ?? "esta pessoa"} />
@@ -53,7 +55,7 @@ export default async function UsuariosPage({ searchParams }: { searchParams: Pro
           <p className="text-sm text-muted">Nenhum líder com acesso ainda.</p>
         )}
       </Card>
-      <Card title="Administração e financeiro" actions={<Link href="/financeiro/configuracoes" className="text-sm font-medium text-brand underline">Alterar perfis</Link>}>
+      <Card title="Administração e financeiro" actions={<Link href="/financeiro/configuracoes" className="text-sm font-medium text-brand underline">Retirar acesso</Link>}>
         <ul className="divide-y divide-line">
           {finance.map((m) => (
             <li key={m.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-3 first:pt-0 last:pb-0">
@@ -62,6 +64,7 @@ export default async function UsuariosPage({ searchParams }: { searchParams: Pro
                 <p className="truncate text-xs text-muted">{m.profile?.email}</p>
               </div>
               <Badge tone={m.role === "admin" ? "info" : "neutral"}>{ROLE_LABEL[m.role]}</Badge>
+              {m.userId !== me.userId && <ChangeLevelForm key={m.role} id={m.id} user={m.userId} name={m.profile?.full_name || m.profile?.email || "esta pessoa"} current={ROLE_LABEL[m.role]} level={m.role} sectors={sectors} arks={arks} />}
               {m.userId !== me.userId && <ResetAccessForm user={m.userId} name={m.profile?.full_name || m.profile?.email || "esta pessoa"} entryUrl={env.churchUrl()} />}
             </li>
           ))}
@@ -72,6 +75,7 @@ export default async function UsuariosPage({ searchParams }: { searchParams: Pro
                 <p className="text-xs text-muted">Ainda não entrou pela primeira vez</p>
               </div>
               <Badge>{ROLE_LABEL[i.role as Role]}</Badge>
+              <ChangeLevelForm key={i.role} id={i.id} email={i.email} name={i.email} current={ROLE_LABEL[i.role as Role]} level={i.role} sectors={sectors} arks={arks} />
             </li>
           ))}
         </ul>

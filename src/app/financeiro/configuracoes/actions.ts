@@ -18,7 +18,7 @@ export async function createMember(_: NewMemberState, form: FormData): Promise<N
     .object({
       name: z.string().trim().min(2, "Informe o nome.").max(120),
       email: z.string().trim().toLowerCase().email("E-mail inválido."),
-      // A administração fica com duas pessoas (o banco confere); ninguém nasce administrador por aqui.
+      // Ninguém nasce administrador por aqui: isso é feito em Usuários, no Proclamai360.
       role: z.enum(roles).exclude(["admin"]),
     })
     .safeParse(Object.fromEntries(form));
