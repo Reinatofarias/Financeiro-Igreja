@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { countPeople, listLeaders, meetingLabel, myArks, mySectors } from "../data";
+import { countOpenPrayers } from "../arcas/data";
 import { listRosters } from "../escalas/data";
 import { RosterList } from "../escalas/roster-list";
 import { InstallTip } from "@/components/install-tip";
@@ -20,9 +21,10 @@ export default async function PainelPage() {
     listLeaders(me.org.id),
     supabase.from("people").select("id", { count: "exact", head: true }).eq("organization_id", me.org.id).eq("is_active", true),
   ]);
-  const [bySector, byArk, rosters] = await Promise.all([
+  const [bySector, byArk, rosters, prayers] = await Promise.all([
     countPeople("sector_people", sectors.map((s) => s.id)), countPeople("ark_people", arks.map((a) => a.id)),
     listRosters(sectors.map((s) => s.id), todayIn(me.org.timezone), false, 5),
+    countOpenPrayers(me.org.id),
   ]);
   const missing = me.isAdmin
     ? [...sectors.filter((s) => !leaders.some((l) => l.sector_id === s.id)), ...arks.filter((a) => !leaders.some((l) => l.ark_id === a.id))]
@@ -56,7 +58,7 @@ export default async function PainelPage() {
       {!me.isAdmin && (
         <div className="grid gap-3 sm:grid-cols-2">
           {sectors.map((s) => <GroupLink key={s.id} href={`/360/setores/${s.slug}`} kind="Setor" name={s.name} detail={peopleLabel(bySector.get(s.id))} />)}
-          {arks.map((a) => <GroupLink key={a.id} href={`/360/arcas/${a.slug}`} kind="Arca" name={a.name} detail={`${peopleLabel(byArk.get(a.id))} · ${meetingLabel(a)}`} color={a.color} />)}
+          {arks.map((a) => <GroupLink key={a.id} href={`/360/arcas/${a.slug}`} kind="Arca" name={a.name} detail={[peopleLabel(byArk.get(a.id)), meetingLabel(a), prayerLabel(prayers.get(a.id))].filter(Boolean).join(" · ")} color={a.color} />)}
         </div>
       )}
     </>
@@ -64,6 +66,7 @@ export default async function PainelPage() {
 }
 
 const peopleLabel = (n = 0) => (n === 1 ? "1 pessoa" : `${n} pessoas`);
+const prayerLabel = (n = 0) => (n ? `${n} ${n === 1 ? "pedido de oração" : "pedidos de oração"}` : "");
 
 function GroupLink({ href, kind, name, detail, color }: { href: string; kind: string; name: string; detail: string; color?: string }) {
   return (

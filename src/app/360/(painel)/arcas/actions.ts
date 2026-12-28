@@ -56,3 +56,28 @@ export async function deleteMeeting(_: ActionState, form: FormData): Promise<Act
   revalidatePath("/360", "layout");
   redirect(`/360/arcas/${p.data.slug}`);
 }
+
+const prayerSchema = z.object({ ark: z.uuid(), person: z.uuid().nullable(), request: z.string().trim().min(3, "Escreva o pedido.").max(600, "O pedido passou de 600 letras.") });
+
+export async function addPrayer(_: ActionState, form: FormData): Promise<ActionState> {
+  await requireChurch();
+  const p = prayerSchema.safeParse({ ark: form.get("ark"), person: form.get("person") || null, request: form.get("request") ?? "" });
+  if (!p.success) return { ok: false, message: p.error.issues[0].message };
+  const { error } = await (await createClient()).rpc("add_prayer_request", { p_ark: p.data.ark, p_person: p.data.person, p_request: p.data.request });
+  if (error) return { ok: false, message: friendlyError(error) };
+  revalidatePath("/360", "layout");
+  return { ok: true, message: "Pedido guardado." };
+}
+
+export async function updatePrayer(_: ActionState, form: FormData): Promise<ActionState> {
+  await requireChurch();
+  const p = z.object({ id: z.uuid(), step: z.enum(["orei", "respondido", "reabrir", "apagar"]) }).safeParse({ id: form.get("id"), step: form.get("step") });
+  if (!p.success) return { ok: false, message: "Pedido inválido." };
+  const supabase = await createClient();
+  const { error } = p.data.step === "apagar"
+    ? await supabase.from("prayer_requests").delete().eq("id", p.data.id)
+    : await supabase.rpc("update_prayer_request", { p_id: p.data.id, p_step: p.data.step });
+  if (error) return { ok: false, message: friendlyError(error) };
+  revalidatePath("/360", "layout");
+  return null;
+}
