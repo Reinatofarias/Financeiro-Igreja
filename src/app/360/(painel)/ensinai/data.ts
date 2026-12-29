@@ -9,9 +9,9 @@ export type Student = { id: string; full_name: string; phone: string; token: str
 export type Assessment = { id: string; title: string; max_grade: number; grades: Record<string, number> };
 const COLUMNS = "id, slug, title, description, teacher, published, enrollment, open_lessons";
 
-/** Quem cuida do Ensinai: a equipe do setor, administradores e pastores. O banco confere de novo. */
+/** Quem cuida do Ensinai: a equipe do setor, administradores e o pastor presidente. Os cursos são da igreja toda. O banco confere de novo. */
 export async function teaches(me: ChurchContext): Promise<boolean> {
-  if (me.oversees) return true;
+  if (me.wholeChurch) return true;
   if (!me.grants.some((g) => g.level === "lider_setor")) return false;
   const sector = (await listSectors(me.org.id)).find((s) => s.slug === "ensinai");
   return !!sector && me.leadsSector(sector.id);

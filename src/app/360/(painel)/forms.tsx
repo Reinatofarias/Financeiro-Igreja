@@ -172,8 +172,10 @@ export function ArkForm({ ark, weekdays }: { ark: Ark; weekdays: string[] }) {
 const LEVELS = [
   { value: "lider_setor", label: "Líder de setor", help: "Vê e organiza só as pessoas do setor dele. Não vê o financeiro." },
   { value: "lider_arca", label: "Líder de arca", help: "Vê e organiza só as pessoas da arca dele. Não vê o financeiro." },
-  { value: "pastor", label: "Pastor(a)", help: "Cuida de todas as pessoas, arcas, setores e visitantes. Não cria usuários nem vê o financeiro." },
-  { value: "supervisor_arcas", label: "Supervisor de arcas", help: "Acompanha todas as arcas. Não vê o financeiro." },
+  { value: "pastor_presidente", label: "Pastor(a) presidente", help: "Cuida de todas as unidades. Não cria usuários nem vê o financeiro, a não ser que também seja administrador." },
+  { value: "pastor_local", label: "Pastor(a) local", help: "Cuida das pessoas, arcas, setores e visitantes da unidade dele. Não vê as outras unidades." },
+  { value: "pastor_auxiliar", label: "Pastor(a) auxiliar", help: "Vê o mesmo que o pastor local da unidade, mas não exclui." },
+  { value: "supervisor_arcas", label: "Supervisor de arcas", help: "Acompanha as arcas. Não vê o financeiro." },
   { value: "tesoureiro", label: "Tesoureiro", help: "Cuida de todo o financeiro." },
   { value: "operador", label: "Operador financeiro", help: "Registra lançamentos no financeiro." },
   { value: "aprovador", label: "Aprovador", help: "Aprova pagamentos no financeiro." },
@@ -184,7 +186,7 @@ const LEVELS = [
 const ADMIN_CONFIRM = "Administrador vê e altera tudo, inclusive usuários e financeiro. Confirmar?";
 
 /** Nível e, quando for liderança, onde e em que função. O prefixo separa os campos quando há mais de um formulário na tela. */
-function LevelFields({ prefix, label, level, onLevel, sectors, arks, sector, ark, helper }: { prefix: string; label: string; level: string; onLevel: (v: string) => void; sectors: Option[]; arks: Option[]; sector?: string; ark?: string; helper?: boolean }) {
+function LevelFields({ prefix, label, level, onLevel, units, unit, sectors, arks, sector, ark, helper }: { prefix: string; label: string; level: string; onLevel: (v: string) => void; units: Option[]; unit?: string; sectors: Option[]; arks: Option[]; sector?: string; ark?: string; helper?: boolean }) {
   return (
     <>
       <Field label={label} htmlFor={`${prefix}-level`} hint={LEVELS.find((l) => l.value === level)?.help}>
@@ -192,6 +194,15 @@ function LevelFields({ prefix, label, level, onLevel, sectors, arks, sector, ark
           {LEVELS.map((l) => <option key={l.value} value={l.value}>{l.label}</option>)}
         </Select>
       </Field>
+      {(level === "pastor_local" || level === "pastor_auxiliar") && (units.length > 1 ? <GroupSelect prefix={prefix} name="unit" label="De qual unidade" options={units} chosen={unit} /> : <input type="hidden" name="unit" value={units[0]?.id} />)}
+      {level === "supervisor_arcas" && units.length > 1 && (
+        <Field label="Arcas de qual unidade" htmlFor={`${prefix}-unit`}>
+          <Select id={`${prefix}-unit`} name="unit" defaultValue={unit ?? ""}>
+            <option value="">Todas as unidades</option>
+            {units.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
+          </Select>
+        </Field>
+      )}
       {level === "lider_setor" && <GroupSelect prefix={prefix} name="sector" label="Qual setor" options={sectors} chosen={sector} />}
       {level === "lider_arca" && <GroupSelect prefix={prefix} name="ark" label="Qual arca" options={arks} chosen={ark} />}
       {(level === "lider_setor" || level === "lider_arca") && (
@@ -206,7 +217,7 @@ function LevelFields({ prefix, label, level, onLevel, sectors, arks, sector, ark
   );
 }
 
-export function NewAccessForm({ sectors, arks, entryUrl, sector, ark, helper }: { sectors: Option[]; arks: Option[]; entryUrl: string; sector?: string; ark?: string; helper?: boolean }) {
+export function NewAccessForm({ units, sectors, arks, entryUrl, sector, ark, helper }: { units: Option[]; sectors: Option[]; arks: Option[]; entryUrl: string; sector?: string; ark?: string; helper?: boolean }) {
   const [state, action] = useActionState(createAccess, null);
   const [level, setLevel] = useState(ark ? "lider_arca" : "lider_setor");
   const login = state?.login;
@@ -217,7 +228,7 @@ export function NewAccessForm({ sectors, arks, entryUrl, sector, ark, helper }: 
           <Field label="Nome completo" htmlFor="u-name"><Input id="u-name" name="name" required minLength={2} maxLength={120} autoComplete="off" /></Field>
           <Field label="E-mail" htmlFor="u-email" hint="É com ele que a pessoa vai entrar."><Input id="u-email" name="email" type="email" required autoComplete="off" /></Field>
           <Field label="WhatsApp (opcional)" htmlFor="u-phone"><Input id="u-phone" name="phone" type="tel" maxLength={20} autoComplete="off" /></Field>
-          <LevelFields prefix="u" label="Nível de acesso" level={level} onLevel={setLevel} sectors={sectors} arks={arks} sector={sector} ark={ark} helper={helper} />
+          <LevelFields prefix="u" label="Nível de acesso" level={level} onLevel={setLevel} units={units} sectors={sectors} arks={arks} sector={sector} ark={ark} helper={helper} />
         </div>
         {!login && <FormMessage state={state} />}
         <SubmitButton confirm={level === "admin" ? ADMIN_CONFIRM : undefined}>Criar usuário</SubmitButton>
@@ -239,11 +250,11 @@ function GroupSelect({ prefix, name, label, options, chosen = "" }: { prefix: st
 }
 
 /** O acesso atual sai e o novo entra. Sem `grant`, o que muda é o perfil de administração ou do financeiro. */
-export function ChangeLevelForm({ id, user, email, grant, name, current, level: now, sector, ark, helper, sectors, arks }: { id: string; user?: string; email?: string; grant?: string; name: string; current: string; level: string; sector?: string; ark?: string; helper?: boolean; sectors: Option[]; arks: Option[] }) {
+export function ChangeLevelForm({ id, user, email, grant, name, current, level: now, unit, sector, ark, helper, units, sectors, arks }: { id: string; user?: string; email?: string; grant?: string; name: string; current: string; level: string; unit?: string; sector?: string; ark?: string; helper?: boolean; units: Option[]; sectors: Option[]; arks: Option[] }) {
   const [state, action] = useActionState(changeAccess, null);
   const [open, setOpen] = useState(false);
   const [level, setLevel] = useState(now);
-  const leads = (l: string) => ["lider_setor", "lider_arca", "supervisor_arcas", "pastor"].includes(l);
+  const leads = (l: string) => ["lider_setor", "lider_arca", "supervisor_arcas"].includes(l) || l.startsWith("pastor_");
   if (!open) return <button type="button" className={buttonStyles.ghost} aria-label={`Mudar o nível de ${name}`} onClick={() => setOpen(true)}>Mudar nível</button>;
   return (
     <form action={action} className="order-last basis-full space-y-4 rounded-lg border border-line p-4">
@@ -251,7 +262,7 @@ export function ChangeLevelForm({ id, user, email, grant, name, current, level: 
       {email && <input type="hidden" name="email" value={email} />}
       {grant && <input type="hidden" name="grant" value={grant} />}
       <div className="grid gap-4 sm:grid-cols-2">
-        <LevelFields prefix={`c-${id}`} label={`Novo nível de ${name}`} level={level} onLevel={setLevel} sectors={sectors} arks={arks} sector={sector} ark={ark} helper={helper} />
+        <LevelFields prefix={`c-${id}`} label={`Novo nível de ${name}`} level={level} onLevel={setLevel} units={units} unit={unit} sectors={sectors} arks={arks} sector={sector} ark={ark} helper={helper} />
       </div>
       {(leads(level) || leads(now)) && (
         <label className="flex min-h-11 items-center gap-2 text-sm">

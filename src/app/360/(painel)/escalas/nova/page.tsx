@@ -31,7 +31,7 @@ export default async function NovaEscalaPage({ searchParams }: { searchParams: P
   return (
     <>
       <PageHeader title={copy ? "Copiar escala" : "Nova escala"} description={copy ? "A equipe vem junto, menos quem avisou que não pode no dia." : options.length === 1 ? options[0].name : undefined} />
-      <Card><RosterForm sectors={options.map(({ id, name }) => ({ id, name }))} sector={chosen?.id} copy={copy} date={date} songs={!chosen || chosen.slug === "adorai"} /></Card>
+      <Card><RosterForm sectors={options.map(({ id, name }) => ({ id, name }))} sector={chosen?.id} copy={copy} date={date} songs={!chosen || chosen.base === "adorai"} /></Card>
     </>
   );
 }

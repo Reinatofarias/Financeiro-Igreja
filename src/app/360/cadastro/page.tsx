@@ -1,6 +1,7 @@
 import { churchTitle } from "@/lib/church-server";
 import type { Metadata } from "next";
 import { VisitorForm } from "./form";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { ChurchPage } from "@/components/church-page";
 
 // O nome da igreja vem do banco a cada visita.
@@ -12,6 +13,7 @@ export const generateMetadata = async (): Promise<Metadata> => ({
 });
 
 /** Página do QR code, aberta em /visitante no site da igreja. */
-export default function CadastroPage() {
-  return <ChurchPage><VisitorForm /></ChurchPage>;
+export default async function CadastroPage() {
+  const { data } = await createAdminClient().rpc("public_units");
+  return <ChurchPage><VisitorForm units={(data ?? []) as { id: string; name: string }[]} /></ChurchPage>;
 }

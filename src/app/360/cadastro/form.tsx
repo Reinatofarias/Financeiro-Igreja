@@ -7,7 +7,7 @@ import { FormMessage } from "@/components/form";
 import { buttonStyles, Field, Input, Select, Textarea } from "@/components/ui";
 import { HOW_LABEL } from "@/lib/visitors";
 
-export function VisitorForm() {
+export function VisitorForm({ units }: { units: { id: string; name: string }[] }) {
   const voice = useVoice();
   const [state, action, pending] = useActionState(register, null);
   if (state?.ok) {
@@ -28,6 +28,14 @@ export function VisitorForm() {
       </div>
       <Field label="Seu nome" htmlFor="c-name"><Input id="c-name" name="name" required minLength={2} maxLength={120} autoComplete="name" /></Field>
       <Field label="WhatsApp, com DDD" htmlFor="c-phone"><Input id="c-phone" name="phone" type="tel" inputMode="tel" required maxLength={20} autoComplete="tel-national" placeholder="(81) 90000-0000" /></Field>
+      {units.length > 1 && (
+        <Field label="Onde você está visitando?" htmlFor="c-unit">
+          <Select id="c-unit" name="unit" required defaultValue="">
+            <option value="" disabled>Escolha</option>
+            {units.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
+          </Select>
+        </Field>
+      )}
       <Field label="Bairro (opcional)" htmlFor="c-area"><Input id="c-area" name="neighborhood" maxLength={80} /></Field>
       <Field label="Como conheceu a igreja? (opcional)" htmlFor="c-how">
         <Select id="c-how" name="how" defaultValue="">

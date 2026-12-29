@@ -21,8 +21,7 @@ const CHECKIN = "id, kid_id, on_date, in_at, out_at, out_note, number, called_at
 export async function servesKids(me: ChurchContext): Promise<boolean> {
   if (me.oversees) return true;
   if (!me.grants.some((g) => g.level === "lider_setor")) return false;
-  const kids = (await listSectors(me.org.id)).find((s) => s.slug === "kids");
-  return !!kids && me.leadsSector(kids.id);
+  return (await listSectors(me.org.id)).some((s) => s.base === "kids" && me.leadsSector(s.id));
 }
 
 /** Todas as crianças, em ordem alfabética. Nulo quando a consulta falha. */

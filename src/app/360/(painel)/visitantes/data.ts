@@ -25,8 +25,8 @@ const COLUMNS = "id, person_id, source, step, due_on, owner_id, ark_id, wants_ar
 /** Quem organiza os visitantes: administradores, pastores e líderes da Consolidação. O banco confere de novo. */
 export async function managesVisitors(me: ChurchContext): Promise<boolean> {
   if (me.oversees) return true;
-  const { data } = await (await createClient()).from("sectors").select("id").eq("organization_id", me.org.id).eq("slug", "consolidacao").maybeSingle();
-  return !!data && me.leadsSector(data.id);
+  const { data } = await (await createClient()).from("sectors").select("id").eq("organization_id", me.org.id).eq("base", "consolidacao");
+  return (data ?? []).some((s) => me.leadsSector(s.id));
 }
 
 /** Do prazo mais antigo para o mais novo. Nulo quando a consulta falha. */

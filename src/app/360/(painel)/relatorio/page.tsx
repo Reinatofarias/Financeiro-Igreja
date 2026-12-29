@@ -27,7 +27,7 @@ export default async function RelatorioPage({ searchParams }: { searchParams: Pr
     <>
       <PageHeader
         title="Relatório do mês"
-        description={<span className="first-letter:uppercase">{monthLabel(month, true)}{month === current && ", até hoje"}. {voice.name}.</span>}
+        description={<span className="first-letter:uppercase">{monthLabel(month, true)}{month === current && ", até hoje"}. {me.unit ? `${voice.name}, ${me.units.find((u) => u.id === me.unit)?.name}` : me.wholeChurch ? voice.name : `${voice.name}, ${me.units.map((u) => u.name).join(", ")}`}.</span>}
         actions={<><ButtonLink href={link(-1)} variant="secondary">Mês anterior</ButtonLink>{month < current && <ButtonLink href={link(1)} variant="secondary">Mês seguinte</ButtonLink>}<PrintButton /></>}
       />
       {error || !r ? <Notice tone="bad">Não foi possível montar o relatório agora. Tente de novo em instantes.</Notice> : <Report r={r} last={last} voice={voice} />}

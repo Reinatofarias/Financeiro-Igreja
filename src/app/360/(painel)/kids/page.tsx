@@ -19,7 +19,7 @@ export default async function KidsPage({ searchParams }: { searchParams: Promise
       <PageHeader
         title="Kids"
         description={came ? `Hoje ${came === 1 ? "veio 1 criança" : `vieram ${came} crianças`}.` : "Entrada e saída das crianças, com código para o responsável."}
-        actions={<><ButtonLink href="/360/kids/nova">Cadastrar criança</ButtonLink>{screen && <a href={`/360/telao/${screen}`} target="_blank" rel="noreferrer" className={buttonStyles.secondary}>Abrir telão</a>}</>}
+        actions={<><ButtonLink href="/360/kids/nova">Cadastrar criança</ButtonLink>{screen && !me.mustChooseUnit && <a href={`/360/telao/${screen}`} target="_blank" rel="noreferrer" className={buttonStyles.secondary}>Abrir telão</a>}</>}
       />
       {kids ? <KidsDesk kids={kids} checkins={checkins} today={today} initial={typeof busca === "string" ? busca.slice(0, 120) : ""} timeZone={me.org.timezone} /> : <EmptyState title="Não foi possível carregar o Kids." />}
     </>

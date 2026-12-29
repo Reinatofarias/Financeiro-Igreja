@@ -11,6 +11,7 @@ const AREAS = [
   { href: "/360/configuracoes/acessos", name: "Quem vê o quê", detail: "O que cada nível enxerga no sistema e quem está em cada um." },
   { href: "/360/usuarios", name: "Usuários", detail: "Criar um acesso, recriar a entrada de alguém ou retirar." },
   { href: "/360/configuracoes/arcas-e-setores", name: "Arcas e setores", detail: "Criar, renomear, desativar ou reativar." },
+  { href: "/360/configuracoes/unidades", name: "Unidades", detail: "A sede e as congregações, cada uma com as suas pessoas, arcas e setores." },
   { href: "/360/configuracoes/avisos", name: "Avisos do sistema", detail: "Escolher quais avisos a igreja manda, e a quem." },
   { href: "/360/configuracoes/saude", name: "Erros do sistema", detail: "O que falhou, onde e quantas vezes." },
   { href: "/360/configuracoes/mensagens", name: "Mensagens prontas", detail: "O texto do WhatsApp para visitantes, arcas, escalas, eventos e Kids." },
