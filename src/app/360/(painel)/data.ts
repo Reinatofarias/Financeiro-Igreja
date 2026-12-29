@@ -3,10 +3,11 @@ import { cache } from "react";
 import type { ChurchContext, GrantLevel } from "@/lib/auth/church";
 import { createClient } from "@/lib/supabase/server";
 
-export type Sector = { id: string; slug: string; name: string; description: string | null };
+export type Sector = { id: string; slug: string; base: string; unit_id: string; name: string; description: string | null };
 export type Ark = {
   id: string;
   slug: string;
+  unit_id: string;
   name: string;
   color: string;
   address: string | null;
@@ -34,19 +35,26 @@ export { KIND_LABEL } from "./labels";
 export const WEEKDAYS = ["Domingo", "Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado"];
 export const PERSON_COLUMNS = "id, full_name, phone, email, birth_date, kind, guardian_name, guardian_phone, consent_on, is_active, user_id";
 
-export const listSectors = cache(async (org: string): Promise<Sector[]> => {
-  const { data } = await (await createClient()).from("sectors").select("id, slug, name, description").eq("organization_id", org).eq("is_active", true).order("sort");
-  return data ?? [];
+/** Quando duas unidades têm o mesmo setor ou arca, o nome leva a unidade: "Kids (Sede)". */
+function named<T extends { name: string }>(rows: unknown[] | null): T[] {
+  const list = (rows ?? []) as (T & { unit: { name: string } | null })[];
+  return list.map(({ unit, ...row }) => ({ ...row, name: unit && list.filter((o) => o.name === row.name).length > 1 ? `${row.name} (${unit.name})` : row.name }) as unknown as T);
+}
+
+/** Com `wholeChurch`, ignora a unidade escolhida no alto da tela. */
+export const listSectors = cache(async (org: string, wholeChurch = false): Promise<Sector[]> => {
+  const { data } = await (await createClient({ wholeChurch })).from("sectors").select("id, slug, base, unit_id, name, description, unit:units(name)").eq("organization_id", org).eq("is_active", true).order("sort");
+  return named<Sector>(data);
 });
 
-export const listArks = cache(async (org: string): Promise<Ark[]> => {
-  const { data } = await (await createClient())
+export const listArks = cache(async (org: string, wholeChurch = false): Promise<Ark[]> => {
+  const { data } = await (await createClient({ wholeChurch }))
     .from("arks")
-    .select("id, slug, name, color, address, complement, weekday, starts_at, for_leaders")
+    .select("id, slug, unit_id, name, color, address, complement, weekday, starts_at, for_leaders, unit:units(name)")
     .eq("organization_id", org)
     .eq("is_active", true)
     .order("sort");
-  return data ?? [];
+  return named<Ark>(data);
 });
 
 export const listLeaders = cache(async (org: string): Promise<Leader[]> => {

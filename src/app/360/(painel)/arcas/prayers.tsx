@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import { addPrayer, updatePrayer } from "./actions";
 import type { Prayer } from "./data";
+import { useMayDelete } from "@/components/church";
 import { FormMessage, SubmitButton } from "@/components/form";
 import { buttonStyles, Card, Field, Select, Textarea } from "@/components/ui";
 import { formatDateBR, todayIn } from "@/lib/dates";
@@ -60,6 +61,7 @@ function PrayerForm({ ark, people, close }: { ark: string; people: { id: string;
 
 function PrayerItem({ prayer: p, timezone }: { prayer: Prayer; timezone: string }) {
   const [state, action, pending] = useActionState(updatePrayer, null);
+  const mayDelete = useMayDelete();
   const day = (ts: string) => formatDateBR(todayIn(timezone, new Date(ts))).slice(0, 5);
   const prayedToday = p.last_prayed_at !== null && todayIn(timezone, new Date(p.last_prayed_at)) === todayIn(timezone);
   const step = (value: string, label: string, style: keyof typeof buttonStyles = "ghost") => (
@@ -81,7 +83,7 @@ function PrayerItem({ prayer: p, timezone }: { prayer: Prayer; timezone: string 
             {step("respondido", "Foi respondido")}
           </>
         )}
-        <button name="step" value="apagar" disabled={pending} className={buttonStyles.ghost} onClick={(e) => { if (!window.confirm("Apagar este pedido? Não dá para desfazer.")) e.preventDefault(); }}>Apagar</button>
+        {mayDelete && <button name="step" value="apagar" disabled={pending} className={buttonStyles.ghost} onClick={(e) => { if (!window.confirm("Apagar este pedido? Não dá para desfazer.")) e.preventDefault(); }}>Apagar</button>}
       </form>
       <FormMessage state={state} />
     </li>

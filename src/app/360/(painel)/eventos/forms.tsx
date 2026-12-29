@@ -1,6 +1,6 @@
 "use client";
 
-import { useVoice } from "@/components/church";
+import { useMayDelete, useVoice } from "@/components/church";
 import { startTransition, useActionState, useState } from "react";
 import { checkIn, deleteEvent, removeRegistration, resendTickets, saveEvent, setEventStatus } from "./actions";
 import type { ChurchEvent, Registration } from "./data";
@@ -44,6 +44,7 @@ export function EventForm({ event, sectors, date, timeZone, location }: { locati
 export function StatusForms({ id, status, people }: { id: string; status: ChurchEvent["status"]; people: number }) {
   const [state, action] = useActionState(setEventStatus, null);
   const [removed, remove] = useActionState(deleteEvent, null);
+  const mayDelete = useMayDelete();
   const hasPeople = people > 0;
   const button = (to: ChurchEvent["status"], label: string, variant: keyof typeof buttonStyles, confirm?: string) => (
     <form action={action}><input type="hidden" name="id" value={id} /><input type="hidden" name="status" value={to} /><SubmitButton variant={variant} confirm={confirm}>{label}</SubmitButton></form>
@@ -55,7 +56,7 @@ export function StatusForms({ id, status, people }: { id: string; status: Church
         {status === "cancelado" && button("publicado", "Reabrir evento", "secondary")}
         {status === "publicado" && !hasPeople && button("rascunho", "Tirar do site", "secondary")}
         {status === "publicado" && hasPeople && button("cancelado", "Cancelar evento", "secondary", "Cancelar o evento? Ele sai do site e o ingresso de quem se inscreveu passa a avisar do cancelamento.")}
-        <form action={remove}><input type="hidden" name="id" value={id} /><SubmitButton variant="danger" confirm={hasPeople ? `Apagar o evento e ${people === 1 ? "a inscrição de 1 pessoa" : `as inscrições de ${people} pessoas`}? Os ingressos deixam de valer e não dá para desfazer. Para avisar quem se inscreveu, cancele o evento em vez de apagar.` : "Apagar este evento? Não dá para desfazer."}>Apagar</SubmitButton></form>
+        {mayDelete && <form action={remove}><input type="hidden" name="id" value={id} /><SubmitButton variant="danger" confirm={hasPeople ? `Apagar o evento e ${people === 1 ? "a inscrição de 1 pessoa" : `as inscrições de ${people} pessoas`}? Os ingressos deixam de valer e não dá para desfazer. Para avisar quem se inscreveu, cancele o evento em vez de apagar.` : "Apagar este evento? Não dá para desfazer."}>Apagar</SubmitButton></form>}
       </div>
       <FormMessage state={state?.ok === false ? state : removed} />
     </div>
@@ -77,6 +78,8 @@ export function CheckIn({ id, name, arrived, big }: { id: string; name: string; 
 
 function RemoveRegistration({ id, name }: { id: string; name: string }) {
   const [state, action] = useActionState(removeRegistration, null);
+  const mayDelete = useMayDelete();
+  if (!mayDelete) return null;
   return (
     <form action={action}>
       <input type="hidden" name="id" value={id} />

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { mySectors } from "../../data";
 import { EventForm } from "../forms";
 import { Card, PageHeader } from "@/components/ui";
+import { ChooseUnit } from "@/components/unit-picker";
 import { requireChurch } from "@/lib/auth/church";
 import { addDays, todayIn } from "@/lib/dates";
 
@@ -19,7 +20,7 @@ export default async function NovoEventoPage() {
   return (
     <>
       <PageHeader title="Novo evento" description="Ele fica guardado e só aparece no site quando você publicar." />
-      <Card><EventForm location={[church.name, church.address].filter(Boolean).join(", ")} sectors={sectors.map(({ id, name }) => ({ id, name }))} date={saturday} timeZone={me.org.timezone} /></Card>
+      {me.mustChooseUnit ? <ChooseUnit units={me.units} title="De qual unidade é o evento?" /> : <Card><EventForm location={[church.name, church.address].filter(Boolean).join(", ")} sectors={sectors.map(({ id, name }) => ({ id, name }))} date={saturday} timeZone={me.org.timezone} /></Card>}
     </>
   );
 }

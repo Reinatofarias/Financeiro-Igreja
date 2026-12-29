@@ -146,7 +146,7 @@ export default async function EscalaPage({ params }: { params: Promise<{ id: str
               <details>
                 <summary className="cursor-pointer text-[15px] font-semibold">Editar escala</summary>
                 <div className="mt-4 space-y-3">
-                  <RosterForm key={`${roster.on_date}${roster.starts_at}`} roster={roster} date={roster.on_date} songs={sector.slug === "adorai" || roster.songs.length > 0} />
+                  <RosterForm key={`${roster.on_date}${roster.starts_at}`} roster={roster} date={roster.on_date} songs={sector.base === "adorai" || roster.songs.length > 0} />
                   <DeleteRosterForm id={roster.id} />
                 </div>
               </details>

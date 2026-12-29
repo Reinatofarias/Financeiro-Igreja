@@ -129,7 +129,12 @@ export async function updateArk(_: ActionState, form: FormData): Promise<ActionS
 
 // ---------------------------------------------------------------- usuários (só administrador)
 const FINANCE = ["admin", "tesoureiro", "operador", "aprovador", "auditor", "lideranca"] as const;
-const ALL_LEVELS = [...FINANCE, "pastor", "supervisor_arcas", "lider_arca", "lider_setor"] as const;
+const ALL_LEVELS = [...FINANCE, "pastor_presidente", "pastor_local", "pastor_auxiliar", "supervisor_arcas", "lider_arca", "lider_setor"] as const;
+
+const unitField = z.preprocess((v) => v || undefined, z.uuid().optional());
+const needsUnit = (level: string) => level === "pastor_local" || level === "pastor_auxiliar";
+/** Só estes níveis escolhem a unidade. O líder herda a do setor ou da arca, e o presidente cuida de todas. */
+const unitFor = (level: string, id?: string) => (needsUnit(level) || level === "supervisor_arcas" ? (id ?? null) : null);
 
 export type NewAccessState = (NonNullable<ActionState> & { login?: { name: string; email: string; password: string; phone: string; emailed: boolean } }) | null;
 
@@ -142,19 +147,21 @@ export async function createAccess(_: NewAccessState, form: FormData): Promise<N
       email: z.string().trim().toLowerCase().email("E-mail inválido."),
       phone,
       level: z.enum(ALL_LEVELS),
+      unit: unitField,
       sector: z.uuid().optional(),
       ark: z.uuid().optional(),
       helper: z.enum(["sim", "nao"]).optional(),
     })
     .safeParse(Object.fromEntries([...form].filter(([k]) => !k.startsWith("$"))));
   if (!parsed.success) return { ok: false, message: parsed.error.issues[0].message };
-  const { name, email, level, sector, ark } = parsed.data;
+  const { name, email, level, unit, sector, ark } = parsed.data;
+  if (needsUnit(level) && !unit) return { ok: false, message: "Escolha a unidade." };
   if (level === "lider_setor" && !sector) return { ok: false, message: "Escolha o setor." };
   if (level === "lider_arca" && !ark) return { ok: false, message: "Escolha a arca." };
   const isFinance = (FINANCE as readonly string[]).includes(level);
 
   // 1) O banco confere, com a sessão de quem pediu, se é administrador com verificação em duas etapas.
-  const supabase = await createClient();
+  const supabase = await createClient({ wholeChurch: true });
   const { data: existing, error: denied } = await supabase.rpc("user_for_access", { p_org: me.org.id, p_email: email });
   if (denied) return { ok: false, message: friendlyError(denied) };
   if (isFinance) {
@@ -181,12 +188,13 @@ export async function createAccess(_: NewAccessState, form: FormData): Promise<N
 
   // 3) A liderança é ligada ao setor ou à arca.
   if (!isFinance) {
-    const { error } = await supabase.rpc("grant_access", {
+    const { error } = await supabase.rpc("grant_level", {
       p_org: me.org.id,
       p_user: userId,
       p_name: name,
       p_phone: parsed.data.phone,
       p_level: level,
+      p_unit: unitFor(level, unit),
       p_sector: level === "lider_setor" ? sector : null,
       p_ark: level === "lider_arca" ? ark : null,
       p_helper: helper,
@@ -210,6 +218,7 @@ export async function changeAccess(_: ActionState, form: FormData): Promise<Acti
       email: z.email().optional(),
       grant: z.uuid().optional(),
       level: z.enum(ALL_LEVELS),
+      unit: unitField,
       sector: z.uuid().optional(),
       ark: z.uuid().optional(),
       helper: z.enum(["sim", "nao"]).optional(),
@@ -217,10 +226,11 @@ export async function changeAccess(_: ActionState, form: FormData): Promise<Acti
     })
     .safeParse(Object.fromEntries([...form].filter(([k]) => !k.startsWith("$"))));
   if (!p.success) return { ok: false, message: "Confira os dados." };
-  const { level, sector, ark } = p.data;
+  const { level, unit, sector, ark } = p.data;
+  if (needsUnit(level) && !unit) return { ok: false, message: "Escolha a unidade." };
   if (level === "lider_setor" && !sector) return { ok: false, message: "Escolha o setor." };
   if (level === "lider_arca" && !ark) return { ok: false, message: "Escolha a arca." };
-  const supabase = await createClient();
+  const supabase = await createClient({ wholeChurch: true });
   // Quem ainda não entrou pela primeira vez aparece só pelo e-mail.
   let user = p.data.user ?? null;
   if (!user && p.data.email) {
@@ -229,11 +239,12 @@ export async function changeAccess(_: ActionState, form: FormData): Promise<Acti
     user = data as string | null;
   }
   if (!user) return { ok: false, message: "Esta pessoa ainda não tem login. Crie de novo em Novo usuário, com o mesmo e-mail." };
-  const { error } = await supabase.rpc("change_access", {
+  const { error } = await supabase.rpc("change_level", {
     p_org: me.org.id,
     p_user: user,
     p_grant: p.data.grant ?? null,
     p_level: level,
+    p_unit: unitFor(level, unit),
     p_sector: level === "lider_setor" ? sector : null,
     p_ark: level === "lider_arca" ? ark : null,
     p_helper: (level === "lider_setor" || level === "lider_arca") && p.data.helper === "sim",
@@ -248,7 +259,7 @@ export async function makeLeader(_: ActionState, form: FormData): Promise<Action
   await requireChurch();
   const id = z.uuid().safeParse(form.get("id"));
   if (!id.success) return { ok: false, message: "Acesso inválido." };
-  const { error } = await (await createClient()).rpc("make_leader", { p_grant: id.data });
+  const { error } = await (await createClient({ wholeChurch: true })).rpc("make_leader", { p_grant: id.data });
   if (error) return { ok: false, message: friendlyError(error) };
   refresh();
   return { ok: true, message: "Liderança trocada." };
@@ -258,7 +269,7 @@ export async function revokeAccess(_: ActionState, form: FormData): Promise<Acti
   await requireChurch();
   const id = z.uuid().safeParse(form.get("id"));
   if (!id.success) return { ok: false, message: "Acesso inválido." };
-  const supabase = await createClient();
+  const supabase = await createClient({ wholeChurch: true });
   const { error } = await supabase.rpc("revoke_access", { p_grant: id.data });
   if (error) return { ok: false, message: friendlyError(error) };
   refresh();
@@ -274,7 +285,7 @@ export async function resetAccess(_: NewAccessState, form: FormData): Promise<Ne
   if (id.data === me.userId) return { ok: false, message: "Para a sua própria entrada, use Esqueci minha senha ou peça a outro administrador." };
 
   // A pessoa precisa ter um acesso ativo nesta igreja, lido com a sessão do administrador (RLS).
-  const supabase = await createClient();
+  const supabase = await createClient({ wholeChurch: true });
   const [grant, member] = await Promise.all([
     supabase.from("access_grants").select("person:people(full_name, phone)").eq("organization_id", me.org.id).eq("user_id", id.data).is("revoked_at", null).limit(1).maybeSingle(),
     supabase.from("memberships").select("id").eq("organization_id", me.org.id).eq("user_id", id.data).eq("is_active", true).maybeSingle(),

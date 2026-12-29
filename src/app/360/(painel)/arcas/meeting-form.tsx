@@ -3,6 +3,7 @@
 import { useActionState, useRef, useState, useTransition } from "react";
 import { deleteMeeting, saveMeeting } from "./actions";
 import type { AttendancePerson } from "./data";
+import { useMayDelete } from "@/components/church";
 import { FormMessage, SubmitButton } from "@/components/form";
 import { Badge, buttonStyles, Card, Field, Input, Textarea } from "@/components/ui";
 
@@ -104,6 +105,8 @@ export function MeetingForm({ ark, people, meeting, date, today }: { ark: { id: 
 
 export function DeleteMeetingForm({ id, slug }: { id: string; slug: string }) {
   const [state, action] = useActionState(deleteMeeting, null);
+  const mayDelete = useMayDelete();
+  if (!mayDelete) return null;
   return (
     <form action={action} className="space-y-2">
       <input type="hidden" name="id" value={id} />

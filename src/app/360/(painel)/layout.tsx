@@ -1,6 +1,6 @@
 import { teaches } from "./ensinai/data";
 import { servesKids } from "./kids/data";
-import { LEVEL_LABEL, requireChurch } from "@/lib/auth/church";
+import { levelLabel, requireChurch } from "@/lib/auth/church";
 import { ROLE_LABEL } from "@/lib/auth/context";
 import type { NavGroup } from "@/components/nav-links";
 import { Shell } from "@/components/shell";
@@ -41,9 +41,9 @@ export default async function GestaoLayout({ children }: { children: React.React
       : []),
     { label: "Sistema", items: [{ href: "/360/configuracoes", label: "Configurações", icon: "gear" }] },
   ];
-  const role = me.financeRole === "admin" ? ROLE_LABEL.admin : [...new Set(me.grants.map((g) => LEVEL_LABEL[g.level]))].join(", ");
+  const role = me.financeRole === "admin" ? ROLE_LABEL.admin : [...new Set(me.grants.map((g) => levelLabel(g)))].join(", ");
   return (
-    <Shell area="Gestão da igreja" groups={groups} search userName={me.name} userRole={role}>
+    <Shell area="Gestão da igreja" groups={groups} search userName={me.name} userRole={role} units={me.units} unit={me.unit} mayDelete={me.mayDelete}>
       {me.ready ? (
         children
       ) : (

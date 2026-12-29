@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { myArks, mySectors } from "../../data";
 import { PersonForm } from "../../forms";
 import { Card, PageHeader } from "@/components/ui";
+import { ChooseUnit } from "@/components/unit-picker";
 import { requireChurch } from "@/lib/auth/church";
 
 export const metadata = { title: "Cadastrar pessoa" };
@@ -18,7 +19,7 @@ export default async function NovaPessoaPage({ searchParams }: { searchParams: P
   return (
     <>
       <PageHeader title="Cadastrar pessoa" description={group ? `A pessoa já entra em ${group.name}.` : undefined} />
-      <Card><PersonForm isAdmin={me.isAdmin} sector={sector?.id} ark={ark?.id} back={back} /></Card>
+      {!group && me.mustChooseUnit ? <ChooseUnit units={me.units} /> : <Card><PersonForm isAdmin={me.isAdmin} sector={sector?.id} ark={ark?.id} back={back} /></Card>}
     </>
   );
 }

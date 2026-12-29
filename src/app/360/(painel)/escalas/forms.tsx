@@ -3,6 +3,7 @@
 import { useActionState, useRef, useState, useTransition } from "react";
 import { approveSwap, addDutyRole, assignPerson, createRoster, deleteRoster, markSent, removeDutyRole, unassignPerson, updateRoster } from "./actions";
 import type { Roster } from "./data";
+import { useMayDelete } from "@/components/church";
 import { FormMessage, SubmitButton } from "@/components/form";
 import { buttonStyles, Field, Input, Select, Textarea } from "@/components/ui";
 import { formatSongs } from "@/lib/roster";
@@ -78,6 +79,8 @@ export function RosterForm({ roster, copy, sectors, sector, date, songs }: { ros
 
 export function DeleteRosterForm({ id }: { id: string }) {
   const [state, action] = useActionState(deleteRoster, null);
+  const mayDelete = useMayDelete();
+  if (!mayDelete) return null;
   return (
     <form action={action}>
       <input type="hidden" name="id" value={id} />

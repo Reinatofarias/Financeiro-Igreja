@@ -33,7 +33,7 @@ export default async function SetorPage({ params }: { params: Promise<{ slug: st
     <>
       <PageHeader title={sector.name} description={lead.text} actions={<>
         {me.isAdmin && <ButtonLink href={`/360/usuarios?setor=${sector.slug}${lead.leader ? "&auxiliar=1" : ""}`} variant="secondary">{lead.leader ? "Adicionar auxiliar" : "Definir líder"}</ButtonLink>}
-        {sector.slug === "kids" && <ButtonLink href="/360/kids" variant="secondary">Entrada e saída</ButtonLink>}
+        {sector.base === "kids" && <ButtonLink href="/360/kids" variant="secondary">Entrada e saída</ButtonLink>}
         {sector.slug === "ensinai" && <ButtonLink href="/360/ensinai" variant="secondary">Cursos</ButtonLink>}
         {roles && <ButtonLink href={`/360/escalas/nova?setor=${sector.slug}`}>Nova escala</ButtonLink>}
       </>} />

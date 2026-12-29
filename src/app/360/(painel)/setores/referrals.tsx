@@ -53,7 +53,7 @@ function SectorItem({ referral: r, names, me, timezone }: { referral: Referral; 
 }
 
 /** Na página da pessoa: pedir ajuda a um setor e acompanhar a resposta. */
-export function ReferPerson({ person, sectors, referrals, me, timezone }: { person: string; sectors: { id: string; slug: string; name: string }[]; referrals: Referral[]; me: string; timezone: string }) {
+export function ReferPerson({ person, sectors, referrals, me, timezone }: { person: string; sectors: { id: string; base: string; name: string }[]; referrals: Referral[]; me: string; timezone: string }) {
   const [state, action] = useActionState(referPerson, null);
   const [chosen, setChosen] = useState("");
   const sector = sectors.find((s) => s.id === chosen);
@@ -61,13 +61,13 @@ export function ReferPerson({ person, sectors, referrals, me, timezone }: { pers
     <Card title="Encaminhar para um setor">
       <form action={action} onReset={() => setChosen("")} className="space-y-4">
         <input type="hidden" name="person" value={person} />
-        <Field label="Setor" htmlFor="ref-sector" hint={sector ? whenToRefer(sector.slug) : "O líder do setor passa a ver esta pessoa até concluir o atendimento."}>
+        <Field label="Setor" htmlFor="ref-sector" hint={sector ? whenToRefer(sector.base) : "O líder do setor passa a ver esta pessoa até concluir o atendimento."}>
           <Select id="ref-sector" name="sector" required value={chosen} onChange={(e) => setChosen(e.target.value)}>
             <option value="">Escolha</option>
             {sectors.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
           </Select>
         </Field>
-        {sector && isConfidential(sector.slug) ? (
+        {sector && isConfidential(sector.base) ? (
           <p className="text-sm text-muted">Aqui o sistema guarda só a data e quem atendeu. Converse sobre o assunto direto com quem vai atender.</p>
         ) : (
           <Field label="Recado para o setor (opcional)" htmlFor="ref-note"><Textarea id="ref-note" name="note" rows={2} maxLength={400} /></Field>

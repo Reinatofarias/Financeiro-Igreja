@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { servesKids } from "../data";
 import { KidForm } from "../forms";
 import { Card, PageHeader } from "@/components/ui";
+import { ChooseUnit } from "@/components/unit-picker";
 import { requireChurch } from "@/lib/auth/church";
 import { todayIn } from "@/lib/dates";
 
@@ -14,7 +15,7 @@ export default async function NovaCriancaPage() {
   return (
     <>
       <PageHeader title="Cadastrar criança" description="Só na primeira vez. Depois, basta procurar pelo nome." />
-      <Card><KidForm today={todayIn(me.org.timezone)} /></Card>
+      {me.mustChooseUnit ? <ChooseUnit units={me.units} /> : <Card><KidForm today={todayIn(me.org.timezone)} /></Card>}
     </>
   );
 }

@@ -2,17 +2,19 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { listArks, listSectors } from "../../data";
 import { Card, PageHeader } from "@/components/ui";
-import { LEVEL_LABEL, requireChurch, type GrantLevel } from "@/lib/auth/church";
+import { LEVEL_LABEL, PASTOR_LABEL, requireChurch, type Grant, type GrantLevel, type PastorRank } from "@/lib/auth/church";
 import { ROLE_LABEL, type Role } from "@/lib/auth/context";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata = { title: "Quem vê o quê" };
 
-type GrantRow = { level: GrantLevel; sector_id: string | null; ark_id: string | null; is_helper: boolean; person: { full_name: string } | null };
+type GrantRow = Grant & { is_helper: boolean; person: { full_name: string } | null };
 
-const LEVELS: { level: GrantLevel; sees: string[]; not: string }[] = [
-  { level: "pastor", sees: ["Todas as pessoas, arcas e setores", "Escalas, visitantes, eventos, Kids e cursos", "Pedidos de oração"], not: "Não cria usuários nem abre o financeiro." },
-  { level: "supervisor_arcas", sees: ["Todas as arcas, com encontros e presença", "As pessoas das arcas", "Pedidos de oração das arcas"], not: "Não vê os setores nem as escalas." },
+const LEVELS: { level: GrantLevel; rank?: PastorRank; sees: string[]; not: string }[] = [
+  { level: "pastor", rank: "presidente", sees: ["Todas as unidades, juntas ou uma de cada vez", "Todas as pessoas, arcas e setores", "Escalas, visitantes, eventos, Kids, cursos e pedidos de oração"], not: "Para criar usuários e abrir o financeiro, precisa ser também administrador." },
+  { level: "pastor", rank: "local", sees: ["Todas as pessoas, arcas e setores da unidade dele", "Escalas, visitantes, eventos, Kids e pedidos de oração da unidade", "O relatório do mês da unidade"], not: "Não vê as outras unidades, os usuários nem o financeiro." },
+  { level: "pastor", rank: "auxiliar", sees: ["O mesmo que o pastor local da unidade dele"], not: "Cadastra e acompanha, mas não exclui." },
+  { level: "supervisor_arcas", sees: ["As arcas, com encontros e presença, de uma unidade ou de todas", "As pessoas das arcas", "Pedidos de oração das arcas"], not: "Não vê os setores nem as escalas." },
   { level: "lider_arca", sees: ["A própria arca, com encontros e presença", "As pessoas e os visitantes da arca", "Pedidos de oração da arca"], not: "Não vê as outras arcas." },
   { level: "lider_setor", sees: ["O próprio setor e as pessoas dele", "As escalas do setor", "Quem foi encaminhado para o setor"], not: "Não vê os outros setores. Consolidação também cuida dos visitantes, Kids da entrada das crianças e Ensinai dos cursos." },
 ];
@@ -31,17 +33,17 @@ function People({ names }: { names: string[] }) {
 export default async function AcessosPage() {
   const me = await requireChurch();
   if (!me.isAdmin) notFound();
-  const supabase = await createClient();
+  const supabase = await createClient({ wholeChurch: true });
   const [sectors, arks, grants, members, profiles] = await Promise.all([
-    listSectors(me.org.id),
-    listArks(me.org.id),
-    supabase.from("access_grants").select("level, sector_id, ark_id, is_helper, person:people(full_name)").eq("organization_id", me.org.id).is("revoked_at", null).order("created_at"),
+    listSectors(me.org.id, true),
+    listArks(me.org.id, true),
+    supabase.from("access_grants").select("level, pastor_rank, unit_id, sector_id, ark_id, is_helper, person:people(full_name)").eq("organization_id", me.org.id).is("revoked_at", null).order("created_at"),
     supabase.from("memberships").select("user_id, role").eq("organization_id", me.org.id).eq("is_active", true).order("created_at"),
     supabase.from("profiles").select("id, full_name, email"),
   ]);
   const rows = (grants.data ?? []) as unknown as GrantRow[];
-  const place = (g: GrantRow) => [sectors.find((s) => s.id === g.sector_id)?.name ?? arks.find((a) => a.id === g.ark_id)?.name, g.is_helper && "auxiliar"].filter(Boolean).join(", ");
-  const who = (level: GrantLevel) => rows.filter((g) => g.level === level).map((g) => `${g.person?.full_name ?? "Sem nome"}${place(g) ? ` (${place(g)})` : ""}`);
+  const place = (g: GrantRow) => [sectors.find((s) => s.id === g.sector_id)?.name ?? arks.find((a) => a.id === g.ark_id)?.name ?? (me.units.length > 1 ? me.units.find((u) => u.id === g.unit_id)?.name : undefined), g.is_helper && "auxiliar"].filter(Boolean).join(", ");
+  const who = (level: GrantLevel, rank?: PastorRank) => rows.filter((g) => g.level === level && (!rank || g.pastor_rank === rank)).map((g) => `${g.person?.full_name ?? "Sem nome"}${place(g) ? ` (${place(g)})` : ""}`);
   const inRole = (role: Role) => (members.data ?? []).filter((m) => m.role === role).map((m) => { const p = profiles.data?.find((x) => x.id === m.user_id); return p?.full_name || p?.email || "Sem nome"; });
   return (
     <>
@@ -52,10 +54,10 @@ export default async function AcessosPage() {
           <div className="mt-3"><People names={inRole("admin")} /></div>
         </Card>
         {LEVELS.map((l) => (
-          <Card key={l.level} title={l.level === "lider_arca" || l.level === "lider_setor" ? `${LEVEL_LABEL[l.level]} e auxiliares` : LEVEL_LABEL[l.level]}>
+          <Card key={l.level + (l.rank ?? "")} title={l.rank ? PASTOR_LABEL[l.rank] : l.level === "lider_arca" || l.level === "lider_setor" ? `${LEVEL_LABEL[l.level]} e auxiliares` : LEVEL_LABEL[l.level]}>
             <ul className="list-disc space-y-1 pl-5 text-sm">{l.sees.map((s) => <li key={s}>{s}</li>)}</ul>
             <p className="mt-2 text-sm text-muted">{l.not}</p>
-            <div className="mt-3 border-t border-line pt-3"><People names={who(l.level)} /></div>
+            <div className="mt-3 border-t border-line pt-3"><People names={who(l.level, l.rank)} /></div>
           </Card>
         ))}
         <Card title="Financeiro" className="md:col-span-2">

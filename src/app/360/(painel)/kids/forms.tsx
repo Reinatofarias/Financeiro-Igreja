@@ -1,6 +1,6 @@
 "use client";
 
-import { useVoice } from "@/components/church";
+import { useMayDelete, useVoice } from "@/components/church";
 import Link from "next/link";
 import { startTransition, useActionState, useState, useTransition } from "react";
 import { renderSVG } from "uqr";
@@ -36,6 +36,8 @@ export function KidForm({ kid, today }: { kid?: Kid; today: string }) {
 
 export function DeleteKid({ id, name }: { id: string; name: string }) {
   const [state, action] = useActionState(deleteKid, null);
+  const mayDelete = useMayDelete();
+  if (!mayDelete) return null;
   return (
     <form action={action} className="space-y-2">
       <input type="hidden" name="id" value={id} />
