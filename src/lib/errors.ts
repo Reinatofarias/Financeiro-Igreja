@@ -20,6 +20,7 @@ export function friendlyError(error: PgError): string {
   // Mensagens das regras financeiras (raise exception) já são escritas para quem usa o sistema.
   if (error.code === "P0001" || error.code === "23514" || error.code === "22023") return msg;
   console.error(JSON.stringify({ level: "error", event: "db_error", code: error.code }));
+  globalThis.reportSystemError?.("banco", error.code || "sem código");
   return "Não foi possível concluir a operação. Tente novamente.";
 }
 

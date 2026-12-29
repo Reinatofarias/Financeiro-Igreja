@@ -18,6 +18,7 @@ export default async function GestaoLayout({ children }: { children: React.React
         { href: "/360/painel", label: "Início", icon: "home", exact: true, tab: "Início" },
         ...(leadsSector ? [{ href: "/360/escalas", label: "Escalas", icon: "calendar" as const, tab: "Escalas" }] : []),
         { href: "/360/pessoas", label: "Pessoas", icon: "people", tab: "Pessoas" },
+        ...(me.oversees ? [{ href: "/360/relatorio", label: "Relatório do mês", icon: "chart" as const }] : []),
         { href: "/360/visitantes", label: "Visitantes", icon: "heart" },
         ...(leadsSector ? [{ href: "/360/eventos", label: "Eventos", icon: "ticket" as const }] : []),
         ...(kids ? [{ href: "/360/kids", label: "Kids", icon: "smile" as const }] : []),
@@ -42,7 +43,7 @@ export default async function GestaoLayout({ children }: { children: React.React
   ];
   const role = me.financeRole === "admin" ? ROLE_LABEL.admin : [...new Set(me.grants.map((g) => LEVEL_LABEL[g.level]))].join(", ");
   return (
-    <Shell area="Gestão da igreja" groups={groups} userName={me.name} userRole={role}>
+    <Shell area="Gestão da igreja" groups={groups} search userName={me.name} userRole={role}>
       {me.ready ? (
         children
       ) : (

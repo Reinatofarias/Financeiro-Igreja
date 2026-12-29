@@ -1,13 +1,14 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { signOut } from "@/app/auth-actions";
 import { ChurchVoice } from "@/components/church";
 import { InstallListener } from "@/components/install-tip";
 import { brandStyle } from "@/lib/church";
 import { getChurchInfo } from "@/lib/church-server";
-import { MobileNav, NavLinks, type NavGroup } from "@/components/nav-links";
+import { Icon, MobileNav, NavLinks, type NavGroup } from "@/components/nav-links";
 
 /** Moldura das telas: menu lateral no computador, topo e barra de baixo no celular. */
-export async function Shell({ area, groups, userName, userRole, children }: { area: string; groups: NavGroup[]; userName: string; userRole: string; children: ReactNode }) {
+export async function Shell({ area, groups, search, userName, userRole, children }: { area: string; groups: NavGroup[]; search?: boolean; userName: string; userRole: string; children: ReactNode }) {
   const church = await getChurchInfo();
   const menu: NavGroup[] = [...groups, { label: "Você", items: [{ href: "/360/conta", label: "Minha conta", icon: "user" }] }];
   const initials = userName
@@ -20,13 +21,22 @@ export async function Shell({ area, groups, userName, userRole, children }: { ar
     <div className="min-h-screen lg:flex" style={brandStyle(church.color)}>
       <header className="no-print sticky top-0 z-30 flex items-center justify-between gap-3 bg-gradient-to-r from-brand to-brand-deep px-4 pb-3 pt-[calc(0.75rem+env(safe-area-inset-top))] text-white lg:hidden">
         <Logo className="h-8" />
-        <p className="truncate text-xs font-medium text-white/75">{area}</p>
+        <div className="flex min-w-0 items-center gap-1">
+          <p className="truncate text-xs font-medium text-white/75">{area}</p>
+          {search && <Link href="/360/buscar" aria-label="Buscar" className="-my-2 -mr-2 grid h-11 w-11 shrink-0 place-items-center rounded-lg hover:bg-white/10"><Icon name="search" className="h-5 w-5" /></Link>}
+        </div>
       </header>
 
       <aside className="no-print hidden bg-gradient-to-b from-brand to-brand-deep text-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-64 lg:shrink-0 lg:flex-col lg:overflow-y-auto">
         <div className="px-5 pb-5 pt-6">
           <Logo className="h-10" />
         </div>
+        {search && (
+          <form action="/360/buscar" role="search" className="relative mx-3 mb-4">
+            <Icon name="search" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/60" />
+            <input name="q" type="search" minLength={2} placeholder="Buscar" aria-label="Buscar em tudo" className="min-h-10 w-full rounded-lg bg-black/15 pl-9 pr-3 text-sm text-white placeholder:text-white/60" />
+          </form>
+        )}
         <nav className="px-3 pb-4" aria-label="Principal">
           <NavLinks groups={menu} />
         </nav>

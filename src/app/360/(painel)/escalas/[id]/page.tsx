@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 import { mySectors } from "../../data";
 import { listDutyRoles, type Roster } from "../data";
-import { AssignForm, CopyButton, DeleteRosterForm, RosterForm, SendLink, UnassignButton } from "../forms";
+import { AssignForm, CopyButton, DeleteRosterForm, RosterForm, SendLink, SwapButton, UnassignButton } from "../forms";
 import { Badge, ButtonLink, Card, Notice, PageHeader } from "@/components/ui";
 import { requireChurch } from "@/lib/auth/church";
 import { longDate, todayIn } from "@/lib/dates";
@@ -15,7 +15,7 @@ import { createClient } from "@/lib/supabase/server";
 
 export const metadata = { title: "Escala" };
 
-type Assigned = { id: string; role_id: string; person_id: string; token: string; status: RosterStatus; note: string | null; sent_at: string | null; person: { full_name: string; phone: string | null } | null };
+type Assigned = { id: string; role_id: string; person_id: string; token: string; status: RosterStatus; note: string | null; sent_at: string | null; suggested_id: string | null; person: { full_name: string; phone: string | null } | null };
 const TONE = { pendente: "neutral", confirmado: "good", recusado: "bad" } as const;
 
 export default async function EscalaPage({ params }: { params: Promise<{ id: string }> }) {
@@ -29,7 +29,7 @@ export default async function EscalaPage({ params }: { params: Promise<{ id: str
   if (!roster || !sector) notFound();
   const [allRoles, assignedRes, teamRes, conflictsRes] = await Promise.all([
     listDutyRoles(sector.id),
-    supabase.from("roster_people").select("id, role_id, person_id, token, status, note, sent_at, person:people(full_name, phone)").eq("roster_id", id).order("created_at"),
+    supabase.from("roster_people").select("id, role_id, person_id, token, status, note, sent_at, suggested_id, person:people(full_name, phone)").eq("roster_id", id).order("created_at"),
     supabase.from("sector_people").select("person:people(id, full_name, is_active)").eq("sector_id", sector.id),
     supabase.rpc("roster_conflicts", { p_roster: id }),
   ]);
@@ -95,6 +95,12 @@ export default async function EscalaPage({ params }: { params: Promise<{ id: str
                               )}
                               <UnassignButton id={a.id} name={`${name(a)} de ${role.name}`} />
                             </span>
+                          )}
+                          {open && a.status === "recusado" && a.suggested_id && (
+                            <div className="flex basis-full flex-wrap items-center gap-x-3 gap-y-2 rounded-lg bg-bg px-3 py-2 text-sm">
+                              <p className="min-w-0 flex-1 basis-40">Indicou <strong>{team.find((p) => p.id === a.suggested_id)?.full_name ?? "alguém que saiu do setor"}</strong> para ir no lugar.</p>
+                              {team.some((p) => p.id === a.suggested_id) && <SwapButton id={a.id} />}
+                            </div>
                           )}
                           {mine.length > 1 && mine[0].id !== a.id && <span className="basis-full text-xs text-muted">Também em outra função neste dia.</span>}
                         </div>

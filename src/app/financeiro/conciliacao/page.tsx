@@ -3,9 +3,10 @@ import Link from "next/link";
 import { requireContext } from "@/lib/auth/context";
 import { createClient } from "@/lib/supabase/server";
 import { categoryOptions, loadLookups, PROVIDER_LABEL } from "@/lib/finance/lookups";
-import { formatDateBR, formatDateTimeBR } from "@/lib/dates";
+import { formatDateBR, formatDateTimeBR, monthEnd } from "@/lib/dates";
 import { Badge, Card, EmptyState, Money, Notice, PageHeader, Table, cx } from "@/components/ui";
 import { categorySuggester, type PastChoice } from "@/lib/finance/suggest";
+import { MonthSummary, type StatementMonth } from "./month-summary";
 import { ImportForm, PendingWorkbench, ReopenButton, SyncButton, UndoImportButton, type Candidate, type PendingLine } from "./forms";
 
 export const metadata: Metadata = { title: "Conciliação" };
@@ -62,6 +63,9 @@ export default async function ReconciliationPage({ searchParams }: { searchParam
     supabase.from("integrations").select("id, enabled, last_run_at, last_status, last_message").eq("financial_account_id", account.id).maybeSingle(),
     status === "pendente" ? supabase.rpc("statement_category_history", { p_org: ctx.org.id }) : Promise.resolve({ data: [] }),
   ]);
+  const { data: monthsData } = await supabase.rpc("statement_months", { p_account: account.id });
+  const months = (monthsData ?? []) as StatementMonth[];
+  const { data: spent } = months.length ? await supabase.rpc("report_by_category", { p_org: ctx.org.id, p_start: months[0].month, p_end: monthEnd(months[0].month), p_kind: "despesa", p_account: account.id }) : { data: [] };
   const suggest = categorySuggester(lookups.categories, ((historyRes.data ?? []) as PastChoice[]).map((h) => ({ ...h, uses: Number(h.uses) })));
   const integ = integRes.data;
   type Row = PendingLine & { status: Status; entry_id: string | null; created_entry: boolean; ignore_reason: string | null; resolved_at: string | null; journal_entries: { number: number } | { number: number }[] | null };
@@ -140,6 +144,8 @@ export default async function ReconciliationPage({ searchParams }: { searchParam
           )}
         </Card>
       </div>
+
+      {months.length > 0 && <MonthSummary account={account.id} name={account.name} months={months} spent={(spent ?? []) as { category_id: string; category_name: string; total_cents: number }[]} />}
 
       <div className="mb-3 flex flex-wrap gap-4 border-b border-line text-sm">
         {(Object.keys(STATUSES) as Status[]).map((s) => (

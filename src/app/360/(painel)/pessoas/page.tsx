@@ -23,7 +23,7 @@ export default async function PessoasPage({ searchParams }: { searchParams: Prom
       <PageHeader
         title="Pessoas"
         description={me.oversees ? "O cadastro da igreja." : "As pessoas dos grupos que você cuida. Para cadastrar alguém novo, abra o setor ou a arca."}
-        actions={me.oversees && <ButtonLink href="/360/pessoas/nova">Cadastrar pessoa</ButtonLink>}
+        actions={me.oversees && <><ButtonLink href="/360/pessoas/nova">Cadastrar pessoa</ButtonLink><ButtonLink href="/360/pessoas/importar" variant="secondary">Importar planilha</ButtonLink></>}
       />
       <form className="flex gap-2" role="search">
         <Input name="busca" type="search" defaultValue={search} placeholder="Buscar pelo nome" aria-label="Buscar pelo nome" />

@@ -41,7 +41,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   ];
 
   return (
-    <Shell area="Financeiro" groups={groups} userName={ctx.name} userRole={ROLE_LABEL[ctx.role]}>
+    <Shell area="Financeiro" groups={groups} search={!!manages} userName={ctx.name} userRole={ROLE_LABEL[ctx.role]}>
       {ctx.org.is_demo && <Notice tone="info">Ambiente com dados demonstrativos. Nada aqui representa movimentação real.</Notice>}
       {children}
     </Shell>

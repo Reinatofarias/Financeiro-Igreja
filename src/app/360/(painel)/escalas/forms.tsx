@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useRef, useState, useTransition } from "react";
-import { addDutyRole, assignPerson, createRoster, deleteRoster, markSent, removeDutyRole, unassignPerson, updateRoster } from "./actions";
+import { approveSwap, addDutyRole, assignPerson, createRoster, deleteRoster, markSent, removeDutyRole, unassignPerson, updateRoster } from "./actions";
 import type { Roster } from "./data";
 import { FormMessage, SubmitButton } from "@/components/form";
 import { buttonStyles, Field, Input, Select, Textarea } from "@/components/ui";
@@ -122,6 +122,11 @@ export function UnassignButton({ id, name }: { id: string; name: string }) {
       <FormMessage state={state} />
     </form>
   );
+}
+
+export function SwapButton({ id }: { id: string }) {
+  const [state, action] = useActionState(approveSwap, null);
+  return <form action={action}><input type="hidden" name="id" value={id} /><SubmitButton>Aprovar troca</SubmitButton><FormMessage state={state} /></form>;
 }
 
 export function SendLink({ href, ids, sent, name }: { href: string; ids: string[]; sent: boolean; name: string }) {

@@ -1,9 +1,9 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { answer, setUnavailable } from "./actions";
+import { answer, setUnavailable, suggest } from "./actions";
 import { FormMessage, SubmitButton } from "@/components/form";
-import { buttonStyles, Field, Input } from "@/components/ui";
+import { buttonStyles, Field, Input, Select } from "@/components/ui";
 import { longDate } from "@/lib/dates";
 import type { RosterStatus } from "@/lib/roster";
 
@@ -68,5 +68,34 @@ export function UnavailableForm({ token, dates, today }: { token: string; dates:
       </form>
       <FormMessage state={state} />
     </div>
+  );
+}
+
+export type Swap = { suggested: string | null; people: { id: string; name: string }[] };
+
+export function SwapForm({ token, swap }: { token: string; swap: Swap }) {
+  const [state, action] = useActionState(suggest, null);
+  const [again, setAgain] = useState(false);
+  if (swap.suggested && !again) {
+    return (
+      <div role="status" className="rounded-xl border border-line bg-bg p-4 text-sm">
+        <p>Você indicou <strong>{swap.suggested}</strong>. O líder vai confirmar a troca.</p>
+        <button type="button" onClick={() => setAgain(true)} className="mt-1 min-h-10 font-medium text-brand underline">Indicar outra pessoa</button>
+      </div>
+    );
+  }
+  if (!swap.people.length) return null;
+  return (
+    <form action={(f) => { setAgain(false); action(f); }} className="space-y-3 rounded-xl border border-line p-4">
+      <input type="hidden" name="token" value={token} />
+      <Field label="Quem pode ir no seu lugar? (opcional)" htmlFor="person" hint="Combine com a pessoa antes. O líder aprova a troca.">
+        <Select id="person" name="person" required defaultValue="">
+          <option value="" disabled>Escolha alguém do setor</option>
+          {swap.people.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+        </Select>
+      </Field>
+      <SubmitButton variant="secondary">Indicar</SubmitButton>
+      <FormMessage state={state} />
+    </form>
   );
 }
