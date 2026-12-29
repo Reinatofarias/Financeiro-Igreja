@@ -7307,7 +7307,9 @@ language plpgsql as $f$
 declare v_oid oid; v_def text; i integer;
 begin
   select p.oid into strict v_oid from pg_catalog.pg_proc p join pg_catalog.pg_namespace n on n.oid = p.pronamespace where n.nspname || '.' || p.proname = p_fn;
-  v_def := pg_catalog.pg_get_functiondef(v_oid);
+  -- Texto colado do Windows no SQL Editor chega com CR no fim da linha, tanto aqui quanto nas funções já gravadas.
+  v_def := replace(pg_catalog.pg_get_functiondef(v_oid), chr(13), '');
+  for i in 1 .. array_length(p_pairs, 1) loop p_pairs[i] := replace(p_pairs[i], chr(13), ''); end loop;
   for i in 1 .. array_length(p_pairs, 1) by 2 loop
     if position(p_pairs[i] in v_def) = 0 then raise exception 'Trecho não encontrado em %: %', p_fn, p_pairs[i]; end if;
     v_def := replace(v_def, p_pairs[i], p_pairs[i + 1]);
