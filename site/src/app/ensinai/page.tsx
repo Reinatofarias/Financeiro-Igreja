@@ -17,12 +17,12 @@ export default async function Ensinai() {
           {cursos?.length ? (
             <ul className="cursos">
               {cursos.map((c) => (
-                <li key={c.slug}>
+                <li key={`${c.kind} ${c.slug}`}>
                   <h3>{c.title}</h3>
-                  <p className="curso-dados">{[c.teacher && `Com ${c.teacher}`, c.lessons === 1 ? "1 aula" : `${c.lessons} aulas`].filter(Boolean).join(", ")}</p>
+                  <p className="curso-dados">{[c.kind && `Formação com ${c.disciplines === 1 ? "1 disciplina" : `${c.disciplines} disciplinas`}`, c.teacher && `Com ${c.teacher}`, c.lessons === 1 ? "1 aula" : `${c.lessons} aulas`].filter(Boolean).join(", ")}</p>
                   {c.description && <p className="descricao">{c.description}</p>}
                   {/* O curso é do Proclamai360, outro projeto: precisa de carregamento completo. */}
-                  <a className="botao" href={`/360/curso/${c.slug}`} aria-label={`${c.open ? "Assistir" : "Quero estudar"}: ${c.title}`}>{c.open ? "Assistir" : "Quero estudar"}</a>
+                  <a className="botao" href={`/360/${c.kind ?? "curso"}/${c.slug}`} aria-label={`${c.open ? "Assistir" : "Quero estudar"}: ${c.title}`}>{c.open ? "Assistir" : "Quero estudar"}</a>
                 </li>
               ))}
             </ul>

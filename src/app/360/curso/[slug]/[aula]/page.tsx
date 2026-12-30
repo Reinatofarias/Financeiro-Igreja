@@ -28,7 +28,7 @@ export default async function AulaAbertaPage({ params }: Props) {
     <ChurchPage wide>
       <div className="space-y-5">
         <header><p className="text-sm text-muted">{course.title}</p><h1 className="text-2xl font-semibold tracking-tight">{open[i].title}</h1></header>
-        <LessonContent lesson={open[i]} />
+        <LessonContent lesson={open[i]} files={`/360/curso/${slug}/arquivo`} />
         <div className="flex flex-wrap gap-2">
           {next && <Link href={`/360/curso/${slug}/${next.id}`} className={buttonStyles.primary}>Próxima aula</Link>}
           <Link href={`/360/curso/${slug}`} className={buttonStyles.secondary}>Voltar ao curso</Link>

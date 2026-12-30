@@ -24,4 +24,4 @@ export function friendlyError(error: PgError): string {
   return "Não foi possível concluir a operação. Tente novamente.";
 }
 
-export type ActionState = { ok: boolean; message: string; fieldErrors?: Record<string, string> } | null;
+export type ActionState = { ok: boolean; message: string; fieldErrors?: Record<string, string>; id?: string } | null;

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useEffect, useRef, useState, useTransition } from "react";
+import { useActionState, useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import { addToGroup, changeAccess, createAccess, deletePerson, findPeople, removeFromGroup, resetAccess, makeLeader, revokeAccess, savePerson, updateArk, type FoundPerson, type NewAccessState } from "./actions";
 import type { Ark, Person } from "./data";
 import { FormMessage, SubmitButton } from "@/components/form";
@@ -98,11 +98,10 @@ export function RemoveButton({ person, name, sector, ark }: { person: string; na
   );
 }
 
-/** Procura quem já está cadastrado; se não achar, leva para o cadastro novo já ligado ao grupo. */
-export function AddPerson({ sector, ark, newHref }: { sector?: string; ark?: string; newHref: string }) {
+/** Procura quem já está cadastrado. `children` desenha o botão de cada pessoa encontrada. */
+export function PersonSearch({ id, children }: { id: string; children: (person: FoundPerson) => ReactNode }) {
   const [query, setQuery] = useState("");
   const [found, setFound] = useState<{ query: string; people: FoundPerson[] } | null>(null);
-  const [state, action, pending] = useActionState(addToGroup, null);
   const term = query.trim();
   useEffect(() => {
     if (term.length < 3) return;
@@ -118,8 +117,8 @@ export function AddPerson({ sector, ark, newHref }: { sector?: string; ark?: str
   }, [term]);
   const ready = term.length >= 3 && found?.query === term;
   return (
-    <div className="space-y-3">
-      <Field label="Procurar pelo nome" htmlFor="ap-q" hint="Digite pelo menos 3 letras."><Input id="ap-q" type="search" value={query} onChange={(e) => setQuery(e.target.value)} autoComplete="off" /></Field>
+    <>
+      <Field label="Procurar pelo nome" htmlFor={id} hint="Digite pelo menos 3 letras."><Input id={id} type="search" value={query} onChange={(e) => setQuery(e.target.value)} autoComplete="off" /></Field>
       <div aria-live="polite">
         {ready && found.people.length === 0 && <p className="text-sm text-muted">Ninguém encontrado com esse nome.</p>}
         {ready && found.people.length > 0 && (
@@ -130,17 +129,31 @@ export function AddPerson({ sector, ark, newHref }: { sector?: string; ark?: str
                   {p.full_name}
                   {p.phone_end && <span className="text-muted"> · final {p.phone_end}</span>}
                 </span>
-                <form action={action}>
-                  <input type="hidden" name="person" value={p.id} />
-                  {sector && <input type="hidden" name="sector" value={sector} />}
-                  {ark && <input type="hidden" name="ark" value={ark} />}
-                  <button className={buttonStyles.secondary} disabled={pending}>Adicionar</button>
-                </form>
+                {children(p)}
               </li>
             ))}
           </ul>
         )}
       </div>
+    </>
+  );
+}
+
+/** Se não achar a pessoa, leva para o cadastro novo já ligado ao grupo. */
+export function AddPerson({ sector, ark, newHref }: { sector?: string; ark?: string; newHref: string }) {
+  const [state, action, pending] = useActionState(addToGroup, null);
+  return (
+    <div className="space-y-3">
+      <PersonSearch id="ap-q">
+        {(p) => (
+          <form action={action}>
+            <input type="hidden" name="person" value={p.id} />
+            {sector && <input type="hidden" name="sector" value={sector} />}
+            {ark && <input type="hidden" name="ark" value={ark} />}
+            <button className={buttonStyles.secondary} disabled={pending}>Adicionar</button>
+          </form>
+        )}
+      </PersonSearch>
       <FormMessage state={state} />
       <Link href={newHref} className={buttonStyles.secondary}>Cadastrar pessoa nova</Link>
     </div>

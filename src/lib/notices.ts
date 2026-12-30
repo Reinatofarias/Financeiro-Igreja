@@ -21,6 +21,7 @@ export const NOTICES = [
   { group: "Eventos e Ensinai", items: [
     { kind: "evento_vespera", label: "Evento amanhã", who: "O setor que recebe na porta ou, sem setor, administradores e pastores" },
     { kind: "ensinai_inscricao", label: "Aluno novo", who: "Equipe do Ensinai, na hora da inscrição pelo site" },
+    { kind: "ensinai_pergunta", label: "Pergunta de aluno", who: "Equipe do Ensinai, na hora em que o aluno escreve" },
   ] },
   { group: "Financeiro", items: [
     { kind: "contas_vencer", label: "Conta a pagar vencendo", who: "Administradores e tesoureiros, hoje e na véspera do vencimento" },

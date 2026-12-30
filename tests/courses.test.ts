@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { formatGrade, parseGrade, portalMessage, youtubeId } from "../src/lib/courses.ts";
+import { answerMessage, checkFile, fileTitle, formatGrade, parseGrade, portalMessage, youtubeId } from "../src/lib/courses.ts";
 
 const voice = { name: "Igreja Teste", messages: {} };
 test("acha o vídeo em qualquer endereço do YouTube", () => {
@@ -20,4 +20,16 @@ test("nota com vírgula, em branco ou inválida", () => {
 
 test("a mensagem do portal leva só o primeiro nome e o link", () => {
   assert.match(portalMessage(voice, "Ana Souza", "Rota", "https://x/1"), /^Olá, Ana! [\s\S]*https:\/\/x\/1/);
+});
+
+test("a aula aceita PDF e áudio de até 50 MB", () => {
+  assert.deepEqual(checkFile("Apostila 1.PDF", 10), { ext: "pdf", type: "application/pdf" });
+  assert.deepEqual(checkFile("aula.m4a", 50 * 1024 * 1024), { ext: "m4a", type: "audio/mp4" });
+  for (const [name, size] of [["aula.docx", 10], ["pdf", 10], ["aula.pdf", 0], ["aula.mp3", 50 * 1024 * 1024 + 1]] as const) assert.ok("problem" in checkFile(name, size), name);
+  assert.equal(fileTitle("Apostila_da_aula 1.pdf"), "Apostila da aula 1");
+  assert.equal(fileTitle(".pdf"), "Arquivo");
+});
+
+test("o aviso de resposta leva a aula e o link", () => {
+  assert.match(answerMessage(voice, "Ana Souza", "Oração", "https://x/1/2"), /^Olá, Ana! [\s\S]*"Oração": https:\/\/x\/1\/2$/);
 });

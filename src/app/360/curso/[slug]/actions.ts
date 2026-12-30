@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { z } from "zod";
 import { friendlyError, type ActionState } from "@/lib/errors";
+import { notifyTeachers } from "@/lib/ensinai-notices";
 import { sendPush, type Device } from "@/lib/push";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -18,10 +19,11 @@ export async function enroll(_: ActionState, form: FormData): Promise<ActionStat
   if (form.get("site")) return { ok: false, message: "Não foi possível concluir a inscrição." }; // campo escondido que só robô preenche
   const p = schema.safeParse({ slug: form.get("slug"), name: form.get("name") ?? "", phone: form.get("phone") ?? "" });
   if (!p.success) return { ok: false, message: p.error.issues[0].message };
-  const { data, error } = await createAdminClient().rpc("enroll_in_course", { p_slug: p.data.slug, p_name: p.data.name, p_phone: p.data.phone, p_consent: form.get("consent") === "on" });
+  const program = form.get("program") === "sim";
+  const { data, error } = await createAdminClient().rpc(program ? "enroll_in_program" : "enroll_in_course", { p_slug: p.data.slug, p_name: p.data.name, p_phone: p.data.phone, p_consent: form.get("consent") === "on" });
   if (error) return { ok: false, message: friendlyError(error) };
-  if (!data) return { ok: true, message: "Você já é aluno do Ensinai, e este curso está no seu portal. Abra pelo link que você recebeu. Se perdeu o link, peça de novo à equipe do Ensinai." };
-  after(() => notifyTeam(p.data.slug));
+  if (!data) return { ok: true, message: "Você já é aluno do Ensinai, e as aulas estão no seu portal. Abra pelo link que você recebeu. Se perdeu o link, peça de novo à equipe do Ensinai." };
+  after(() => program ? notifyTeachers("ensinai_inscricao", { title: "Aluno novo na formação", body: "Abra para ver quem se inscreveu.", url: "/360/ensinai" }) : notifyTeam(p.data.slug));
   redirect(`/360/aluno/${data}?novo=1`);
 }
 
