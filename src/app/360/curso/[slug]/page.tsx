@@ -1,5 +1,6 @@
 import { churchTitle, getChurchInfo } from "@/lib/church-server";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { getPublicCourse } from "./data";
 import { EnrollForm } from "./form";
 import { ChurchPage } from "@/components/church-page";
@@ -40,8 +41,14 @@ export default async function CursoPublicoPage({ params }: Props) {
           <h2 className="mb-3 text-lg font-semibold">{c.open ? "Assista às aulas" : "O que você vai estudar"}</h2>
           <LessonList lessons={c.list} base={c.open ? `/360/curso/${c.slug}` : undefined} />
         </section>
+        {c.program && (
+          <div className="space-y-3 border-t border-line pt-5">
+            <p className="text-sm">Esta disciplina faz parte da formação <strong className="font-semibold">{c.program.title}</strong>.</p>
+            <Link href={`/360/formacao/${c.program.slug}`} className={`${buttonStyles.primary} min-h-12 w-full`}>Ver a formação</Link>
+          </div>
+        )}
         {c.enrollment ? <div className="border-t border-line pt-5"><EnrollForm slug={c.slug} /></div>
-          : !c.open && <p role="status" className="rounded-xl bg-bg p-4 text-sm font-medium">As inscrições estão encerradas.</p>}
+          : !c.open && !c.program && <p role="status" className="rounded-xl bg-bg p-4 text-sm font-medium">As inscrições estão encerradas.</p>}
       </div>
     </ChurchPage>
   );

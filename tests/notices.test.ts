@@ -14,7 +14,7 @@ test("avisos da manhã: singular, plural e destino", () => {
 });
 
 test("a lista de avisos da tela é a mesma do banco", () => {
-  const sql = readFileSync(new URL("../supabase/migrations/20261228003000_avisos.sql", import.meta.url), "utf8");
-  const kinds = [...sql.slice(sql.indexOf("kind in ("), sql.indexOf("primary key")).matchAll(/'([a-z_]+)'/g)].map((m) => m[1]);
+  const sql = readFileSync(new URL("../supabase/migrations/20261230000100_formacao_e_portal.sql", import.meta.url), "utf8");
+  const kinds = [...sql.slice(sql.indexOf("check (kind in ('arca_antes")).split(";")[0].matchAll(/'([a-z_]+)'/g)].map((m) => m[1]);
   assert.deepEqual([...NOTICE_KINDS].sort(), kinds.sort());
 });

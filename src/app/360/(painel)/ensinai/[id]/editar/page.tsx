@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { z } from "zod";
-import { getCourse } from "../../data";
+import { getCourse, listPrograms } from "../../data";
 import { CourseForm } from "../../forms";
 import { Card, PageHeader } from "@/components/ui";
 import { requireChurch } from "@/lib/auth/church";
@@ -15,8 +15,8 @@ export default async function EditarCursoPage({ params }: { params: Promise<{ id
   if (!course) notFound();
   return (
     <>
-      <PageHeader title="Editar curso" description={course.title} />
-      <Card><CourseForm course={course} /></Card>
+      <PageHeader title={course.program_id ? "Editar disciplina" : "Editar curso"} description={course.title} />
+      <Card><CourseForm course={course} programs={await listPrograms(me.org.id)} /></Card>
     </>
   );
 }

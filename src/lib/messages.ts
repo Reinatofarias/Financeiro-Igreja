@@ -19,6 +19,7 @@ export const MESSAGES = {
   kids_chamar: { label: "Chamar o responsável", vars: ["nome", "crianca", "igreja"], text: "Olá, {nome}! Aqui é do Kids da {igreja}. Você pode vir até a sala? É sobre {crianca}." },
   kids_link: { label: "Link da família", vars: ["nome", "igreja", "link"], must: "link", text: "Olá, {nome}! Por este link você acompanha as crianças no Kids da {igreja} e recebe os avisos no celular. Ele é da sua família, então mande só para quem cuida delas: {link}" },
   ensinai_link: { label: "Link do aluno", vars: ["nome", "igreja", "curso", "link"], must: "link", text: "Olá, {nome}! Aqui é do Ensinai, da {igreja}. Este é o seu link para assistir às aulas de \"{curso}\" e ver as suas notas: {link}\n\nEle é só seu. Guarde esta mensagem." },
+  ensinai_resposta: { label: "Resposta do professor", vars: ["nome", "igreja", "aula", "link"], must: "link", text: "Olá, {nome}! Aqui é do Ensinai, da {igreja}. O professor respondeu a sua mensagem na aula \"{aula}\": {link}" },
 } satisfies Record<string, Template>;
 export type MessageKey = keyof typeof MESSAGES;
 export const messageInfo = (key: MessageKey): Template => MESSAGES[key];
@@ -29,14 +30,14 @@ export const MESSAGE_GROUPS: { group: string; keys: MessageKey[] }[] = [
   { group: "Setores e escalas", keys: ["setor_contato", "escala"] },
   { group: "Eventos", keys: ["evento_inscrito", "evento_cancelado"] },
   { group: "Kids", keys: ["kids_entrada", "kids_chamar", "kids_link"] },
-  { group: "Ensinai", keys: ["ensinai_link"] },
+  { group: "Ensinai", keys: ["ensinai_link", "ensinai_resposta"] },
 ];
 
 /** Exemplo de cada palavra entre chaves, para mostrar como a mensagem chega. */
 export const EXAMPLES: Record<string, string> = {
   nome: "Ana", quem: "Lia", quando: "Hoje, às 19:30,", arca: "Monte Sinai", onde: ", em Rua das Flores, 10", encontro: "Nosso encontro é quinta-feira às 19:30.",
   setor: "Adorai", titulo: "Culto de domingo", dia: "domingo, 3 de janeiro, às 17:00", funcao: "Vocal", evento: "Conferência", crianca: "Davi", numero: "7", codigo: "0482",
-  curso: "Primeiros passos", link: "https://exemplo.com/link",
+  curso: "Primeiros passos", aula: "Aula 1", link: "https://exemplo.com/link",
 };
 
 /** Troca as palavras entre chaves. A que não existe fica como está, para dar para ver o erro. */

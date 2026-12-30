@@ -1,7 +1,7 @@
 import "server-only";
 import { SISTEMA } from "./sistema";
 
-export type Curso = { slug: string; title: string; description: string | null; teacher: string | null; enrollment: boolean; open: boolean; lessons: number };
+export type Curso = { slug: string; title: string; description: string | null; teacher: string | null; enrollment: boolean; open: boolean; lessons: number; kind?: "formacao"; disciplines?: number };
 
 /** Cursos publicados no Proclamai360, atualizados a cada 5 minutos. Nulo quando ele não responde. */
 export async function buscarCursos(): Promise<Curso[] | null> {

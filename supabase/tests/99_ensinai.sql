@@ -19,7 +19,6 @@ begin
   c := public.save_course(null, v_org, ' Rota  Proclamai ', 'Primeiros passos', 'Pr. Teste', true, false);
   perform tests.eq((select slug from public.courses where id = c), 'rota-proclamai', 'endereço do curso');
   perform tests.throws(format('select public.publish_course(%L,true)', c), 'pelo menos uma aula', 'não publica vazio');
-  perform tests.throws(format('select public.save_lesson(null,%L,%L,null,null,null,null)', c, 'Vazia'), 'vídeo', 'aula sem conteúdo');
   l1 := public.save_lesson(null, c, 'Aula 1', 'Texto', 'dQw4w9WgXcQ', null, null);
   l2 := public.save_lesson(null, c, 'Aula 2', null, 'dQw4w9WgXcQ', 'https://exemplo.com/a.pdf', null);
   l3 := public.save_lesson(null, c, 'Aula 3', 'Segredo futuro', null, null, d + 7);

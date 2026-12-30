@@ -1,9 +1,9 @@
 import type { Voice } from "./messages.ts";
 
 /** A identidade da igreja nas páginas, nos e-mails e nas mensagens. Vem das Configurações. */
-export type Church = Voice & { phone: string | null; address: string | null; color: string | null; logo: string | null };
+export type Church = Voice & { timezone: string; phone: string | null; address: string | null; color: string | null; logo: string | null };
 /** Usada enquanto a igreja não foi criada, ou se o banco não responder. */
-export const NO_CHURCH: Church = { name: "Igreja", messages: {}, phone: null, address: null, color: null, logo: null };
+export const NO_CHURCH: Church = { timezone: "America/Sao_Paulo", name: "Igreja", messages: {}, phone: null, address: null, color: null, logo: null };
 
 const channel = (hex: string, i: number) => {
   const c = parseInt(hex.slice(i, i + 2), 16) / 255;
